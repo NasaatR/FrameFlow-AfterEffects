@@ -161,7 +161,7 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
       const review=await page.evaluate(()=>{
         const [a,b]=[...document.querySelectorAll('#settings-appearance .settings-card')].map(el=>el.getBoundingClientRect());
         const style=getComputedStyle(document.body);
-        const neutral=['--bg','--surface','--raised','--hover','--border','--text','--muted','--accent','--warning','--danger'].every(key=>{
+        const neutral=['--bg','--surface','--raised','--hover','--border','--control-border','--text','--muted','--accent','--warning','--danger'].every(key=>{
           const hex=style.getPropertyValue(key).trim().replace(/^#([a-f0-9])([a-f0-9])([a-f0-9])$/i,'#$1$1$2$2$3$3');
           return /^#([a-f0-9]{2})\1\1$/i.test(hex);
         });
@@ -337,6 +337,64 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
       await tab('data');
       await page.locator('#restore-factory-defaults').click();
       assert.equal(await page.locator('#frames').inputValue(),'12');
+      await page.locator('#close-dialog').click();
+      await page.setViewportSize({width:360,height:290});
+    });
+    await check('Wave 3 WCAG 2.2 AA contrast, 24px targets, WAI-ARIA tabs, popover focus, Help scroll and 320px reflow pass',async()=>{
+      // Check >= 24px targets on interactive main buttons & range slider
+      await page.setViewportSize({width:360,height:290});
+      const minHeight=await page.evaluate(()=>Math.min(...[...document.querySelectorAll('#app button:not([hidden]), #frame-slider')].filter(el=>el.offsetParent!==null).map(el=>el.getBoundingClientRect().height)));
+      assert.ok(minHeight>=24,'expected >=24px target height, got '+minHeight);
+
+      // Check WCAG 1.4.11 non-text 3:1 control-border contrast + Light hover text 4.5:1 contrast
+      for(const theme of ['dark','light']){
+        await page.locator('#open-settings').click();
+        await tab('appearance');
+        await page.locator('[data-pref="theme"][data-value="'+theme+'"]').click();
+        const metrics=await page.evaluate(()=>{
+          const s=getComputedStyle(document.body);
+          const cBorder=s.getPropertyValue('--control-border').trim();
+          const surface=s.getPropertyValue('--surface').trim();
+          const hover=s.getPropertyValue('--hover').trim();
+          const muted=s.getPropertyValue('--muted').trim();
+          return {borderContrast:FFModel.contrast(cBorder,surface),mutedOnHover:FFModel.contrast(muted,hover)};
+        });
+        assert.ok(metrics.borderContrast>=3,theme+' control-border contrast '+metrics.borderContrast);
+        assert.ok(metrics.mutedOnHover>=4.5,theme+' muted-on-hover contrast '+metrics.mutedOnHover);
+        await page.locator('#close-dialog').click();
+      }
+
+      // Check modal background isolation + WAI-ARIA tabs + popover focus + extreme 48px popover reflow at 320x280
+      await page.setViewportSize({width:320,height:280});
+      await page.locator('#open-settings').click();
+      assert.equal(await page.locator('#app').getAttribute('aria-hidden'),'true');
+      assert.equal(await page.locator('#app').evaluate(el=>'inert'in el?el.inert:true),true);
+      await page.locator('#tab-appearance').focus();
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await page.locator('#tab-workflow').getAttribute('aria-selected'),'true');
+      assert.equal(await page.locator('#settings-workflow').isVisible(),true);
+      await page.keyboard.press('Home');
+      assert.equal(await page.locator('#tab-appearance').getAttribute('aria-selected'),'true');
+
+      await page.locator('#value-fontSize').fill('48');
+      await page.locator('#accent-swatch-btn').click();
+      assert.equal(await page.evaluate(()=>{const p=document.getElementById('accent-popover');return p.contains(document.activeElement);}),true);
+      const popOverflow=await page.evaluate(()=>{const p=document.getElementById('accent-popover');return {sw:p.scrollWidth,cw:p.clientWidth};});
+      assert.ok(popOverflow.sw<=popOverflow.cw+1,'popover overflow '+JSON.stringify(popOverflow));
+      await page.keyboard.press('Escape');
+      assert.equal(await page.evaluate(()=>document.activeElement===document.getElementById('accent-swatch-btn')),true);
+      await page.locator('#reset-appearance').click();
+      await page.locator('#close-dialog').click();
+      assert.equal(await page.locator('#app').getAttribute('aria-hidden'),'false');
+
+      // Help body is keyboard-scrollable via Tab + PageDown at 320x280
+      await page.locator('#open-help').click();
+      assert.equal(await page.locator('#dialog-body').getAttribute('tabindex'),'0');
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(()=>document.activeElement===document.getElementById('dialog-body')),true);
+      await page.keyboard.press('PageDown');
+      await page.waitForFunction(()=>document.getElementById('dialog-body').scrollTop>0);
       await page.locator('#close-dialog').click();
       await page.setViewportSize({width:360,height:290});
     });

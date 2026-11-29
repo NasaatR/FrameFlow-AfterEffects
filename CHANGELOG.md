@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.5.5
+
+- **Performance & Listener Lifecycle (`extension/js/panel.js`):** Fix a DOM `pointerdown` listener leak when reopening Settings or switching languages by moving outside-click popover dismissal to one lifecycle-managed document listener, stop polling wakeups when `document.hidden` is true (`visibilitychange` restarts polling on resume), and replace `M.selected(state).length` array allocations in `render()`/`available()` with a zero-allocation `countSelected()` helper.
+- **WCAG 2.2 AA Accessibility & Keyboard Flow:**
+  - Upgrade `#settings-nav` / `[data-settings-page]` to full WAI-ARIA APG `role="tablist"` / `role="tab"` (`aria-selected`, roving `tabindex`) / `role="tabpanel"` with automatic arrow-key activation and add arrow-key navigation to `#presets`.
+  - Isolate background `#app` via `aria-hidden` and `inert` when `#overlay` opens, move focus cleanly into `#accent-popover` on open and back to `#accent-swatch-btn` on close, and make read-only scrollable dialog bodies (Help, Change Plan) keyboard-focusable (`tabindex="0"`, `role="region"`) so `PageDown`/`ArrowDown` scroll works at `320×280`.
+  - Add sequential `<h1 class="brand-title">` → `<h2>` heading hierarchy, `role="group"` / `aria-labelledby` / `aria-describedby` wiring, and `role="img"` on `#appearance-sample`.
+- **Contrast, Target Size & Reflow (`extension/css/panel.css`):** Introduce neutral `R=G=B` `--control-border` tokens (`#737373` dark / `#7d7d7d` light) for `≥ 3:1` interactive border contrast, tune Light `--muted` to `#595959` (`≥ 4.5:1` even on `--hover`), ensure `≥ 24 px` minimum interactive target height on compact controls and range sliders, and harden `.popover-head` and inline-plan wrapping at `48 px` text on `320×280`.
+- **Docs:** Refresh `README.md` and `README_RU.md` with scannable Settings Snapshot & Shortcuts tables.
+
 ## 2.5.4
 
 - Add **Align Center to Cursor** (`alignCenter`) in `Arrange` (`src/core.jsxinc` + `extension/js/commands.js`) to center whole layers and all native keys on the AE CTI inside the same preview-required Undo contract.

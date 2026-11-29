@@ -5,6 +5,7 @@
   --raised: #292929;
   --hover: #343434;
   --border: #414141;
+  --control-border: #737373;
   --text: #f1f1f1;
   --muted: #b5b5b5;
   --accent: #d7d7d7;
@@ -156,7 +157,7 @@ input,
 textarea {
   min-width: 0;
   background: var(--bg);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
   padding: 5px 7px;
   caret-color: var(--accent);
@@ -205,7 +206,7 @@ input[type=checkbox][role=switch] {
   margin: 0;
   border-radius: 999px;
   background: var(--bg);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   cursor: pointer;
   flex: none;
   transition: background-color var(--dur) ease, border-color var(--dur) ease;
@@ -258,6 +259,7 @@ input[type=checkbox][role=switch]:disabled {
 input[type=range] {
   -webkit-appearance: none;
   appearance: none;
+  height: 24px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -274,7 +276,7 @@ input[type=range]::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 999px;
   background: var(--raised);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   transition: border-color var(--dur) ease, background-color var(--dur) ease;
 }
 
@@ -415,7 +417,7 @@ input[type=number]::-webkit-inner-spin-button {
 
 .secondary-button {
   background: var(--raised);
-  border-color: var(--border);
+  border-color: var(--control-border);
 }
 
 .secondary-button:not(:disabled):hover {
@@ -439,7 +441,7 @@ input[type=number]::-webkit-inner-spin-button {
   min-height: 24px;
   font-size: var(--small);
   background: var(--surface);
-  border-color: var(--border);
+  border-color: var(--control-border);
   padding: 3px 6px;
 }
 
@@ -484,7 +486,9 @@ input[type=number]::-webkit-inner-spin-button {
   white-space: nowrap;
 }
 
+.brand h1,
 .brand strong {
+  margin: 0;
   font-size: calc(var(--font-size) + 1px);
   font-weight: 650;
   letter-spacing: -.01em;
@@ -607,7 +611,7 @@ input[type=number]::-webkit-inner-spin-button {
   padding: 3px 6px;
   color: var(--muted);
   background: var(--surface);
-  border-color: var(--border);
+  border-color: var(--control-border);
   font-size: var(--small);
 }
 
@@ -657,11 +661,11 @@ input[type=number]::-webkit-inner-spin-button {
   max-width: 100%;
   margin: 4px 0 0;
   padding: 3px 6px;
-  min-height: 22px;
+  min-height: 24px;
   font-size: var(--tiny);
   color: var(--accent);
   background: var(--surface);
-  border-color: var(--border);
+  border-color: var(--control-border);
   text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -711,7 +715,7 @@ input[type=number]::-webkit-inner-spin-button {
 .number-stepper {
   display: flex;
   align-items: stretch;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
   background: var(--surface);
   flex: none;
@@ -779,7 +783,7 @@ input[type=number]::-webkit-inner-spin-button {
   display: block;
   width: 100%;
   min-width: 30px;
-  height: 16px;
+  height: 24px;
   margin: 0;
   flex: 1 1 48px;
 }
@@ -806,7 +810,7 @@ input[type=number]::-webkit-inner-spin-button {
   font-size: var(--small);
   padding: 3px 4px;
   color: var(--muted);
-  border-color: var(--border);
+  border-color: var(--control-border);
   background: var(--surface);
   font-variant-numeric: tabular-nums;
 }
@@ -887,7 +891,7 @@ input[type=number]::-webkit-inner-spin-button {
   min-height: var(--row);
   padding: 5px 3px;
   background: var(--raised);
-  border-color: var(--border);
+  border-color: var(--control-border);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1071,6 +1075,8 @@ input[type=number]::-webkit-inner-spin-button {
 
 .inline-plan-heading strong {
   font-weight: 650;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .inline-plan-heading span {
@@ -1098,6 +1104,7 @@ input[type=number]::-webkit-inner-spin-button {
   min-height: 26px;
   padding: 3px 8px;
   max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .inline-plan-notice {
@@ -1136,12 +1143,12 @@ input[type=number]::-webkit-inner-spin-button {
 
 /* Statusbar */
 .statusbar {
-  min-height: 25px;
+  min-height: 26px;
   display: flex;
   align-items: center;
   gap: 6px;
   border-top: 1px solid var(--border);
-  padding: 2px 8px;
+  padding: 1px 8px;
   color: var(--muted);
   font-size: var(--tiny);
   background: var(--bg);
@@ -1182,8 +1189,8 @@ input[type=number]::-webkit-inner-spin-button {
 }
 
 .statusbar button {
-  min-height: 22px;
-  padding: 2px 5px;
+  min-height: 24px;
+  padding: 2px 6px;
   font-size: var(--tiny);
 }
 
@@ -1224,7 +1231,11 @@ input[type=number]::-webkit-inner-spin-button {
   flex: none;
 }
 
+.dialog > header h2,
 .dialog > header strong {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--font-size);
   font-weight: 650;
 }
@@ -1234,6 +1245,11 @@ input[type=number]::-webkit-inner-spin-button {
   overflow: auto;
   overscroll-behavior: contain;
   min-height: 0;
+}
+
+.dialog-body:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .dialog-body h3 {
@@ -1473,7 +1489,7 @@ label.setting-row:hover {
 .settings-choice button {
   color: var(--muted);
   background: var(--raised);
-  border-color: var(--border);
+  border-color: var(--control-border);
   font-size: var(--small);
   min-height: 28px;
   min-width: 0;
@@ -1577,8 +1593,8 @@ label.setting-row:hover {
 }
 
 .arrange-presets button {
-  min-height: 22px;
-  padding: 2px 5px;
+  min-height: 24px;
+  padding: 2px 6px;
 }
 
 .label-grid {
@@ -1589,7 +1605,7 @@ label.setting-row:hover {
 }
 
 .label-grid button {
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   background: var(--raised);
   color: var(--muted);
   font-size: var(--small);
@@ -1665,11 +1681,15 @@ label.setting-row:hover {
   border-color: var(--border);
 }
 
+.settings-nav button[aria-selected=true],
 .settings-nav button[aria-pressed=true] {
   color: var(--text);
+  background: var(--selected);
+  border-color: var(--accent);
   font-weight: 550;
 }
 
+.settings-nav button[aria-selected=true]:not(:disabled):hover,
 .settings-nav button[aria-pressed=true]:not(:disabled):hover {
   border-color: var(--accent);
   background: var(--selected);
@@ -1819,7 +1839,7 @@ label.setting-row:hover {
   height: 26px;
   min-height: 26px;
   padding: 3px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
   background: var(--bg);
   flex: none;
@@ -1840,7 +1860,7 @@ label.setting-row:hover {
   height: 100%;
   border-radius: calc(var(--radius) - 3px);
   background: var(--accent);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
 }
 
 .setting-slider .range-wrap input.accent-input {
@@ -1875,8 +1895,8 @@ label.setting-row:hover {
 }
 
 .accent-formats button {
-  min-height: 22px;
-  padding: 2px 4px;
+  min-height: 24px;
+  padding: 2px 5px;
   font-size: var(--tiny);
 }
 
@@ -1889,9 +1909,15 @@ label.setting-row:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 6px;
   font-size: var(--tiny);
   color: var(--muted);
+}
+
+.popover-head span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .popover-head strong {
@@ -1910,7 +1936,7 @@ label.setting-row:hover {
   min-height: 26px;
   height: 26px;
   padding: 3px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: calc(var(--radius) - 1px);
   background: var(--bg);
 }
@@ -1925,7 +1951,7 @@ label.setting-row:hover {
   width: 100%;
   height: 100%;
   border-radius: calc(var(--radius) - 3px);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
 }
 
 .light .popover-picker {
@@ -2086,8 +2112,9 @@ label.setting-row:hover {
   --raised: #ffffff;
   --hover: #dedede;
   --border: #bcbcbc;
+  --control-border: #7d7d7d;
   --text: #242424;
-  --muted: #616161;
+  --muted: #595959;
   --danger: #202020;
   --warning: #404040;
 }
@@ -2119,11 +2146,13 @@ label.setting-row:hover {
 .high-contrast {
   --muted: #d5d5d5;
   --border: #797979;
+  --control-border: #8f8f8f;
 }
 
 .light.high-contrast {
   --muted: #454545;
   --border: #858585;
+  --control-border: #6f6f6f;
 }
 
 @keyframes fade-in {

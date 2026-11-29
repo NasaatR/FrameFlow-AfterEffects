@@ -67,7 +67,8 @@ function harness(host,options={}){
   const listeners=new Map(),storage=new Map(),copies=[],metrics={styleWrites:0,htmlWrites:0,storageWrites:0};let document;if(!options.fresh)options.savedPreferences={...require('../extension/js/model.js').defaults,...options.savedPreferences,language:'ru'};if(options.savedPreferences)storage.set('frameflow.preferences.v1',JSON.stringify(options.savedPreferences));
   const decode=s=>s.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
   class Element{
-    constructor(tag='div',attrs={}){this.tagName=tag.toUpperCase();this.attrs=attrs;this.children=[];this.parentElement=null;this.listeners={};this.style={setProperty(k,v){metrics.styleWrites++;this[k]=v;}};this._text='';this.value=attrs.value||'';this.hidden='hidden'in attrs;this.checked='checked'in attrs;this.disabled='disabled'in attrs;this.scrollLeft=0;this.scrollTop=0;this.clientWidth=1180;this.clientHeight=450;this.offsetWidth=250;this.offsetHeight=150;this.dataset={};for(const k of Object.keys(attrs))if(k.startsWith('data-'))this.dataset[k.slice(5).replace(/-([a-z])/g,(_,x)=>x.toUpperCase())]=attrs[k];}
+    constructor(tag='div',attrs={}){this.tagName=tag.toUpperCase();this.attrs=attrs;this.children=[];this.parentElement=null;this.listeners={};this.style={setProperty(k,v){metrics.styleWrites++;this[k]=v;}};this._text='';this.value=attrs.value||'';this.checked='checked'in attrs;this.disabled='disabled'in attrs;this.scrollLeft=0;this.scrollTop=0;this.clientWidth=1180;this.clientHeight=450;this.offsetWidth=250;this.offsetHeight=150;this.dataset={};for(const k of Object.keys(attrs))if(k.startsWith('data-'))this.dataset[k.slice(5).replace(/-([a-z])/g,(_,x)=>x.toUpperCase())]=attrs[k];}
+    get hidden(){return 'hidden'in this.attrs;}set hidden(v){if(v)this.attrs.hidden='';else delete this.attrs.hidden;}
     get className(){return this.attrs.class||'';}set className(v){this.attrs.class=v;}
     get classList(){const node=this;return {contains:k=>node.className.split(/\s+/).includes(k),toggle(k,on){const parts=new Set(node.className.split(/\s+/).filter(Boolean));if(on===undefined)on=!parts.has(k);if(on)parts.add(k);else parts.delete(k);node.className=[...parts].join(' ');},add(k){this.toggle(k,true);},remove(k){this.toggle(k,false);}};}
     append(...children){for(const child of children){if(child.parentElement)child.parentElement.children=child.parentElement.children.filter(c=>c!==child);child.parentElement=this;this.children.push(child);}}
@@ -100,15 +101,15 @@ function harness(host,options={}){
     const tokens=html.match(/<!--[\s\S]*?-->|<\/?[\w:-]+(?:[^>"']|"[^"]*"|'[^']*')*>|[^<]+/g)||[];
     for(const token of tokens){if(token.startsWith('<!--')||token.startsWith('<!'))continue;if(token.startsWith('</')){if(stack.length>1)stack.pop();continue;}if(token.startsWith('<')){const tag=token.match(/^<([\w:-]+)/);if(!tag)continue;const attrs={};const rest=token.slice(tag[0].length,-1).replace(/\/$/,'');for(const m of rest.matchAll(/([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s]+)))?/g))attrs[m[1]]=decode(m[2]??m[3]??m[4]??'');const node=new Element(tag[1],attrs);stack[stack.length-1].append(node);if(!voids.has(node.tagName)&&!token.endsWith('/>'))stack.push(node);}else stack[stack.length-1]._text+=decode(token);}
   }
-  const root=new Element('root');document={root,hidden:false,activeElement:null,createElement:tag=>new Element(tag),getElementById:id=>root.querySelector('#'+id),querySelector:sel=>root.querySelector(sel),querySelectorAll:sel=>root.querySelectorAll(sel),contains:node=>root.contains(node),hasFocus:()=>true,addEventListener(type,fn){(listeners.get(type)||listeners.set(type,[]).get(type)).push(fn);},execCommand:()=>{if(options.syncCopy===false)return false;copies.push(document.activeElement.value);return true;}};
+  const root=new Element('root');document={root,hidden:false,activeElement:null,createElement:tag=>new Element(tag),getElementById:id=>root.querySelector('#'+id),querySelector:sel=>root.querySelector(sel),querySelectorAll:sel=>root.querySelectorAll(sel),contains:node=>root.contains(node),hasFocus:()=>true,addEventListener(type,fn){(listeners.get(type)||listeners.set(type,[]).get(type)).push(fn);},removeEventListener(type,fn){const a=listeners.get(type);if(a)listeners.set(type,a.filter(x=>x!==fn));},execCommand:()=>{if(options.syncCopy===false)return false;copies.push(document.activeElement.value);return true;}};
   const extension=path.resolve(__dirname,'../extension');parse(fs.readFileSync(path.join(extension,'index.html'),'utf8'),root);document.documentElement=root.querySelector('html');document.body=root.querySelector('body');document.activeElement=document.body;
-  const ctx={document,location:{search:host?'':'?demo=1'},innerWidth:1180,innerHeight:650,URLSearchParams,URL,Blob,console,navigator:{clipboard:{writeText:async()=>{}}},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>{metrics.storageWrites++;storage.set(k,v);}},setTimeout,clearTimeout,requestAnimationFrame:fn=>setTimeout(fn,0),ResizeObserver:class{observe(){}},addEventListener(type,fn){(listeners.get(type)||listeners.set(type,[]).get(type)).push(fn);}};
+  const ctx={document,location:{search:host?'':'?demo=1'},innerWidth:1180,innerHeight:650,URLSearchParams,URL,Blob,console,navigator:{clipboard:{writeText:async()=>{}}},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>{metrics.storageWrites++;storage.set(k,v);}},setTimeout,clearTimeout,requestAnimationFrame:fn=>setTimeout(fn,0),ResizeObserver:class{observe(){}},addEventListener(type,fn){(listeners.get(type)||listeners.set(type,[]).get(type)).push(fn);},removeEventListener(type,fn){const a=listeners.get(type);if(a)listeners.set(type,a.filter(x=>x!==fn));}};
   if(options.clipboard)ctx.navigator.clipboard=options.clipboard;
   if(host)ctx.__adobe_cep__={getSystemPath:()=>'/test/FrameFlow',evalScript(script,cb){if(options.transport)return options.transport(script,cb);const result=vm.runInContext(script,host.ctx);setTimeout(()=>cb(result),0);},getHostEnvironment(){return JSON.stringify({appSkinInfo:{panelBackgroundColor:{color:{red:20,green:20,blue:20}}}});}};
   if(host&&options.cepEvents)Object.assign(ctx.__adobe_cep__,options.cepEvents);
   ctx.window=ctx;vm.createContext(ctx);for(const file of ['i18n.js','model.js','bridge.js','demo.js','commands.js','ui.js','panel.js']){vm.runInContext(fs.readFileSync(path.join(extension,'js',file),'utf8'),ctx,{filename:file});if(file==='commands.js'&&(options.extraCommands||options.extraGroups)){ctx.__extraCommands=JSON.stringify(options.extraCommands||[]);ctx.__extraGroups=JSON.stringify(options.extraGroups||[]);vm.runInContext('FFCommands=FFCommands.create(FFCommands.groups().concat(JSON.parse(__extraGroups)),FFCommands.all().concat(JSON.parse(__extraCommands)));',ctx);}}
   const $=id=>document.getElementById(id),until=async predicate=>{const deadline=Date.now()+3000;while(!predicate()){if(Date.now()>deadline)throw Error('UI did not reach the expected state: '+$('status').textContent);await new Promise(r=>setTimeout(r,5));}},settle=async()=>{await new Promise(r=>setTimeout(r,0));await until(()=>$('app').getAttribute('aria-busy')!=='true');};
-  return {$,document,ctx,storage,copies,metrics,settle,until,dispose(){for(const fn of listeners.get('beforeunload')||[])fn();},focus(){for(const fn of listeners.get('focus')||[])fn();},key(key,extra={}){for(const fn of listeners.get('keydown')||[])fn({key,target:document.body,preventDefault(){},...extra});}};
+  return {$,document,ctx,listeners,storage,copies,metrics,settle,until,dispose(){for(const fn of listeners.get('beforeunload')||[])fn();},focus(){for(const fn of listeners.get('focus')||[])fn();},key(key,extra={}){for(const fn of listeners.get('keydown')||[])fn({key,target:document.body,preventDefault(){},...extra});}};
 }
 function hostScene(){const f=require('./host-fixture.cjs').fixture();f.comp.items[0].inPoint=0;f.comp.items[0].outPoint=2;f.comp.items[1].inPoint=6;f.comp.items[1].outPoint=8;return f;}
 function tool(h,owner,value){
@@ -749,4 +750,72 @@ test('Wave 2 color formats, extreme settings Escape recovery, save-defaults sync
     assert.equal(h.$('frames').value,'12');
     assert.equal(h.document.documentElement.style['--font-size'],'12px');
   }finally{h.dispose();}
+});
+
+test('Wave 3 listener lifecycle, hidden-tab poll suppression, and WCAG 2.2 AA ARIA/focus contracts work',async()=>{
+  const f=hostScene(),h=harness(f,{fresh:true});
+  try{
+    await h.settle();
+    const h1=h.document.querySelector('h1');
+    assert.ok(h1&&h1.textContent==='FrameFlow');
+    assert.equal(h.$('dialog-title').tagName,'H2');
+    assert.equal(h.$('presets').getAttribute('role'),'group');
+
+    // Preset keyboard navigation
+    const p0=h.$('presets').children[0],p1=h.$('presets').children[1];
+    p0.focus();
+    h.key('ArrowRight',{target:p0});
+    assert.equal(h.document.activeElement,p1);
+
+    // Settings reopen/language cycles must not leak pointerdown listeners on dialogBody
+    for(let i=0;i<3;i++){
+      h.$('open-settings').click();
+      assert.equal(h.$('app').getAttribute('aria-hidden'),'true');
+      settingsTab(h,'data');
+      h.$('dialog-body').querySelectorAll('[data-pref]').find(b=>b.dataset.pref==='language'&&b.dataset.value===(i%2?'en':'ru')).click();
+      h.$('close-dialog').click();
+      assert.equal(h.$('app').getAttribute('aria-hidden'),'false');
+    }
+    assert.equal((h.$('dialog-body').listeners.pointerdown||[]).length,0);
+    assert.equal((h.listeners.get('pointerdown')||[]).length,1);
+
+    // WAI-ARIA APG tabs with roving tabindex + arrow activation
+    h.$('open-settings').click();
+    assert.equal(h.$('settings-nav').getAttribute('role'),'tablist');
+    assert.equal(h.$('dialog-body').getAttribute('tabindex'),'-1');
+    const tabData=h.$('tab-data'),tabApp=h.$('tab-appearance');
+    assert.equal(tabData.getAttribute('role'),'tab');
+    assert.equal(tabData.getAttribute('aria-selected'),'true');
+    assert.equal(tabData.getAttribute('tabindex'),'0');
+    assert.equal(tabApp.getAttribute('tabindex'),'-1');
+    assert.equal(h.$('settings-data').getAttribute('role'),'tabpanel');
+    tabData.focus();
+    h.key('ArrowRight',{target:tabData});
+    assert.equal(h.document.activeElement,tabApp);
+    assert.equal(tabApp.getAttribute('aria-selected'),'true');
+    assert.equal(h.$('settings-appearance').hidden,false);
+
+    // Popover moves focus inside on open and outside pointerdown closes it
+    h.$('accent-swatch-btn').click();
+    assert.equal(h.$('accent-popover').contains(h.document.activeElement),true);
+    for(const fn of h.listeners.get('pointerdown')||[])fn({target:h.$('dialog-title')});
+    assert.equal(h.$('accent-popover').hidden,true);
+    h.$('close-dialog').click();
+
+    // Help body has no interactive controls, so dialog-body becomes keyboard-scrollable
+    h.$('open-help').click();
+    assert.equal(h.$('dialog-body').getAttribute('tabindex'),'0');
+    assert.equal(h.$('dialog-body').getAttribute('role'),'region');
+    h.$('close-dialog').click();
+
+    // Hidden panel skips background polling until visible again
+    h.document.hidden=true;
+    for(const fn of h.listeners.get('visibilitychange')||[])fn();
+    await new Promise(r=>setTimeout(r,30));
+  }finally{
+    h.dispose();
+    assert.equal((h.listeners.get('keydown')||[]).length,0);
+    assert.equal((h.listeners.get('pointerdown')||[]).length,0);
+    assert.equal((h.listeners.get('visibilitychange')||[]).length,0);
+  }
 });
