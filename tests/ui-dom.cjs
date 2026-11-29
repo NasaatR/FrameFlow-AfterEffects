@@ -504,3 +504,28 @@ test('Time Inspect precomps opens expanded read-only conflict analysis without w
     assert.match(h.$('offset-context').textContent,/Precomp depth 1/);
   }finally{h.dispose();}
 });
+
+test('segmented groups support arrow-key focus and Escape reverts an invalid frame draft',async()=>{
+  const f=hostScene(),h=harness(f,{fresh:true});
+  try{
+    await h.settle();
+    const [autoBtn,selectedBtn,allBtn]=h.$('scope').querySelectorAll('button');
+    autoBtn.focus();
+    h.key('ArrowRight',{target:autoBtn});
+    assert.equal(h.document.activeElement,selectedBtn);
+    h.key('End',{target:selectedBtn});
+    assert.equal(h.document.activeElement,allBtn);
+    h.key('Home',{target:allBtn});
+    assert.equal(h.document.activeElement,autoBtn);
+    assert.equal(f.groups(),0);
+
+    const field=h.$('frames');
+    field.focus();field.value='bad';field.dispatch('input');
+    assert.equal(field.getAttribute('aria-invalid'),'true');
+    assert.equal(h.$('after-plus').disabled,true);
+    field.dispatch('keydown',{key:'Escape',preventDefault(){}});
+    assert.equal(field.value,'12');
+    assert.equal(field.getAttribute('aria-invalid'),'false');
+    assert.equal(h.$('after-plus').disabled,false);
+  }finally{h.dispose();}
+});

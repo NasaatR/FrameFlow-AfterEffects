@@ -36,7 +36,7 @@
   function ready(){return !!state&&!busy&&!connectionFailed&&!bridge.uncertain;}
   function validateState(s){if(!s||s.version!==M.VERSION||typeof s.token!=='string'||!s.environment||!Array.isArray(s.layers)||s.layers.length>2000||!Number.isFinite(s.duration)||s.duration<=0||!Number.isFinite(s.frameDuration)||s.frameDuration<=0||!Number.isFinite(s.time))throw Error(t('Invalid composition state from AE.','Некорректное состояние композиции от AE.'));const ids=new Set();s.layers.forEach(l=>{if(!Number.isInteger(l.id)||ids.has(l.id)||typeof l.name!=='string'||![l.start,l.inPoint,l.outPoint,l.stretch].every(Number.isFinite))throw Error(t('Invalid layer data.','Некорректные данные слоя.'));ids.add(l.id);});}
   function accept(s){validateState(s);state=s;}
-  function renderPresets(){$('presets').innerHTML=prefs.quickSteps.map(n=>'<button data-step="'+n+'" title="'+n+' '+frameWord(n)+'">'+n+'</button>').join('');$('presets').querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setFrames(Number(b.dataset.step)));}
+  function renderPresets(){$('presets').innerHTML=prefs.quickSteps.map(n=>'<button type="button" data-step="'+n+'" title="'+n+' '+frameWord(n)+'">'+n+'</button>').join('');$('presets').querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setFrames(Number(b.dataset.step)));}
   function validFrames(){const raw=String($('frames').value).trim(),n=Number(raw);return /^\d+$/.test(raw)&&Number.isInteger(n)&&n>=1&&n<=1000000;}
   function readFrames(){if(!validFrames())throw Error(t('Enter 1–1000000 whole frames.','Введите от 1 до 1000000 целых кадров.'));return Number($('frames').value);}
   function setFrames(n){n=Math.max(1,Math.min(1000000,n));frameDraft=false;$('frames').value=String(n);$('frames').setAttribute('aria-invalid','false');change('frames',n);}
@@ -44,6 +44,7 @@
   function render(){
     const r=ready(),selected=M.selected(state).length,any=!!state&&(prefs.scope!=='selected'?state.layers.length>0:selected>0),valid=validFrames(),eligibility={ready:r,any,valid};
     $('app').setAttribute('aria-busy',String(busy));
+    $('status-icon').classList.toggle('busy',busy);
     document.querySelectorAll('[data-en]').forEach(el=>{U.text(el,el.getAttribute(prefs.language==='ru'?'data-ru':'data-en'));});
     document.querySelectorAll('[data-label-en]').forEach(el=>{const label=el.getAttribute(prefs.language==='ru'?'data-label-ru':'data-label-en');U.attribute(el,'aria-label',label);if(el.id!=='frames'&&el.title!==label)el.title=label;});
     const frameTitle=t('Frames or calculation. Press Enter to calculate, e.g. (24 + 6) / 2.','Кадры или выражение. Enter вычисляет результат, например (24 + 6) / 2.');
@@ -270,7 +271,7 @@
   function openDialog(title,html){$('dialog').classList.remove('settings-screen');$('settings-nav').hidden=true;closeInlinePlan(false);dialogRevision++;closeTools();activePreview=null;if($('overlay').hidden)dialogFocus=document.activeElement;$('dialog-title').textContent=title;$('dialog-body').innerHTML=html;const footer=$('dialog-footer'),actions=$('dialog-body').querySelector('.plan-actions,.operation-actions');footer.innerHTML='';footer.hidden=!actions;if(actions)footer.append(actions);$('overlay').hidden=false;$('dialog').focus();$('dialog-body').scrollTop=0;$('dialog-body').scrollLeft=0;}
   function closeDialog(){dialogRevision++;$('overlay').hidden=true;activePreview=null;if(dialogFocus&&document.contains(dialogFocus))dialogFocus.focus();schedulePoll();}
   function download(name,text,type){const mime=type||(/\.txt$/i.test(name)?'text/plain;charset=utf-8':'application/json;charset=utf-8');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:mime}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-  function choice(key,choices){return '<div class="settings-choice">'+choices.map(([v,label])=>'<button data-pref="'+key+'" data-value="'+v+'" aria-pressed="'+(prefs[key]===v)+'">'+esc(label)+'</button>').join('')+'</div>';}
+  function choice(key,choices){return '<div class="settings-choice">'+choices.map(([v,label])=>'<button type="button" data-pref="'+key+'" data-value="'+v+'" aria-pressed="'+(prefs[key]===v)+'">'+esc(label)+'</button>').join('')+'</div>';}
   function range(key,label,unit='px'){
     const [min,max]=M.ranges[key];
     return '<div class="setting-slider"><label for="pref-'+key+'">'+label+'</label>'+
@@ -650,7 +651,7 @@
     const footer=$('dialog-footer');
     footer.innerHTML='<p id="settings-status" class="settings-status" role="status">'+esc(settingsStatus())+'</p>';footer.hidden=false;
     const nav=$('settings-nav');
-    nav.innerHTML=Object.entries(tabs).map(([key,title])=>'<button data-settings-tab="'+key+'" aria-controls="settings-'+key+'">'+title+'</button>').join('');
+    nav.innerHTML=Object.entries(tabs).map(([key,title])=>'<button type="button" data-settings-tab="'+key+'" aria-controls="settings-'+key+'">'+title+'</button>').join('');
     nav.setAttribute('aria-label',t('Settings categories','Категории настроек'));
     nav.hidden=false;
     const body=$('dialog-body');
@@ -782,8 +783,18 @@
     U.text(feedback,copied?t('Appearance copied','Внешний вид скопирован'):t('Text selected. Press Ctrl/Cmd+C.','Текст выделен. Нажмите Ctrl/Cmd+C.'));
   }
   function showHelp(){openDialog(t('How FrameFlow Works','Как работает FrameFlow'),'<p class="help-text"><strong>'+t('1. Place the cursor in AE.','1. Поставьте курсор в таймлайне AE.')+'</strong><br>'+t('Choose a frame step using presets, slider or − / +. Shift changes it by 10; the wheel works over the focused number.','Выберите шаг кнопкой, ползунком или − / +. Shift меняет шаг на 10 кадров; колесо работает над активным числом.')+'</p><p class="help-text"><strong>'+t('2. Scope defaults to Auto.','2. По умолчанию — Авто.')+'</strong><br>'+t('Auto uses selected AE layers, or all layers when none are selected. Selected never expands an empty selection.','Авто использует выделенные в AE слои; без выделения — всю композицию. «Выделенные» без выделения не расширяет область.')+'</p><p class="help-text"><strong>'+t('3. Choose Before or After cursor, then an arrow.','3. Выберите До или После курсора и стрелку.')+'</strong><br>'+t('Left moves earlier; right moves later. Before excludes a key at the cursor; After includes it. Each action reads the current AE cursor and selection.','Влево — раньше, вправо — позже. «До» не включает ключ на курсоре; «После» включает. Перед действием курсор и выделение перечитываются из AE.')+'</p><p class="help-text">'+Object.keys(modeNames()).map(k=>'<strong>'+esc(modeNames()[k])+':</strong> '+esc(modeNotes()[k])).join('<br>')+'</p><p class="help-text"><strong>'+t('Close Gap','Убрать паузу')+'</strong> — '+t('removes the empty gap under the cursor, independent of step and mode. Turn on Preview, then press an arrow or Close Gap. Apply Plan executes only the checked targets.','удаляет пустой промежуток под курсором независимо от шага и режима. Включите «План», затем нажмите стрелку или «Убрать паузу». «Применить план» выполняет только проверенные изменения.')+'</p><p class="help-text"><strong>'+t('Time → Insert / Remove','Время → Вставить / Удалить')+'</strong> — '+t('shifts later layers by the frame step. Keep leaves crossing layers intact; Retime Animation changes eligible animation only. Footage crossings need a manual AE split. No layers or keys are deleted; composition duration stays unchanged. Always preview the interval before applying.','сдвигает последующие слои на выбранный шаг. «Оставить» сохраняет пересекающие слои целиком. «Изменить анимацию» меняет только доступную анимацию. Видео и аудио на пересечении требуют ручного разделения в AE. Слои и ключи не удаляются; длительность композиции не меняется. Перед применением всегда показывается план.')+'</p><p class="help-text"><strong>Arrange</strong> — '+t('Align In/Out to the cursor, Stagger layer starts or Sequence end to end with a gap. Set Top → Bottom, Bottom → Top or Start Time order and the cursor/first-layer anchor. Whole layers and all native keys move together. Preview is required; composition markers and duration stay unchanged.','Выравнивание начала/конца к курсору, лесенка начал или последовательность с зазором. Выберите порядок сверху, снизу или по началу и точку отсчёта — курсор либо первый слой. Целые слои и все нативные ключи перемещаются вместе. Требуется план; маркеры и длительность композиции не меняются.')+'</p><p class="help-text">'+t('Insufficient footage or precomp handles keep that entire layer in place by default. Settings can cancel the entire operation instead. Locked targets and key collisions block writing. Undo / Redo in AE. R refreshes; ? opens Help. Report opens and copies the diagnostics.','Если кадров видео или прекомпа не хватает, слой по умолчанию остаётся на месте. В настройках можно выбрать «Отменить всё». Блокировки и коллизии ключей запрещают запись. Undo / Redo выполняйте в AE. R обновляет сведения; ? открывает справку. «Отчёт» открывает и копирует диагностику.')+'</p><p class="note">FrameFlow '+M.VERSION+' · Made by Nasaat</p>');}
+  function navigateGroup(e){
+    if(e.ctrlKey||e.metaKey||e.altKey||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return false;
+    const target=e.target;if(!target||target.tagName!=='BUTTON')return false;
+    const group=target.closest('.segment')||target.closest('.settings-nav')||target.closest('.settings-choice');if(!group)return false;
+    const items=[...group.querySelectorAll('button')].filter(el=>!el.disabled&&!el.closest('[hidden]'));
+    const idx=items.indexOf(target);if(idx<0||items.length<2)return false;
+    const next=e.key==='Home'?0:e.key==='End'?items.length-1:(idx+(e.key==='ArrowRight'?1:-1)+items.length)%items.length;
+    e.preventDefault();items[next].focus();return true;
+  }
   function keydown(e){
-    if(!$('overlay').hidden){if(e.key==='Escape'){e.preventDefault();closeDialog();}if(e.key==='Tab'){const a=[...$('dialog').querySelectorAll('button,input,select,textarea')].filter(el=>!el.disabled&&!el.closest('[hidden]')&&(el.getAttribute('type')!=='radio'||el.checked));if(a.length){const i=a.indexOf(document.activeElement),next=e.shiftKey?(i<=0?a.length-1:i-1):(i+1)%a.length;e.preventDefault();a[next].focus();}}return;}
+    if(navigateGroup(e))return;
+    if(!$('overlay').hidden){if(e.key==='Escape'){e.preventDefault();closeDialog();}if(e.key==='Tab'){const a=[...$('dialog').querySelectorAll('button,input,select,textarea,summary')].filter(el=>!el.disabled&&!el.closest('[hidden]')&&(el.getAttribute('type')!=='radio'||el.checked));if(a.length){const i=a.indexOf(document.activeElement),next=e.shiftKey?(i<=0?a.length-1:i-1):(i+1)%a.length;e.preventDefault();a[next].focus();}}return;}
     if(e.key==='Escape'&&toolGroup){e.preventDefault();closeTools(true);return;}
     if(e.key==='Escape'&&!$('offset-plan').hidden){e.preventDefault();closeInlinePlan();schedulePoll();return;}
     if(e.ctrlKey||e.metaKey||e.altKey||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(e.key.toLowerCase()==='r'){e.preventDefault();refresh();}else if(e.key==='?'){e.preventDefault();showHelp();}
@@ -805,7 +816,10 @@
       frameInput.setAttribute('aria-invalid',String(!computable));
       status(computable?t('Press Enter to use the calculated step.','Нажмите Enter, чтобы задать рассчитанный шаг.'):t('Enter 1–1000000 whole frames or a calculation.','Введите от 1 до 1000000 целых кадров или выражение.'),!computable);render();
     };
-    frameInput.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();try{const value=M.parseFrameStep(frameInput.value);setFrames(value);status(value+' '+frameWord(value));}catch(error){frameInput.setAttribute('aria-invalid','true');status(t('The calculation must give 1–1000000 whole frames.','Результат должен быть целым числом от 1 до 1000000 кадров.'),true);}});
+    frameInput.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&frameDraft){e.preventDefault();frameDraft=false;frameInput.value=String(prefs.frames);frameInput.setAttribute('aria-invalid','false');status(prefs.frames+' '+frameWord(prefs.frames));render();return;}
+      if(e.key!=='Enter')return;e.preventDefault();try{const value=M.parseFrameStep(frameInput.value);setFrames(value);status(value+' '+frameWord(value));}catch(error){frameInput.setAttribute('aria-invalid','true');status(t('The calculation must give 1–1000000 whole frames.','Результат должен быть целым числом от 1 до 1000000 кадров.'),true);}
+    });
     $('frame-minus').onclick=e=>setFrames(prefs.frames-(e.shiftKey?10:1));$('frame-plus').onclick=e=>setFrames(prefs.frames+(e.shiftKey?10:1));$('frame-slider').oninput=e=>setFrames(Number(e.target.value));$('frames').addEventListener('wheel',e=>{if(document.activeElement!==$('frames')||busy)return;e.preventDefault();setFrames(prefs.frames+(e.deltaY<0?1:-1)*(e.shiftKey?10:1));},{passive:false});$('half-second').onclick=()=>setFrames(Math.max(1,Math.round(.5/state.frameDuration)));$('one-second').onclick=()=>setFrames(Math.max(1,Math.round(1/state.frameDuration)));
     $('preview-plan').onclick=()=>{
       previewArmed=!previewArmed;closeInlinePlan(false);render();schedulePoll();

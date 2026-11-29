@@ -3,100 +3,1701 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
-  <title>FrameFlow 2.5.2 — Demo without AE</title><style>:root{color-scheme:dark;--bg:#171717;--surface:#212121;--raised:#292929;--hover:#343434;--border:#414141;--text:#f1f1f1;--muted:#b5b5b5;--accent:#d7d7d7;--selected:rgba(215,215,215,.13);--danger:#f5f5f5;--warning:#d0d0d0;--font:system-ui,-apple-system,"Segoe UI",sans-serif;--font-size:12px;--small:calc(var(--font-size) - 1px);--tiny:calc(var(--font-size) - 2px);--row:32px;--gap:3px;--radius:6px}
-*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--text);font:var(--font-size)/1.4 var(--font)}[hidden]{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.svg-defs{position:absolute;width:0;height:0;overflow:hidden}svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}::selection{background:var(--accent);color:var(--bg)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-thumb{background:var(--border);border:2px solid var(--bg);border-radius:5px}::-webkit-scrollbar-track{background:var(--bg)}
-button,input,textarea{font:inherit;color:inherit}button{border:1px solid transparent;border-radius:var(--radius);background:transparent;min-height:28px;padding:4px 8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.25}button:not(:disabled):hover{background:var(--hover)}button:not(:disabled):active{background:var(--border)}button:disabled{opacity:.4;cursor:default}button.active,button[aria-pressed=true]{color:var(--text);background:var(--selected);border-color:var(--accent)}input,textarea{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:5px 7px;caret-color:var(--accent)}input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--accent)}input[type=range]{padding:0;border:0;background:transparent;cursor:pointer}input[aria-invalid=true]{border-color:var(--danger)}input[type=number]::-webkit-inner-spin-button{appearance:none}.muted,.hint,.note{color:var(--muted)}.hint{font-size:var(--small);margin:4px 0 0;line-height:1.4}.note{font-size:var(--small);line-height:1.5}.icon-button{width:28px;height:28px;min-height:28px;padding:5px}.primary-button{color:var(--bg);background:var(--accent);font-weight:650}.primary-button:not(:disabled):hover{background:var(--text);color:var(--bg)}.secondary-button{background:var(--raised);border-color:var(--border)}.quiet-button{color:var(--muted);font-size:var(--small)}.small-button{min-height:24px;font-size:var(--small);background:var(--surface);border-color:var(--border);padding:3px 6px}
-#app{height:100%;display:flex;flex-direction:column}.topbar{display:flex;align-items:center;gap:8px;min-height:36px;padding:3px 9px;border-bottom:1px solid var(--border);flex:none}.brand{display:flex;align-items:center;gap:7px;white-space:nowrap}.brand strong{font-size:calc(var(--font-size) + 1px);font-weight:650}.brand-mark{display:flex;gap:2px;align-items:center;height:18px}.brand-mark i{width:3px;height:14px;background:var(--text);border-radius:1px}.brand-mark i:nth-child(2){height:10px}.brand-mark i:nth-child(3){height:6px}.version{font-size:var(--tiny);color:var(--muted)}.header-actions{display:flex;gap:1px;margin-left:auto}.connection{font-size:var(--tiny);color:var(--muted);white-space:nowrap}.connection.live{color:var(--accent)}.content{padding:8px 10px;overflow:auto;flex:1;min-height:0}.composition{display:flex;align-items:center;gap:6px;min-width:0;margin-bottom:8px}.composition svg{width:14px;height:14px;color:var(--muted)}.composition strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--font-size);flex:1;min-width:0;font-weight:550}.composition>span{font-size:var(--tiny);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-.frames-section{margin:6px 0}.step-editor{display:flex;align-items:center;gap:8px}.step-label{font-size:var(--small);font-weight:550;min-width:29px}.step-unit{color:var(--muted);font-size:var(--small)}.step-duration{margin-left:auto;font-size:var(--small);white-space:nowrap;font-variant-numeric:tabular-nums}.number-stepper{display:flex;align-items:stretch;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);flex:none;overflow:hidden}.number-stepper button{width:28px;min-height:32px;font-size:calc(var(--font-size) + 5px);border-radius:0;padding:3px;color:var(--muted)}.number-stepper input{width:calc(var(--font-size) * 5.6);text-align:center;font-size:calc(var(--font-size) + 4px);font-weight:650;font-variant-numeric:tabular-nums;border:0;border-left:1px solid var(--border);border-right:1px solid var(--border);border-radius:0;background:transparent;padding:3px}#frame-slider{display:block;width:100%;min-width:30px;height:16px;margin:0;flex:1}.quick-steps{margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.presets{display:flex;gap:var(--gap);flex:1;flex-wrap:wrap;min-width:0}.presets button{min-width:25px;min-height:24px;font-size:var(--small);padding:3px 4px;border-color:var(--border);background:var(--surface);font-variant-numeric:tabular-nums}.presets button.active,.presets button[aria-pressed=true]{color:var(--text);background:var(--selected);border-color:var(--accent)}.time-presets{display:flex;gap:var(--gap);padding-left:6px;border-left:1px solid var(--border)}
-.side-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:5px;position:relative}.side-actions:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--border)}.side-group{min-width:0}.side-group h2{font-size:var(--small);font-weight:550;color:var(--muted);margin:0 0 4px;text-align:center}.action-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}.shift-button{display:flex;flex-direction:column;gap:3px;min-width:0;min-height:var(--row);padding:5px 3px;background:var(--surface);border-color:var(--border);font-variant-numeric:tabular-nums}.shift-value{display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;font-size:calc(var(--font-size) + 5px);font-weight:650;line-height:1.1}.shift-value svg{width:14px;height:14px;color:var(--muted)}.step-value{min-width:0;overflow:hidden;text-overflow:ellipsis}.shift-button:not(:disabled):hover{border-color:var(--accent);background:var(--selected)}.shift-button:not(:disabled):hover .shift-value,.shift-button:not(:disabled):hover svg{color:var(--text)}.utility-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding-top:5px;margin-top:4px;border-top:1px solid var(--border)}.utility-row>button{font-size:var(--small);min-height:29px}.utility-row .hint{font-size:var(--tiny);margin:0;text-align:right}.empty-note{color:var(--muted);font-size:var(--small);line-height:1.5;margin:8px 0 0}.statusbar{min-height:25px;display:flex;align-items:center;gap:6px;border-top:1px solid var(--border);padding:2px 8px;color:var(--muted);font-size:var(--tiny);flex:none}#status{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.status-dot{width:5px;height:5px;background:var(--muted);border-radius:50%;flex:none}.status-dot.error{background:var(--danger);border-radius:0;transform:rotate(45deg)}.status-dot.warning{background:var(--warning);border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}.statusbar button{min-height:22px;padding:2px 5px;font-size:var(--tiny)}
-.overlay{position:fixed;inset:0;z-index:40;background:#0008;display:flex;align-items:center;justify-content:center;padding:8px}.dialog{display:flex;flex-direction:column;width:550px;max-width:100%;max-height:calc(100vh - 16px);background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--radius) + 3px);box-shadow:0 18px 50px #0005;outline:none}.dialog>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border);flex:none}.dialog>header strong{font-size:var(--font-size)}.dialog-body{padding:10px;overflow:auto;min-height:0}.dialog-body h3{font-size:var(--font-size);font-weight:650;margin:18px 0 8px}.dialog-body h3:first-child{margin-top:0}.settings-grid{display:grid;grid-template-columns:1fr;gap:4px}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:30px;font-size:var(--small)}.range-wrap{display:flex;align-items:center;gap:7px;flex:0 1 48%}.range-wrap input{width:100%;min-width:50px}.range-wrap output{width:23px;text-align:right;font-size:var(--tiny);color:var(--muted);flex:none}.setting-row input[type=color]{width:32px;height:26px;padding:2px}.settings-choice{display:flex;flex-wrap:wrap;gap:3px}.settings-choice button{background:var(--raised);border-color:var(--border);font-size:var(--small);min-height:28px;flex:1}.settings-choice button.active,.settings-choice button[aria-pressed=true]{border-color:var(--accent);background:var(--selected)}.setting-label{font-size:var(--small);margin:12px 0 5px;color:var(--muted)}.settings-actions{display:flex;gap:4px;flex-wrap:wrap;border-top:1px solid var(--border);margin-top:12px;padding-top:10px}.settings-actions button{font-size:var(--small)}.settings-status{font-size:var(--tiny);color:var(--muted);line-height:1.5}.quick-step-setting{display:block;width:100%;margin:5px 0}.report-text{display:block;resize:vertical;width:100%;min-height:180px;max-height:50vh;font:var(--small)/1.5 var(--font);padding:8px;white-space:pre-wrap}.help-text{color:var(--muted);font-size:var(--small);line-height:1.6}.help-text strong{color:var(--text)}
-.plan-context{font-size:var(--small);color:var(--muted);margin:0 0 9px}.plan-context strong{color:var(--text);font-weight:600}.plan-summary{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);font-size:var(--small)}.plan-summary strong{font-size:calc(var(--font-size) + 3px);font-weight:650;color:var(--text);margin-right:3px;font-variant-numeric:tabular-nums}.plan-message{font-size:var(--small);line-height:1.5;margin:10px 0;color:var(--muted)}.plan-message.warning{color:var(--warning)}.plan-message.error{color:var(--danger)}.plan-targets{display:flex;flex-direction:column}.plan-target{padding:8px 0;border-bottom:1px solid var(--border);font-size:var(--small);min-width:0}.plan-target-title{display:flex;gap:7px;justify-content:space-between;align-items:baseline}.plan-target-title strong{font-weight:550;overflow-wrap:anywhere;min-width:0}.plan-target-title>span{flex:none;font-size:var(--tiny);color:var(--muted)}.plan-target p{margin:3px 0 0;color:var(--muted);font-size:var(--tiny);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.plan-reasons{padding-left:16px;margin:7px 0;font-size:var(--tiny);color:var(--muted);line-height:1.5}.plan-reasons li{margin:4px 0;overflow-wrap:anywhere}.plan-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}.plan-actions .primary-button{flex:1}.plan-actions button{font-size:var(--small)}.plan-footnote{font-size:var(--tiny);color:var(--muted);line-height:1.45;margin:9px 0 0}
-.light{color-scheme:light;--bg:#f4f4f4;--surface:#eaeaea;--raised:#fff;--hover:#dedede;--border:#bcbcbc;--text:#242424;--muted:#616161;--danger:#202020;--warning:#404040}.high-contrast{--muted:#d5d5d5;--border:#797979}.light.high-contrast{--muted:#454545;--border:#858585}@keyframes appear{from{opacity:.8;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}.motion .dialog{animation:appear .12s ease-out}
-@media(max-width:360px){.content{padding:6px 8px}.topbar{padding:3px 7px;gap:6px}.brand{gap:5px}.connection{font-size:9px}.side-actions{gap:12px}.quick-steps{gap:4px}.time-presets{padding-left:4px}.presets button{min-width:23px;padding:3px}.mode-note{font-size:var(--tiny)}.step-editor{gap:6px}.number-stepper input{width:calc(var(--font-size) * 5.6)}.step-duration{display:none}.shift-value{font-size:calc(var(--font-size) + 3px)}.utility-row .hint{max-width:115px}.composition>span{font-size:9px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+  <title>FrameFlow 2.5.2 — Demo without AE</title><style>:root {
+  color-scheme: dark;
+  --bg: #171717;
+  --surface: #212121;
+  --raised: #292929;
+  --hover: #343434;
+  --border: #414141;
+  --text: #f1f1f1;
+  --muted: #b5b5b5;
+  --accent: #d7d7d7;
+  --selected: rgba(215, 215, 215, .13);
+  --danger: #f5f5f5;
+  --warning: #d0d0d0;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-size: 12px;
+  --small: calc(var(--font-size) - 1px);
+  --tiny: calc(var(--font-size) - 2px);
+  --row: 32px;
+  --gap: 3px;
+  --radius: 6px;
+}
 
-.composition{gap:6px;margin-bottom:5px}.composition strong{font-size:var(--small)}.shift-button{flex-direction:row}
+* {
+  box-sizing: border-box;
+}
 
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
 
-.arrange-number{width:100px;max-width:45%;text-align:right;font-variant-numeric:tabular-nums}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: var(--font-size)/1.4 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
 
-.dialog-footer{flex:none;padding:8px 10px;border-top:1px solid var(--border)}.dialog-footer .plan-actions,.dialog-footer .operation-actions{display:flex;flex-wrap:wrap;gap:5px;margin:0}.dialog-footer .primary-button{flex:1}.dialog-footer button{font-size:var(--small)}
+[hidden] {
+  display: none !important;
+}
 
-.command-actions{display:flex;flex-wrap:wrap;gap:4px;min-width:0}.command-actions>button{font-size:var(--small);min-height:29px}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 
-.offset-context{display:block;max-width:100%;margin:-3px 0 5px;padding:3px 5px;min-height:22px;font-size:var(--tiny);color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.label-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:4px;margin:8px 0}
-.label-grid button{border:1px solid var(--border);font-size:var(--small);font-variant-numeric:tabular-nums}
-.label-grid button[aria-pressed=true]{border-color:var(--accent)}
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
 
-.inline-plan{flex:none;max-height:min(55%,230px);overflow:auto;overscroll-behavior:contain;padding:5px 8px;background:var(--surface);border-top:1px solid var(--border)}
-.inline-plan-heading{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;font-size:var(--small)}
-.inline-plan-heading strong{font-weight:650}
-.inline-plan-heading span{color:var(--muted)}
-.inline-plan-heading .icon-button{margin-left:auto;min-height:24px}
-.inline-plan .plan-actions{display:flex;flex-wrap:wrap;gap:3px;margin:3px 0}
-.inline-plan .plan-actions button{font-size:var(--small);min-height:25px;padding:3px 6px;max-width:100%}
-.inline-plan-notice{margin:3px 0;font-size:var(--small);overflow-wrap:anywhere}
-.inline-plan-notice.error{color:var(--danger)}
-.inline-plan summary{font-size:var(--small);color:var(--muted);cursor:pointer;padding:3px 0}
-.inline-plan details[open]>summary{margin-bottom:5px}
+svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
 
-.segment{display:flex;gap:var(--gap);min-width:0}
-.segment button{min-width:0;min-height:24px;padding:3px 6px;background:var(--surface);border-color:var(--border);font-size:var(--small)}
-.segment button:not(:disabled):hover,.tool-actions button:not(:disabled):hover,.utility-row button:not(:disabled):hover{background:var(--hover)}
-.segment button[aria-pressed=true],.utility-row button[aria-pressed=true]{background:var(--selected);border-color:var(--accent)}
-.modes{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.3fr}
-.modes button{overflow-wrap:anywhere}
-#scope{flex:none}
-.command-groups{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
-.utility-row .secondary-button,.tool-actions .secondary-button{min-height:26px;padding:3px 6px;font-size:var(--small);gap:4px}
-.utility-row svg{width:13px;height:13px}
-.command-groups button[aria-expanded=true]{background:var(--selected);border-color:var(--accent)}
-.command-tools{margin-top:5px;padding:6px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
-.tool-actions{display:flex;flex-wrap:wrap;gap:var(--gap)}
-.tool-actions button{max-width:100%;overflow-wrap:anywhere}
-.offset-context{margin:4px 0 0;text-align:left}
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
 
-.settings-screen{width:820px;height:100%;max-height:100%;background:var(--bg)}
-.settings-screen>header{padding:7px 12px;background:var(--surface)}
-.settings-screen .dialog-body{flex:1;padding:10px 12px;overscroll-behavior:contain}
-.settings-screen .dialog-footer{padding:5px 12px;background:var(--surface)}
-.settings-screen .dialog-footer p{margin:0}
-.settings-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;flex:none;padding:7px 9px;border-bottom:1px solid var(--border);background:var(--surface)}
-.settings-nav button{min-width:0;min-height:29px;padding:4px;font-size:var(--small);overflow-wrap:anywhere}
-.settings-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px;align-items:start}
-.settings-card{min-width:0;padding:11px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);font-size:var(--small)}
-.settings-card .setting-label{margin:7px 0 4px;color:var(--muted)}
-.settings-card .setting-row{min-height:34px}
-.settings-card .settings-status:empty{display:none}
-.settings-card .quiet-button{margin-top:7px}
-.settings-card .secondary-button{margin-top:5px}
-.setting-slider{display:grid;gap:3px;margin:9px 0}
-.setting-slider .range-wrap{width:100%}
-.setting-slider .range-wrap input[type=range]{flex:1}
-.setting-slider .range-wrap input[type=number]{width:56px;padding:4px 5px;text-align:right;font-variant-numeric:tabular-nums}
-.setting-slider .range-wrap span{min-width:13px;color:var(--muted)}
-.setting-slider .accent-sample{width:21px;height:21px;background:var(--accent);border-radius:var(--radius);margin:0 8px}
-#appearance-sample{margin-top:8px}
-#appearance-sample .shift-button{pointer-events:none}
-#appearance-sample .shift-value{padding:6px;border:1px solid var(--border);border-radius:var(--radius);justify-self:stretch}
-.appearance-json{display:block;width:100%;min-height:80px;margin-top:8px;font:var(--tiny)/1.4 var(--font)}
-.issue-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.issue-tag{display:inline-flex;align-items:center;padding:1px 5px;border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);font-size:var(--tiny);color:var(--muted);background:var(--raised);max-width:100%;overflow-wrap:anywhere}
-.issue-tag.conflict{color:var(--danger);border-color:var(--accent);font-weight:550}
-@media(max-width:340px){.segment button{padding-inline:4px}.settings-screen>header,.settings-screen .dialog-body{padding-inline:8px}}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
-.pick-list{min-width:0;margin:8px 0;padding:5px 7px;border:1px solid var(--border);border-radius:var(--radius)}
-.pick-list label{display:flex;align-items:center;gap:6px;min-height:27px;cursor:pointer;color:var(--text);font-size:var(--small)}
-.pick-list label span{overflow-wrap:anywhere}
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
 
-@media(max-height:310px){
-  .content{padding-block:4px}
-  .frames-section{margin-block:4px}
-  .number-stepper button{min-height:28px}
-  .quick-steps{margin-top:4px}
-  .side-actions{margin-top:3px}
-  .utility-row{padding-top:4px;margin-top:3px}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border: 2px solid var(--bg);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+/* Base controls */
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  min-height: 28px;
+  padding: 4px 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1.25;
+  user-select: none;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 80ms ease;
+}
+
+button:not(:disabled):hover {
+  background: var(--hover);
+}
+
+button:not(:disabled):active {
+  background: var(--border);
+}
+
+button:disabled {
+  opacity: .38;
+  cursor: default;
+}
+
+button.active,
+button[aria-pressed=true] {
+  color: var(--text);
+  background: var(--selected);
+  border-color: var(--accent);
+}
+
+input,
+textarea {
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 5px 7px;
+  caret-color: var(--accent);
+  transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+input:not([type=range]):not([type=checkbox]):not([type=radio]):hover,
+textarea:hover {
+  border-color: var(--muted);
+}
+
+input[type=checkbox],
+input[type=radio] {
+  accent-color: var(--accent);
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  flex: none;
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 1px solid var(--bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
+  transition: transform 100ms ease, background-color 100ms ease;
+}
+
+input[type=range]:not(:disabled):hover::-webkit-slider-thumb {
+  background: var(--text);
+  transform: scale(1.12);
+}
+
+input[type=range]:not(:disabled):active::-webkit-slider-thumb {
+  transform: scale(1.04);
+}
+
+input[type=range]:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+input[aria-invalid=true] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+input[type=number]::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.muted,
+.hint,
+.note {
+  color: var(--muted);
+}
+
+.hint {
+  font-size: var(--small);
+  margin: 4px 0 0;
+  line-height: 1.4;
+}
+
+.note {
+  font-size: var(--small);
+  line-height: 1.5;
+}
+
+.icon-button {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 5px;
+  color: var(--muted);
+}
+
+.icon-button:not(:disabled):hover {
+  color: var(--text);
+}
+
+.primary-button {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 650;
+}
+
+.primary-button:not(:disabled):hover {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.primary-button:not(:disabled):active {
+  transform: translateY(.5px);
+}
+
+.secondary-button {
+  background: var(--raised);
+  border-color: var(--border);
+}
+
+.secondary-button:not(:disabled):hover {
+  border-color: var(--muted);
+}
+
+.quiet-button {
+  color: var(--muted);
+  font-size: var(--small);
+}
+
+.quiet-button:not(:disabled):hover {
+  color: var(--text);
+}
+
+.small-button {
+  min-height: 24px;
+  font-size: var(--small);
+  background: var(--surface);
+  border-color: var(--border);
+  padding: 3px 6px;
+}
+
+.small-button:not(:disabled):hover {
+  border-color: var(--muted);
+}
+
+/* App shell & topbar */
+#app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+#app[aria-busy="true"] {
+  cursor: progress;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 3px 9px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  flex: none;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.brand strong {
+  font-size: calc(var(--font-size) + 1px);
+  font-weight: 650;
+  letter-spacing: -.01em;
+}
+
+.brand-mark {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  height: 18px;
+}
+
+.brand-mark i {
+  width: 3px;
+  height: 14px;
+  background: var(--text);
+  border-radius: 1px;
+}
+
+.brand-mark i:nth-child(2) {
+  height: 10px;
+}
+
+.brand-mark i:nth-child(3) {
+  height: 6px;
+}
+
+.version {
+  font-size: var(--tiny);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: var(--tiny);
+  font-weight: 550;
+  line-height: 1.35;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.connection.live,
+.connection.demo {
+  color: var(--accent);
+  border-color: var(--border);
+}
+
+.connection.live::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+
+.header-actions {
+  display: flex;
+  gap: 1px;
+  margin-left: auto;
+}
+
+/* Main content */
+.content {
+  padding: 8px 10px;
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.composition {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-bottom: 5px;
+}
+
+.composition svg {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+
+.composition strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--small);
+  flex: 1;
+  min-width: 0;
+  font-weight: 550;
+}
+
+.composition > span {
+  font-size: var(--tiny);
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Segmented controls */
+.segment {
+  display: flex;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.segment button {
+  min-width: 0;
+  min-height: 24px;
+  padding: 3px 6px;
+  color: var(--muted);
+  background: var(--surface);
+  border-color: var(--border);
+  font-size: var(--small);
+}
+
+.segment button:not(:disabled):hover,
+.tool-actions button:not(:disabled):hover,
+.utility-row button:not(:disabled):hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.segment button[aria-pressed=true],
+.utility-row button[aria-pressed=true] {
+  color: var(--text);
+  background: var(--selected);
+  border-color: var(--accent);
+  font-weight: 550;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr 1.3fr;
+}
+
+.modes button {
+  overflow-wrap: anywhere;
+}
+
+#scope {
+  flex: none;
+}
+
+.offset-context {
+  display: block;
+  max-width: 100%;
+  margin: 4px 0 0;
+  padding: 3px 6px;
+  min-height: 22px;
+  font-size: var(--tiny);
+  color: var(--accent);
+  background: var(--surface);
+  border-color: var(--border);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Frame step editor & presets */
+.frames-section {
+  margin: 6px 0;
+}
+
+.step-editor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.step-label {
+  font-size: var(--small);
+  font-weight: 550;
+  min-width: 29px;
+}
+
+.step-unit {
+  color: var(--muted);
+  font-size: var(--small);
+}
+
+.step-duration {
+  margin-left: auto;
+  font-size: var(--small);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.number-stepper {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  flex: none;
+  overflow: hidden;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.number-stepper:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.number-stepper button {
+  width: 28px;
+  min-height: 32px;
+  font-size: calc(var(--font-size) + 5px);
+  border: 0;
+  border-radius: 0;
+  padding: 3px;
+  color: var(--muted);
+}
+
+.number-stepper button:not(:disabled):hover {
+  color: var(--text);
+}
+
+.number-stepper input {
+  width: calc(var(--font-size) * 5.6);
+  text-align: center;
+  font-size: calc(var(--font-size) + 4px);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  padding: 3px;
+  box-shadow: none;
+}
+
+.number-stepper input:focus-visible {
+  outline: none;
+}
+
+.number-stepper input[aria-invalid=true] {
+  box-shadow: inset 0 -2px 0 var(--danger);
+}
+
+#frame-slider {
+  display: block;
+  width: 100%;
+  min-width: 30px;
+  height: 16px;
+  margin: 0;
+  flex: 1;
+}
+
+.quick-steps {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.presets {
+  display: flex;
+  gap: var(--gap);
+  flex: 1;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.presets button {
+  min-width: 25px;
+  min-height: 24px;
+  font-size: var(--small);
+  padding: 3px 4px;
+  color: var(--muted);
+  border-color: var(--border);
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.presets button:not(:disabled):hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.presets button.active,
+.presets button[aria-pressed=true] {
+  color: var(--text);
+  background: var(--selected);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.time-presets {
+  display: flex;
+  gap: var(--gap);
+  padding-left: 6px;
+  border-left: 1px solid var(--border);
+}
+
+/* Primary Before / After shift actions */
+.side-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 5px;
+  position: relative;
+}
+
+.side-actions::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+  width: 1px;
+  background: var(--border);
+}
+
+.side-group {
+  min-width: 0;
+}
+
+.side-group h2 {
+  font-size: var(--small);
+  font-weight: 550;
+  letter-spacing: .01em;
+  color: var(--muted);
+  margin: 0 0 4px;
+  text-align: center;
+}
+
+.action-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.shift-button {
+  display: flex;
+  flex-direction: row;
+  gap: 3px;
+  min-width: 0;
+  min-height: var(--row);
+  padding: 5px 3px;
+  background: var(--raised);
+  border-color: var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.shift-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  max-width: 100%;
+  font-size: calc(var(--font-size) + 5px);
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+.shift-value svg {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  transition: color 120ms ease;
+}
+
+.step-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shift-button:not(:disabled):hover {
+  border-color: var(--accent);
+  background: var(--selected);
+}
+
+.shift-button:not(:disabled):active {
+  transform: translateY(.5px);
+  background: var(--hover);
+}
+
+.shift-button:not(:disabled):hover .shift-value,
+.shift-button:not(:disabled):hover svg {
+  color: var(--text);
+}
+
+/* Utility row & inline tools */
+.utility-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding-top: 5px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.utility-row > button {
+  font-size: var(--small);
+  min-height: 29px;
+}
+
+.utility-row .hint {
+  font-size: var(--tiny);
+  margin: 0;
+  text-align: right;
+}
+
+.command-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.command-actions > button {
+  font-size: var(--small);
+  min-height: 29px;
+}
+
+.command-groups {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.utility-row .secondary-button,
+.tool-actions .secondary-button {
+  min-height: 26px;
+  padding: 3px 6px;
+  font-size: var(--small);
+  gap: 4px;
+}
+
+.utility-row svg {
+  width: 13px;
+  height: 13px;
+}
+
+.command-groups button[aria-expanded=true] {
+  color: var(--text);
+  background: var(--selected);
+  border-color: var(--accent);
+  font-weight: 550;
+}
+
+.command-tools {
+  margin-top: 5px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+
+.tool-actions button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.empty-note {
+  color: var(--muted);
+  font-size: var(--small);
+  line-height: 1.5;
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+#demo {
+  margin-top: 6px;
+}
+
+/* Inline change plan */
+.inline-plan {
+  flex: none;
+  max-height: min(55%, 230px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px 8px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, .28);
+}
+
+.inline-plan-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  font-size: var(--small);
+}
+
+.inline-plan-heading strong {
+  font-weight: 650;
+}
+
+.inline-plan-heading span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.inline-plan-heading .icon-button {
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 4px;
+}
+
+.inline-plan .plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0;
+}
+
+.inline-plan .plan-actions button {
+  font-size: var(--small);
+  min-height: 26px;
+  padding: 3px 8px;
+  max-width: 100%;
+}
+
+.inline-plan-notice {
+  margin: 3px 0;
+  font-size: var(--small);
+  overflow-wrap: anywhere;
+}
+
+.inline-plan-notice.error {
+  color: var(--danger);
+  font-weight: 550;
+}
+
+.inline-plan summary {
+  font-size: var(--small);
+  color: var(--muted);
+  cursor: pointer;
+  padding: 3px 2px;
+  border-radius: calc(var(--radius) - 2px);
+  transition: color 120ms ease;
+}
+
+.inline-plan summary:hover {
+  color: var(--text);
+}
+
+.inline-plan details[open] > summary {
+  margin-bottom: 5px;
+  color: var(--text);
+}
+
+/* Statusbar */
+.statusbar {
+  min-height: 25px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  padding: 2px 8px;
+  color: var(--muted);
+  font-size: var(--tiny);
+  background: var(--bg);
+  flex: none;
+}
+
+#status {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--muted);
+  border-radius: 50%;
+  flex: none;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.status-dot.busy {
+  background: var(--accent);
+}
+
+.status-dot.error {
+  background: var(--danger);
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+
+.status-dot.warning {
+  background: var(--warning);
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.statusbar button {
+  min-height: 22px;
+  padding: 2px 5px;
+  font-size: var(--tiny);
+}
+
+/* Modal overlay & dialogs */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, .56);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: 550px;
+  max-width: 100%;
+  max-height: calc(100vh - 16px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 3px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .42);
+  outline: none;
+  overflow: hidden;
+}
+
+.dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+
+.dialog > header strong {
+  font-size: var(--font-size);
+  font-weight: 650;
+}
+
+.dialog-body {
+  padding: 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+
+.dialog-body h3 {
+  font-size: var(--font-size);
+  font-weight: 650;
+  margin: 16px 0 8px;
+}
+
+.dialog-body h3:first-child {
+  margin-top: 0;
+}
+
+.dialog-footer {
+  flex: none;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.dialog-footer .plan-actions,
+.dialog-footer .operation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+}
+
+.dialog-footer .primary-button {
+  flex: 1;
+}
+
+.dialog-footer button {
+  font-size: var(--small);
+}
+
+/* Plan details */
+.plan-context {
+  font-size: var(--small);
+  color: var(--muted);
+  margin: 0 0 9px;
+}
+
+.plan-context strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.plan-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--small);
+}
+
+.plan-summary strong {
+  font-size: calc(var(--font-size) + 3px);
+  font-weight: 650;
+  color: var(--text);
+  margin-right: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-message {
+  font-size: var(--small);
+  line-height: 1.5;
+  margin: 10px 0;
+  color: var(--muted);
+}
+
+.plan-message.warning {
+  color: var(--warning);
+}
+
+.plan-message.error {
+  color: var(--danger);
+  font-weight: 550;
+}
+
+.plan-targets {
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-target {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--small);
+  min-width: 0;
+  border-radius: calc(var(--radius) - 2px);
+  transition: background-color 120ms ease;
+}
+
+.plan-target:hover {
+  background: var(--raised);
+}
+
+.plan-target-title {
+  display: flex;
+  gap: 7px;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.plan-target-title strong {
+  font-weight: 550;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.plan-target-title > span {
+  flex: none;
+  font-size: var(--tiny);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-target p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: var(--tiny);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-reasons {
+  padding-left: 16px;
+  margin: 7px 0;
+  font-size: var(--tiny);
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.plan-reasons li {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.plan-actions .primary-button {
+  flex: 1;
+}
+
+.plan-actions button {
+  font-size: var(--small);
+}
+
+.plan-footnote {
+  font-size: var(--tiny);
+  color: var(--muted);
+  line-height: 1.45;
+  margin: 9px 0 0;
+}
+
+/* Settings & forms */
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  font-size: var(--small);
+}
+
+.range-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 1 48%;
+}
+
+.range-wrap input {
+  width: 100%;
+  min-width: 50px;
+}
+
+.range-wrap output {
+  width: 23px;
+  text-align: right;
+  font-size: var(--tiny);
+  color: var(--muted);
+  flex: none;
+}
+
+.setting-row input[type=color] {
+  width: 32px;
+  height: 26px;
+  padding: 2px;
+}
+
+.settings-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.settings-choice button {
+  color: var(--muted);
+  background: var(--raised);
+  border-color: var(--border);
+  font-size: var(--small);
+  min-height: 28px;
+  flex: 1;
+}
+
+.settings-choice button:not(:disabled):hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.settings-choice button.active,
+.settings-choice button[aria-pressed=true] {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--selected);
+  font-weight: 550;
+}
+
+.setting-label {
+  font-size: var(--small);
+  margin: 12px 0 5px;
+  color: var(--muted);
+}
+
+.settings-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+  padding-top: 10px;
+}
+
+.settings-actions button {
+  font-size: var(--small);
+}
+
+.settings-status {
+  font-size: var(--tiny);
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.quick-step-setting {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+}
+
+.report-text {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  min-height: 180px;
+  max-height: 50vh;
+  font: var(--small)/1.5 var(--font);
+  padding: 8px;
+  white-space: pre-wrap;
+}
+
+.help-text {
+  color: var(--muted);
+  font-size: var(--small);
+  line-height: 1.6;
+}
+
+.help-text strong {
+  color: var(--text);
+}
+
+.arrange-number {
+  width: 100px;
+  max-width: 45%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.label-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
+  gap: 4px;
+  margin: 8px 0;
+}
+
+.label-grid button {
+  border: 1px solid var(--border);
+  background: var(--raised);
+  color: var(--muted);
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+}
+
+.label-grid button:not(:disabled):hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.label-grid button[aria-pressed=true] {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--selected);
+  font-weight: 550;
+}
+
+/* Settings screen */
+.settings-screen {
+  width: 820px;
+  height: 100%;
+  max-height: 100%;
+  background: var(--bg);
+}
+
+.settings-screen > header {
+  padding: 7px 12px;
+  background: var(--surface);
+}
+
+.settings-screen .dialog-body {
+  flex: 1;
+  padding: 10px 12px;
+  overscroll-behavior: contain;
+}
+
+.settings-screen .dialog-footer {
+  padding: 5px 12px;
+  background: var(--surface);
+}
+
+.settings-screen .dialog-footer p {
+  margin: 0;
+}
+
+.settings-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  flex: none;
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.settings-nav button {
+  min-width: 0;
+  min-height: 29px;
+  padding: 4px;
+  color: var(--muted);
+  font-size: var(--small);
+  overflow-wrap: anywhere;
+}
+
+.settings-nav button:not(:disabled):hover {
+  color: var(--text);
+}
+
+.settings-nav button[aria-pressed=true] {
+  color: var(--text);
+  font-weight: 550;
+}
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 8px;
+  align-items: start;
+}
+
+.settings-card {
+  min-width: 0;
+  padding: 11px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: var(--small);
+}
+
+.settings-card .setting-label {
+  margin: 7px 0 4px;
+  color: var(--muted);
+}
+
+.settings-card .setting-row {
+  min-height: 34px;
+}
+
+.settings-card .settings-status:empty {
+  display: none;
+}
+
+.settings-card .quiet-button {
+  margin-top: 7px;
+}
+
+.settings-card .secondary-button {
+  margin-top: 5px;
+}
+
+.setting-slider {
+  display: grid;
+  gap: 3px;
+  margin: 9px 0;
+}
+
+.setting-slider .range-wrap {
+  width: 100%;
+}
+
+.setting-slider .range-wrap input[type=range] {
+  flex: 1;
+}
+
+.setting-slider .range-wrap input[type=number] {
+  width: 56px;
+  padding: 4px 5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.setting-slider .range-wrap span {
+  min-width: 13px;
+  color: var(--muted);
+}
+
+.setting-slider .accent-sample {
+  width: 21px;
+  height: 21px;
+  background: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin: 0 8px;
+  flex: none;
+}
+
+#appearance-sample {
+  margin-top: 8px;
+}
+
+#appearance-sample .shift-button {
+  pointer-events: none;
+}
+
+#appearance-sample .shift-value {
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  justify-self: stretch;
+}
+
+.appearance-json {
+  display: block;
+  width: 100%;
+  min-height: 80px;
+  margin-top: 8px;
+  font: var(--tiny)/1.4 var(--font);
+}
+
+/* Precomp hierarchy issues & pick lists */
+.issue-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.issue-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  font-size: var(--tiny);
+  color: var(--muted);
+  background: var(--raised);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.issue-tag.conflict {
+  color: var(--danger);
+  border-color: var(--accent);
+  font-weight: 550;
+}
+
+.pick-list {
+  min-width: 0;
+  margin: 8px 0;
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.pick-list legend {
+  padding: 0 4px;
+  font-size: var(--small);
+  font-weight: 550;
+  color: var(--muted);
+}
+
+.pick-list label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 27px;
+  padding: 2px 4px;
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+  color: var(--text);
+  font-size: var(--small);
+  transition: background-color 120ms ease;
+}
+
+.pick-list label:hover {
+  background: var(--hover);
+}
+
+.pick-list label span {
+  overflow-wrap: anywhere;
+}
+
+/* Themes & motion */
+.light {
+  color-scheme: light;
+  --bg: #f4f4f4;
+  --surface: #eaeaea;
+  --raised: #ffffff;
+  --hover: #dedede;
+  --border: #bcbcbc;
+  --text: #242424;
+  --muted: #616161;
+  --danger: #202020;
+  --warning: #404040;
+}
+
+.light .overlay {
+  background: rgba(0, 0, 0, .32);
+}
+
+.light .dialog {
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .18);
+}
+
+.light .inline-plan {
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, .12);
+}
+
+.light input[type=range]::-webkit-slider-thumb {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .22);
+}
+
+.high-contrast {
+  --muted: #d5d5d5;
+  --border: #797979;
+}
+
+.light.high-contrast {
+  --muted: #454545;
+  --border: #858585;
+}
+
+@keyframes appear {
+  from {
+    opacity: .8;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: .35;
+  }
+}
+
+.motion .dialog {
+  animation: appear .12s ease-out;
+}
+
+.motion .status-dot.busy {
+  animation: pulse .9s ease-in-out infinite;
+}
+
+/* Responsive compact dock breakpoints */
+@media (max-width: 360px) {
+  .content {
+    padding: 6px 8px;
+  }
+  .topbar {
+    padding: 3px 7px;
+    gap: 6px;
+  }
+  .brand {
+    gap: 5px;
+  }
+  .connection {
+    font-size: 9px;
+    padding: 1px 5px;
+  }
+  .side-actions {
+    gap: 12px;
+  }
+  .quick-steps {
+    gap: 4px;
+  }
+  .time-presets {
+    padding-left: 4px;
+  }
+  .presets button {
+    min-width: 23px;
+    padding: 3px;
+  }
+  .mode-note {
+    font-size: var(--tiny);
+  }
+  .step-editor {
+    gap: 6px;
+  }
+  .number-stepper input {
+    width: calc(var(--font-size) * 5.6);
+  }
+  .step-duration {
+    display: none;
+  }
+  .shift-value {
+    font-size: calc(var(--font-size) + 3px);
+  }
+  .utility-row .hint {
+    max-width: 115px;
+  }
+  .composition > span {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 340px) {
+  .segment button {
+    padding-inline: 4px;
+  }
+  .settings-screen > header,
+  .settings-screen .dialog-body {
+    padding-inline: 8px;
+  }
+}
+
+@media (max-height: 310px) {
+  .content {
+    padding-block: 4px;
+  }
+  .frames-section {
+    margin-block: 4px;
+  }
+  .number-stepper button {
+    min-height: 28px;
+  }
+  .quick-steps {
+    margin-top: 4px;
+  }
+  .side-actions {
+    margin-top: 3px;
+  }
+  .utility-row {
+    padding-top: 4px;
+    margin-top: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
@@ -115,28 +1716,28 @@ button,input,textarea{font:inherit;color:inherit}button{border:1px solid transpa
   <symbol id="i-comp" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/></symbol>
 </defs></svg>
 <main id="app">
-<header class="topbar"><div class="brand"><span class="brand-mark"><i></i><i></i><i></i></span><strong>FrameFlow</strong><span class="version">2.5.2</span></div><span id="connection" class="connection">No AE</span><div class="header-actions">
-<button id="refresh" class="icon-button" aria-label="Refresh from AE · R" data-label-en="Refresh from AE · R" data-label-ru="Обновить из AE · R"><svg><use href="#i-refresh"/></svg></button><button id="open-settings" class="icon-button" aria-label="Settings" data-label-en="Settings" data-label-ru="Настройки"><svg><use href="#i-settings"/></svg></button><button id="open-help" class="icon-button" aria-label="Help" data-label-en="Help" data-label-ru="Справка"><svg><use href="#i-help"/></svg></button></div></header>
+<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>FrameFlow</strong><span class="version">2.5.2</span></div><span id="connection" class="connection">No AE</span><div class="header-actions">
+<button id="refresh" type="button" class="icon-button" aria-label="Refresh from AE · R" data-label-en="Refresh from AE · R" data-label-ru="Обновить из AE · R"><svg aria-hidden="true"><use href="#i-refresh"/></svg></button><button id="open-settings" type="button" class="icon-button" aria-label="Settings" data-label-en="Settings" data-label-ru="Настройки"><svg aria-hidden="true"><use href="#i-settings"/></svg></button><button id="open-help" type="button" class="icon-button" aria-label="Help" data-label-en="Help" data-label-ru="Справка"><svg aria-hidden="true"><use href="#i-help"/></svg></button></div></header>
 <div class="content">
 <div class="composition"><strong id="comp-name">No composition</strong>
 <div id="scope" class="segment" role="group" aria-label="Layer scope" data-label-en="Layer scope" data-label-ru="Область слоёв">
-<button data-scope="auto" data-en="Auto" data-ru="Авто">Auto</button><button data-scope="selected" data-en="Selected" data-ru="Выбор">Selected</button><button data-scope="all" data-en="All" data-ru="Все">All</button>
+<button type="button" data-scope="auto" data-en="Auto" data-ru="Авто">Auto</button><button type="button" data-scope="selected" data-en="Selected" data-ru="Выбор">Selected</button><button type="button" data-scope="all" data-en="All" data-ru="Все">All</button>
 </div></div>
 <div id="mode" class="segment modes" role="group" aria-label="Shift mode" data-label-en="Shift mode" data-label-ru="Режим сдвига">
-<button data-mode="offset" data-en="Layers + Keys" data-ru="Слои + ключи">Layers + Keys</button><button data-mode="edges" data-en="In/Out" data-ru="In/Out">In/Out</button><button data-mode="layers" data-en="Layers" data-ru="Слои">Layers</button><button data-mode="keys" data-en="Keys" data-ru="Ключи">Keys</button><button data-mode="selectedKeys" data-en="Sel. Keys" data-ru="Выбр. кл.">Sel. Keys</button>
+<button type="button" data-mode="offset" data-en="Layers + Keys" data-ru="Слои + ключи">Layers + Keys</button><button type="button" data-mode="edges" data-en="In/Out" data-ru="In/Out">In/Out</button><button type="button" data-mode="layers" data-en="Layers" data-ru="Слои">Layers</button><button type="button" data-mode="keys" data-en="Keys" data-ru="Ключи">Keys</button><button type="button" data-mode="selectedKeys" data-en="Sel. Keys" data-ru="Выбр. кл.">Sel. Keys</button>
 </div>
-<button id="offset-context" class="quiet-button offset-context" hidden></button>
-<section class="frames-section" aria-label="Frame step" data-label-en="Frame step" data-label-ru="Шаг в кадрах"><div class="step-editor"><div class="number-stepper"><button id="frame-minus" aria-label="Decrease by 1 frame · Shift: 10" data-label-en="Decrease by 1 frame · Shift: 10" data-label-ru="Уменьшить на 1 кадр · Shift: 10">−</button><input id="frames" type="text" maxlength="96" value="12" inputmode="text" title="Frames or calculation, e.g. (24 + 6) / 2" aria-label="Frame step" data-label-en="Frame step" data-label-ru="Шаг в кадрах"><button id="frame-plus" aria-label="Increase by 1 frame · Shift: 10" data-label-en="Increase by 1 frame · Shift: 10" data-label-ru="Увеличить на 1 кадр · Shift: 10">+</button></div><input id="frame-slider" type="range" min="1" max="120" step="1" value="12" aria-label="Quick step: 1 to 120 frames" data-label-en="Quick step: 1 to 120 frames" data-label-ru="Быстрый шаг: от 1 до 120 кадров"></div><div class="quick-steps"><div id="presets" class="presets" aria-label="Quick frame steps" data-label-en="Quick frame steps" data-label-ru="Быстрые шаги в кадрах"></div><div class="time-presets"><button id="half-second" class="small-button" data-en="½ s" data-ru="½ с" aria-label="Half second, rounded to whole frames" data-label-en="Half second, rounded to whole frames" data-label-ru="Полсекунды с округлением до целых кадров">½ s</button><button id="one-second" class="small-button" data-en="1 s" data-ru="1 с" aria-label="One second, rounded to whole frames" data-label-en="One second, rounded to whole frames" data-label-ru="Секунда с округлением до целых кадров">1 s</button></div></div></section>
+<button id="offset-context" type="button" class="quiet-button offset-context" hidden></button>
+<section class="frames-section" aria-label="Frame step" data-label-en="Frame step" data-label-ru="Шаг в кадрах"><div class="step-editor"><div class="number-stepper"><button id="frame-minus" type="button" aria-label="Decrease by 1 frame · Shift: 10" data-label-en="Decrease by 1 frame · Shift: 10" data-label-ru="Уменьшить на 1 кадр · Shift: 10">−</button><input id="frames" type="text" maxlength="96" value="12" inputmode="text" title="Frames or calculation, e.g. (24 + 6) / 2" aria-label="Frame step" data-label-en="Frame step" data-label-ru="Шаг в кадрах"><button id="frame-plus" type="button" aria-label="Increase by 1 frame · Shift: 10" data-label-en="Increase by 1 frame · Shift: 10" data-label-ru="Увеличить на 1 кадр · Shift: 10">+</button></div><input id="frame-slider" type="range" min="1" max="120" step="1" value="12" aria-label="Quick step: 1 to 120 frames" data-label-en="Quick step: 1 to 120 frames" data-label-ru="Быстрый шаг: от 1 до 120 кадров"></div><div class="quick-steps"><div id="presets" class="presets" aria-label="Quick frame steps" data-label-en="Quick frame steps" data-label-ru="Быстрые шаги в кадрах"></div><div class="time-presets"><button id="half-second" type="button" class="small-button" data-en="½ s" data-ru="½ с" aria-label="Half second, rounded to whole frames" data-label-en="Half second, rounded to whole frames" data-label-ru="Полсекунды с округлением до целых кадров">½ s</button><button id="one-second" type="button" class="small-button" data-en="1 s" data-ru="1 с" aria-label="One second, rounded to whole frames" data-label-en="One second, rounded to whole frames" data-label-ru="Секунда с округлением до целых кадров">1 s</button></div></div></section>
 <section class="side-actions" aria-label="Shift relative to AE cursor" data-label-en="Shift relative to AE cursor" data-label-ru="Сдвиг относительно курсора AE">
-<div class="side-group"><h2 data-en="Before cursor" data-ru="До курсора">Before cursor</h2><div class="action-pair"><button id="before-minus" data-offset="before:-1" class="shift-button"><span class="shift-value"><svg aria-hidden="true"><use href="#i-left"/></svg><span class="step-value">12</span></span></button><button id="before-plus" data-offset="before:1" class="shift-button"><span class="shift-value"><span class="step-value">12</span><svg aria-hidden="true"><use href="#i-right"/></svg></span></button></div></div>
-<div class="side-group"><h2 data-en="After cursor" data-ru="После курсора">After cursor</h2><div class="action-pair"><button id="after-minus" data-offset="after:-1" class="shift-button"><span class="shift-value"><svg aria-hidden="true"><use href="#i-left"/></svg><span class="step-value">12</span></span></button><button id="after-plus" data-offset="after:1" class="shift-button"><span class="shift-value"><span class="step-value">12</span><svg aria-hidden="true"><use href="#i-right"/></svg></span></button></div></div>
+<div class="side-group"><h2 data-en="Before cursor" data-ru="До курсора">Before cursor</h2><div class="action-pair"><button id="before-minus" type="button" data-offset="before:-1" class="shift-button"><span class="shift-value"><svg aria-hidden="true"><use href="#i-left"/></svg><span class="step-value">12</span></span></button><button id="before-plus" type="button" data-offset="before:1" class="shift-button"><span class="shift-value"><span class="step-value">12</span><svg aria-hidden="true"><use href="#i-right"/></svg></span></button></div></div>
+<div class="side-group"><h2 data-en="After cursor" data-ru="После курсора">After cursor</h2><div class="action-pair"><button id="after-minus" type="button" data-offset="after:-1" class="shift-button"><span class="shift-value"><svg aria-hidden="true"><use href="#i-left"/></svg><span class="step-value">12</span></span></button><button id="after-plus" type="button" data-offset="after:1" class="shift-button"><span class="shift-value"><span class="step-value">12</span><svg aria-hidden="true"><use href="#i-right"/></svg></span></button></div></div>
 </section>
-<div class="utility-row"><div id="command-actions" class="command-actions"></div><button id="preview-plan" class="secondary-button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-eye"/></svg><span id="preview-label" data-en="Preview" data-ru="План">Preview</span></button><div id="command-groups" class="command-groups"></div></div>
+<div class="utility-row"><div id="command-actions" class="command-actions"></div><button id="preview-plan" type="button" class="secondary-button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-eye"/></svg><span id="preview-label" data-en="Preview" data-ru="План">Preview</span></button><div id="command-groups" class="command-groups"></div></div>
 <div id="command-tools" class="command-tools" hidden></div>
-<p id="empty-text" class="empty-note" data-en="Open a composition in AE." data-ru="Откройте композицию в AE.">Open a composition in AE.</p><button id="demo" class="secondary-button" data-en="Try Demo" data-ru="Посмотреть демо" hidden>Try Demo</button></div>
+<p id="empty-text" class="empty-note" data-en="Open a composition in AE." data-ru="Откройте композицию в AE.">Open a composition in AE.</p><button id="demo" type="button" class="secondary-button" data-en="Try Demo" data-ru="Посмотреть демо" hidden>Try Demo</button></div>
 <section id="offset-plan" class="inline-plan" aria-label="Change plan" data-label-en="Change plan" data-label-ru="План изменений" hidden></section>
-<footer class="statusbar"><span id="status-icon" class="status-dot"></span><span id="status" role="status" aria-live="polite">Connecting to AE…</span><button id="open-report" class="quiet-button" data-en="Report" data-ru="Отчёт" aria-label="Open and copy report" data-label-en="Open and copy report" data-label-ru="Открыть и скопировать отчёт">Report</button></footer></main>
-<div id="overlay" class="overlay" hidden><section id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1"><header><strong id="dialog-title"></strong><button id="close-dialog" class="icon-button" aria-label="Close dialog" data-label-en="Close dialog" data-label-ru="Закрыть окно"><svg><use href="#i-close"/></svg></button></header><nav id="settings-nav" class="settings-nav" hidden></nav><div id="dialog-body" class="dialog-body"></div><div id="dialog-footer" class="dialog-footer" hidden></div></section></div><input id="import-file" type="file" accept="application/json,.json" hidden>
+<footer class="statusbar"><span id="status-icon" class="status-dot" aria-hidden="true"></span><span id="status" role="status" aria-live="polite">Connecting to AE…</span><button id="open-report" type="button" class="quiet-button" data-en="Report" data-ru="Отчёт" aria-label="Open and copy report" data-label-en="Open and copy report" data-label-ru="Открыть и скопировать отчёт">Report</button></footer></main>
+<div id="overlay" class="overlay" hidden><section id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1"><header><strong id="dialog-title"></strong><button id="close-dialog" type="button" class="icon-button" aria-label="Close dialog" data-label-en="Close dialog" data-label-ru="Закрыть окно"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header><nav id="settings-nav" class="settings-nav" hidden></nav><div id="dialog-body" class="dialog-body"></div><div id="dialog-footer" class="dialog-footer" hidden></div></section></div><input id="import-file" type="file" accept="application/json,.json" hidden>
 <script>/* Shared ES3 diagnostic catalog. Snapshot names and native values are never localized. */
 var FFText = (function () {
     var pairs = [["Frames: enter a positive whole number.","Кадры: введите положительное целое число."],["Frames: expected 1 to 1000000.","Кадры: допустимо от 1 до 1000000."],["Range: enter a frame number, e.g. 24 or 24.5.","Диапазон: нужен номер кадра, например 24 или 24.5."],["Range: number is outside the allowed limits.","Диапазон: число вне допустимого предела."],["Direction is required","Не задано направление"],["Invalid shift interval","Некорректный интервал сдвига"],["Place the cursor inside the composition","Курсор должен быть внутри композиции"],["There are no layers in this scope","В выбранной области нет слоёв"],["Invalid layer time bounds","У слоя некорректные границы времени"],["The cursor overlaps a layer; there is no empty gap","Курсор находится на слое; пустого промежутка нет"],["There is no next layer inside the composition","После курсора нет следующего слоя внутри композиции"],["There is no gap between the layers","Между слоями нет паузы"],["A layer after the gap is locked","После паузы есть заблокированный слой (Locked)"],["Version","Версия"],["Format","Формат"],["Scope","Область"],["Markers","Маркеры"],["Unknown field","Неизвестное поле"],["Saved panel preferences were not recognized and were preserved. Changes apply to this session.","Сохранённые параметры панели не распознаны и оставлены без изменений. Значения действуют в этой сессии."],["Unknown scope","Неизвестная область"],["Mode","Режим"],["Strict preflight","Строгая проверка"],["Saved mode preferences were not recognized and were preserved. Session values are in use.","Параметры режимов не распознаны и сохранены без изменений. Используются значения этой сессии."],["Unknown mode parameters","Неизвестные параметры режима"],["Invalid layer bounds","Некорректные границы слоя"],["Layer bounds would exceed AE limits of ±10800 s","Границы слоя выйдут за диапазон AE ±10800 s"],["Choose a cursor side","Выберите сторону курсора"],["The shift would reverse or empty a layer","Сдвиг обнулит или перевернёт длительность слоя"],["Roving: all keys of this property must move uniformly","Roving: требуется равномерный перенос всех ключей свойства"],["Key time is outside AE bounds","Время ключа вне границ AE"],["Key collision: operation blocked","Коллизия ключей: операция заблокирована"],["Key order would change: operation blocked","Меняется порядок ключей: операция заблокирована"],["Favorites: at most 8 values.","Избранное: максимум 8 значений."],["Unknown settings version preserved. New settings apply to this session only.","Неизвестная версия настроек сохранена. Новые настройки действуют только в этой сессии."],["Invalid format","Повреждённый формат"],["Unknown parameter","Неизвестный параметр"],["Invalid settings preserved. Session defaults are in use.","Повреждённые настройки сохранены. Используются сессионные значения по умолчанию."],["Source Text: CharacterRange is required to verify formatting","Source Text: требуется CharacterRange для проверки форматирования"],["Source Text: over 2000 characters in a key; property excluded to bound verification cost","Source Text: более 2000 символов в ключе; свойство исключено для ограниченной стоимости проверки"],["Source Text: ParagraphRange is required to verify paragraphs","Source Text: требуется ParagraphRange для проверки абзацев"],["Unexpected Temporal Ease dimensions","Неожиданная размерность Temporal Ease"],["Time Remap: no key available for safe writing","Time Remap: нет ключа для безопасной записи"],["Time Remap: no free time for a temporary key","Time Remap: нет свободного времени для временного ключа"],["Expression text changed outside the operation","Текст Expression изменился вне операции"],["AE merged keys during the write","AE объединил ключи при записи"],["Key type or count changed","Изменились тип или число ключей"],["Expression changed","Изменился Expression"],["Key time ","Время ключа "],[" differs from the plan"," не совпадает с расчётом"],["Key value ","Значение ключа "],[" was not preserved"," не сохранилось"],["Key interpolation ","Interpolation ключа "],[" was not preserved"," не сохранилась"],[" key "," ключа "],["Cannot resolve property path","Не удалось определить путь свойства"],["Property unavailable: ","Свойство недоступно: "],["Too many properties; narrow the scope.","Слишком большой набор свойств; сузьте область."],["layer","слой"],["Open a composition in AE.","Откройте композицию в AE."],["Native key count changed","Изменилось число нативных ключей"],["Native key movement differs from the plan","Нативный перенос ключей не совпал с расчётом"],["Select layers or choose Auto / All layers.","Выделите слои или выберите Авто / Всю композицию."],["A composition marker is inside the gap. Disable marker movement or edit the markers.","В удаляемой паузе есть маркер композиции. Отключите их перенос или измените маркеры."],["Gap not removed: some targets are unavailable. See skipped targets for details.","Пауза не удалена: не все цели доступны. Причины — в пропусках."],["No available targets after the gap.","После паузы нет доступных целей."],["The cursor or gap scope changed; try again","Курсор или область паузы изменились; повторите действие"],["Layers around the gap changed; try again","Слои около паузы изменились; повторите действие"],["Source media limit: requested Out ","Предел исходного медиа: Out запрошен "],[" s, available until "," s, доступен до "],[" s. Entire layer skipped."," s. Весь слой пропущен."],["Source media limit: requested In ","Предел исходного медиа: In запрошен "],[" s, available from "," s, доступен от "],["Special property keys ","Специальные ключи свойства "],[" are not supported yet"," пока не поддержаны"],["Essential Properties: key movement is not supported yet","Essential Properties: перенос ключей пока не поддержан"],["Over 50000 keys: narrow the scope.","Более 50000 ключей: сузьте область."],["Protected Region: marker movement skipped","Protected Region: перенос маркера пропущен"],["Composition markers","Маркеры композиции"],[": entire layer skipped — ",": весь слой пропущен — "],["Composition markers: ","Маркеры композиции: "],["Strict preflight: some targets were skipped. Entire operation cancelled before writing.","Строгая проверка: есть пропуски. Вся операция отменена до записи."],["Only keys move; Start/In/Out remain unchanged. Expressions are preserved, but their visual results depend on time and external objects.","Переносятся только ключи; Start/In/Out не меняются. Expressions сохранены, но их визуальный результат зависит от времени и внешних объектов."],["Cursor side is required","Не задана сторона курсора"],["Unknown operation mode","Неизвестный режим операции"],["Invalid strict preflight setting","Некорректная строгая проверка"],["Unknown source media limit policy","Неизвестное правило предела исходника"],["Protected Region: partial layer movement skipped","Protected Region: перенос этой части слоя пропущен"],["Key time would exceed AE bounds","Время ключа выйдет за диапазон AE"],["Essential Properties: partial movement is not supported yet","Essential Properties: частичный перенос пока не поддержан"],["Layer bounds differ from the plan","Границы слоя не совпадают с расчётом"],["Failure: phase=","Сбой: phase="],["before target selection","до выбора цели"],["Before operation","До операции"],["Expected","Ожидалось"],["Actual at failure, BEFORE recovery","Фактически в момент сбоя, ДО отката"],["Deviation ","Отклонение "],["Layer structure changed","Состав слоёв изменился"],["Layer selection differs from the original","Выделение слоя не совпало с исходным"],["Active composition changed; try again","Активная композиция изменилась; повторите действие"],["Layer unavailable or locked","Слой недоступен или заблокирован"],["Date: ","Дата: "],[": unknown",": неизвестно"],["Planned changes: ","К изменению: "],["; Skipped: ","; Пропуски: "],["; Blockers: ","; Блокировки: "],["Insufficient source handles: ","Без запаса исходника: "],["These layers and all their keys remain unchanged; other targets pass strict preflight.","Эти слои и все их ключи оставлены без изменений; остальные цели проходят строгую проверку."],["Entire operation cancelled before writing.","Вся операция отменяется до записи."],["Close gap [","Удаление паузы ["],[") s; cursor before operation=",") s; курсор до операции="],["Range [","Диапазон ["],[") s; frames from the internal composition start",") s; кадры от внутреннего начала композиции"],["Shift plan — Layers: ","План сдвига — Слоёв: "],["; keys: ","; ключей: "],["; layers in scope: ","; слоёв в области: "],["Scene unchanged. Panel actions verify the current scene again before writing.","Сцена не изменена. Действие в панели заново проверит текущую сцену перед записью."],["Error: ","Ошибка: "],["unknown","неизвестно"],["Original data passed recovery readback verification.","Восстановление исходных данных прошло readback-проверку."],["Layer selection preserved.","Выделение слоёв сохранено."],["SELECTION NOT RESTORED: ","ВЫДЕЛЕНИЕ НЕ ВОССТАНОВЛЕНО: "],["Undo Group close error: ","Ошибка закрытия Undo Group: "],["RECOVERY NOT CONFIRMED: ","ВОССТАНОВЛЕНИЕ НЕ ПОДТВЕРЖДЕНО: "],["Target: ","Цель: "],["; keys ","; ключей "],["BLOCK: ","БЛОК: "],["SKIP: ","ПРОПУСК: "],["Details limited to 300 lines; narrow the scope for a full list.","Подробности ограничены 300 строками; сузьте область для полного списка."],["Readback verifies available data; visual results, unavailable attributes and external Expressions require a separate test in AE.","Readback проверяет доступные данные; визуальный результат, недоступные атрибуты и внешние Expressions требуют отдельного теста в AE."],["Invalid numeric value.","Некорректное числовое значение."],["Invalid layer list.","Некорректный список слоёв."],["Duplicate target.","Повтор цели."],["Open a composition in After Effects.","Откройте композицию в After Effects."],["Over 2000 layers: open a smaller composition.","Более 2000 слоёв: откройте меньшую композицию."],["Composition changed. Refresh the panel and try again.","Композиция изменилась. Обновите панель и повторите действие."],["Select at least one layer.","Выделите хотя бы один слой."],["Target layer no longer exists.","Целевой слой больше не существует."],["Locked layer: #","Заблокированный слой: #"],[". Unlock it in AE.",". Снимите блокировку в AE."],["Write verification differs from the plan.","Проверка записи не совпала с расчётом."],["Over 20000 properties: narrow the scope.","Более 20000 свойств: сузьте область."],["Choose In or Out.","Укажите In или Out."],["Reversed layer bounds are not supported yet.","Обратные границы слоя пока не поддержаны."],["Keep at least one frame of the layer.","Оставьте не менее одного кадра слоя."],["Time Remap and reverse Stretch only support shortening.","Для Time Remap и обратного Stretch доступно только укорачивание."],["The edge exceeds available source media.","Край выходит за доступное исходное медиа."],["Split: the cursor must leave at least one frame on each side of each selected layer.","Split: курсор должен оставлять хотя бы кадр с обеих сторон каждого выбранного слоя."],["Split: Parent and Track Matte relationships require a manual split in AE.","Split: связи Parent и Track Matte требуют ручного разделения в AE."],["Split: a selected layer has child layers.","Split: у выбранного слоя есть дочерние слои."],["Scope not recognized.","Область не распознана."],["Shift equals zero.","Сдвиг равен нулю."],["Mode not recognized.","Режим не распознан."],["Side not recognized.","Сторона не распознана."],["Direction not recognized.","Направление не распознано."],["Choose Auto, Selected or All layers.","Выберите Авто, выделенные слои или всю композицию."],["Unknown source media limit policy.","Неизвестное правило предела исходника."],["Selection updated","Выделение обновлено"],["Plan expired or changed. Run a new preview before applying.","План устарел. Повторите проверку перед применением."],["Apply checked plan","Применить проверенный план"],["PREVIEW","ПРОВЕРКА"],["Plan: ","План: "],["; skipped: ","; пропусков: "],[" · no handles: "," · без запаса: "],["Unknown operation.","Неизвестная операция."],["Write verification could not complete. Open the report.","Не удалось завершить проверку записи. Откройте отчёт."],["Done · changes: ","Готово · изменений: "],["Scene unchanged","Сцена не изменена"],[" · no matching targets"," · подходящих целей нет"],["Host busy. Wait for the operation to finish.","Host занят. Дождитесь завершения операции."],["Incompatible request version.","Несовместимая версия запроса."],["Panel closed.","Панель закрыта."],["Wait for the operation to finish.","Дождитесь завершения операции."],["The previous action has an unknown result. Click Refresh.","Результат предыдущего действия неизвестен. Нажмите «Обновить»."],["AE read timed out. No changes were sent. Click Refresh.","AE не ответил на чтение вовремя. Изменения не отправлялись. Нажмите «Обновить»."],["AE timed out. The operation may have completed. Click Refresh before the next action.","AE не ответил вовремя. Операция могла выполниться. Нажмите «Обновить» перед следующим действием."],["AE returned no FrameFlow data. Click Refresh to check the host loader.","AE не вернул данные FrameFlow. Нажмите «Обновить» для проверки загрузки ядра."],["AE returned a response outside the FrameFlow protocol (length ","AE вернул ответ вне протокола FrameFlow (длина "],["). Click Refresh.","). Нажмите «Обновить»."],["AE response does not match the request.","Ответ AE не соответствует запросу."],["AE error","Ошибка AE"],["AE response contains no data.","В ответе AE нет данных."],["CEP did not provide the extension folder.","CEP не сообщил папку расширения."],["CEP returned a relative extension path.","CEP вернул относительный путь расширения."],["not received","не получен"],["not received","не получена"],["AE loader check timed out. Scene unchanged. Close modal dialogs in AE and click Refresh.","AE не ответил на проверку загрузчика. Сцена не изменялась. Закройте модальные окна AE и нажмите «Обновить»."],["AE did not execute the FrameFlow loader. Click Refresh.","AE не выполнил загрузчик FrameFlow. Нажмите «Обновить»."],["AE returned an invalid loader response (length ","AE вернул некорректный ответ загрузчика (длина "],["Unknown AE loader response.","Неизвестный ответ загрузчика AE."],["Could not load the AE core: ","Не удалось загрузить ядро AE: "],["Panel and core versions differ. Reinstall FrameFlow ","Версии панели и ядра различаются. Переустановите FrameFlow "],["Click Refresh to connect to AE first.","Сначала нажмите «Обновить» для подключения к AE."],["Settings version unsupported. Original data preserved.","Версия настроек не поддерживается. Исходные данные сохранены."],["Unknown parameter: ","Неизвестный параметр: "],["Value out of range: ","Значение вне диапазона: "],["Invalid choice: ","Недопустимый вариант: "],["Choose a lighter accent color.","Выберите более светлый акцентный цвет."],["Invalid type: ","Неверный тип: "],["Quick steps: 1 to 8 whole numbers, each from 1 to 1000000.","Быстрые шаги: от 1 до 8 целых чисел, каждое от 1 до 1000000."],["Unknown scope.","Неизвестная область."],["Saved settings were not recognized; changes apply to this session. Export them to keep a copy.","Сохранённые настройки не распознаны; изменения действуют в этой сессии. Экспортируйте их для сохранения."],["Settings changed in another window. Restart the panel; current values apply to this session.","Настройки изменились в другом окне. Перезапустите панель; текущие значения действуют в этой сессии."],["Storage did not confirm the settings write.","Хранилище не подтвердило запись настроек."],["Time: HH:MM:SS:FF or a number of ","Время: HH:MM:SS:FF или число "],["frames","кадров"],["seconds","секунд"],["Choose Insert Time or Remove Time.","Выберите вставку или удаление времени."],["Choose a crossing-layer policy.","Выберите правило пересекающих слоёв."],["The interval must fit inside the composition.","Интервал должен помещаться в композицию."],["Composition duration is unchanged. No layers or keys are deleted. Kept crossing layers: ","Длительность композиции не меняется. Слои и ключи не удаляются. Оставлено пересекающих слоёв: "],["The interval or scope changed. Preview again.","Интервал или область изменились. Повторите проверку."],["An interval target changed. Preview again.","Цель интервала изменилась. Повторите проверку."],["Keyed properties changed after preview. Preview again.","Свойства с ключами изменились после проверки. Проверьте заново."],["Composition markers changed. Preview again.","Маркеры композиции изменились. Повторите проверку."],["A key lies inside the removed interval. No keys are deleted; move it or keep crossing layers.","Ключ внутри удаляемого интервала. Ключи не удаляются: перенесите его или оставьте пересекающие слои."],["A duration marker overlaps the interval. Adjust it in AE first.","Маркер с длительностью пересекает интервал. Сначала измените его в AE."],["Unknown interface language.","Неизвестный язык интерфейса."],["A layer boundary lies inside the removed interval. Split it in AE or keep crossing layers.","Граница слоя внутри удаляемого интервала. Разделите его в AE или оставьте пересекающие слои."],["Crossing video, audio, precomp, Time Remap or reverse-stretch layers require a manual split in AE.","Пересекающие видео, аудио, прекомпозиции, Time Remap или обратный Stretch требуют ручного разделения в AE."],["Layer is locked.","Слой заблокирован."],["Invalid interval layer bounds.","Некорректные границы слоя интервала."],["The interval would empty or reverse a layer.","Интервал обнулит или перевернёт длительность слоя."],["Interval actions require a preview.","Для интервала требуется план изменений."],["Interval","Интервал"],["originalCTI","исходный курсор"],["Layers + Keys","Слои и ключи"],["Whole Layers","Слои целиком"],["All Keys","Все ключи"],["Selected Keys","Выделенные ключи"],["Whole layers on the chosen side; edge and keys for layers crossing the cursor.","Слой целиком на выбранной стороне; край и ключи у пересекающего курсор слоя."],["Move the entire layer with all keys. The side is determined by its In point.","Перенос целого слоя со всеми ключами. Сторона определяется по In."],["Move keys on the chosen side. Layer bounds stay unchanged.","Перенос ключей выбранной стороны без изменения границ слоя."],["Only selected AE keys on the chosen side.","Только выделенные в AE ключи на выбранной стороне."],["Auto","Авто"],["Selected","Выделенные"],["All Layers","Все слои"],["DEMO · AE disconnected\n","ДЕМО · AE не подключён\n"],["AE: no confirmed connection\n","AE: нет подтверждённого соединения\n"],["Scope: ","Область: "],["mode: ","режим: "],["step: ","шаг: "],["media: ","исходник: "],["Loader: ","Загрузчик: "],[" / core: "," / ядро: "],["unconfirmed","не подтверждено"],["Auto refresh paused until Refresh.\n","Автообновление приостановлено до «Обновить».\n"],["Recent events:\n","Последние события:\n"],["Settings saved.","Настройки сохранены."],["Invalid composition state from AE.","Некорректное состояние композиции от AE."],["Invalid layer data.","Некорректные данные слоя."],["frames","кадров"],["Enter 1–1000000 whole frames.","Введите от 1 до 1000000 целых кадров."],["Before cursor","До курсора"],["After cursor","После курсора"],["frames","кадров"],["Quick range: 1–120 frames. Current step: ","Быстрый диапазон: 1–120 кадров. Текущий шаг: "],["Selected AE layers, or all layers if none are selected.","Выделенные в AE слои; без выделения — все слои."],["All composition layers.","Все слои композиции."],["Selected AE layers.","Выделенные в AE слои."],["No selected layers. Select them in AE or choose Auto.","Нет выделенных слоёв. Выделите их в AE или выберите Авто."],["Scope: ","Область: "],["Move: ","Переносить: "],["Demo","Демо"],["Offline","Сбой связи"],["No AE","Нет AE"],["No composition","Нет композиции"],["Click Refresh to connect to AE.","Нажмите «Обновить» для подключения к AE."],["Reading AE…","Читаем AE…"],["Checking AE…","Проверяем AE…"],["Demo · AE disconnected","Демо · AE не подключён"],["Synced with AE","Синхронизировано с AE"],["confirmed","подтверждено"],["FrameFlow Report","Отчёт FrameFlow"],["The report stays on your computer. Review it before sharing.","Отчёт остаётся на вашем компьютере. Просмотрите его перед отправкой."],["Report text","Текст отчёта"],["Copy","Скопировать"],["Save TXT","Сохранить TXT"],["Copied","Скопировано"],["Copied","Скопировано"],["Copy blocked. Text selected: Ctrl/Cmd+C.","Копирование заблокировано. Текст выделен: Ctrl/Cmd+C."],["Preview","Предпросмотр"],["Interface demo. Connect After Effects to calculate a real plan.","Демо интерфейса. Подключите After Effects для расчёта плана."],["AE returned no plan. Try again.","AE не вернул план. Повторите проверку."],["frames","кадров"],["Whole layer","Слой целиком"],["Edge + keys","Край и ключи"],["Keys","Ключи"],["Close Gap","Убрать паузу"],["Insert Time","Вставить время"],["Remove Time","Удалить время"],["Before cursor","До курсора"],["After cursor","После курсора"],["Composition markers","Маркеры композиции"],["keys","кл."],["Keep crossing layers","Оставить пересекающие слои"],["Retime crossing animation","Изменить тайминг анимации"],["Composition duration unchanged. No layers or keys are deleted.","Длительность композиции не меняется. Слои и ключи не удаляются."],["Change Plan","План изменений"],["layers","слоёв"],["keys","ключей"],["skipped","пропусков"],["kept","оставлено"],["Writing blocked. See the reasons below.","Запись заблокирована. Причины ниже."],["Nothing changed yet.","Пока ничего не изменено."],["No matching changes. Scene stays unchanged.","Подходящих изменений нет. Сцена останется прежней."],["Insufficient source handles: ","Без запаса исходника: "],["These layers and their keys stay in place.","Эти слои и все их ключи останутся на месте."],["More targets: ","Ещё целей: "],["See the report.","Подробности — в отчёте."],["Reasons & skipped targets","Причины и пропуски"],["More skipped: ","Ещё пропусков: "],["Apply Plan","Применить план"],["Technical Report","Технический отчёт"],["Valid for 2 minutes. AE rechecks the same targets before writing. Changes require a new preview.","План действует 2 минуты. AE повторно проверит те же цели перед записью. При изменениях потребуется новая проверка."],["Insert Time","Вставить время"],["Remove Time","Удалить время"],["frames at the AE cursor","кадров от курсора AE"],["Layers crossing the interval","Слои на пересечении интервала"],["Keep","Оставить"],["Retime Animation","Изменить анимацию"],["Later layers move with all their keys. Composition duration stays unchanged. No layers or keys are deleted.","Слои после интервала сдвигаются со всеми ключами. Длительность композиции не меняется. Слои и ключи не удаляются."],["Preview Changes","Показать план"],["Crossing layers and their keys remain entirely in place.","Пересекающие слои и все их ключи остаются на месте."],["Extends or shortens crossing animation. Video, audio, precomps and Time Remap need a manual split in AE. Keys inside a removed interval block writing.","Удлиняет или сокращает пересекающую анимацию. Видео, аудио, прекомпозиции и Time Remap требуют ручного разделения в AE. Ключи внутри удаляемого интервала блокируют запись."],["Settings","Настройки"],["Language","Язык"],["Workflow","Работа"],["Remember scope and mode","Запоминать область и режим"],["Refresh from AE automatically","Обновлять сведения из AE"],["Move composition markers","Переносить маркеры композиции"],["Starts in Auto · Layers + Keys unless remembered. Step and appearance are always saved.","Без запоминания открывается Авто · Слои и ключи. Шаг и внешний вид сохраняются всегда."],["When video source handles run out","Если закончились исходные кадры видео"],["Keep This Layer","Оставить этот слой"],["Cancel All","Отменить всё"],["Skipped layers keep all their keys. Other available targets move.","Пропущенный слой и все его ключи остаются на месте. Остальные доступные цели сдвигаются."],["Appearance","Внешний вид"],["Theme","Тема"],["Dark","Тёмная"],["Light","Светлая"],["Follow AE","Как в AE"],["Font","Шрифт"],["System","Системный"],["Mono","Моно"],["Text size","Размер текста"],["Shift button height","Размер кнопок сдвига"],["Button spacing","Интервал кнопок"],["Corner radius","Скругление"],["Accent","Акцент"],["Window animation","Анимация окон"],["High contrast","Повышенный контраст"],["Density","Плотность"],["Compact","Компактно"],["Balanced","Обычно"],["Large","Крупнее"],["Quick Steps","Быстрые шаги"],["Up to 8 frame values, separated by commas","До 8 значений в кадрах, через запятую"],["Changes save automatically.","Изменения сохраняются автоматически."],["Export JSON","Экспорт JSON"],["Import","Импорт"],["Reset Appearance","Сбросить вид"],["How FrameFlow Works","Как работает FrameFlow"],["1. Place the cursor in AE.","1. Поставьте курсор в таймлайне AE."],["Choose a frame step using presets, slider or − / +. Shift changes it by 10; the wheel works over the focused number.","Выберите шаг кнопкой, ползунком или − / +. Shift меняет шаг на 10 кадров; колесо работает над активным числом."],["2. Scope defaults to Auto.","2. По умолчанию — Авто."],["Auto uses selected AE layers, or all layers when none are selected. Selected never expands an empty selection.","Авто использует выделенные в AE слои; без выделения — всю композицию. «Выделенные» без выделения не расширяет область."],["3. Choose Before or After cursor, then an arrow.","3. Выберите До или После курсора и стрелку."],["Left moves earlier; right moves later. Before excludes a key at the cursor; After includes it. Each action reads the current AE cursor and selection.","Влево — раньше, вправо — позже. «До» не включает ключ на курсоре; «После» включает. Перед действием курсор и выделение перечитываются из AE."],["Close Gap","Убрать паузу"],["removes the empty gap under the cursor, independent of step and mode. Plan offers a preview for any direction or Close Gap. Apply Plan executes only the checked targets.","удаляет пустой промежуток под курсором независимо от шага и режима. Меню «План» проверяет любое направление или удаление паузы. «Применить план» выполняет только проверенные изменения."],["Time → Insert / Remove","Время → Вставить / Удалить"],["shifts later layers by the frame step. Keep leaves crossing layers intact; Retime Animation changes eligible animation only. Footage crossings need a manual AE split. No layers or keys are deleted; composition duration stays unchanged. Always preview the interval before applying.","сдвигает последующие слои на выбранный шаг. «Оставить» сохраняет пересекающие слои целиком. «Изменить анимацию» меняет только доступную анимацию. Видео и аудио на пересечении требуют ручного разделения в AE. Слои и ключи не удаляются; длительность композиции не меняется. Перед применением всегда показывается план."],["Insufficient video handles keep that entire layer in place by default. Settings can cancel the entire operation instead. Locked targets and key collisions block writing. Undo / Redo in AE. R refreshes; ? opens Help. Report opens and copies the diagnostics.","Если исходных кадров не хватает, весь этот слой по умолчанию остаётся на месте. В настройках можно выбрать «Отменить всё». Блокировки и коллизии ключей запрещают запись. Undo / Redo выполняйте в AE. R обновляет сведения; ? открывает справку. «Отчёт» открывает и копирует диагностику."],["Storage unavailable. Settings apply to this session.","Хранилище недоступно. Настройки действуют в этой сессии."],["Open FrameFlow via Window → Extensions in After Effects.","Откройте FrameFlow через Window → Extensions в After Effects."],["Open the panel in After Effects","Откройте панель в After Effects"],["Enter 1–1000000 whole frames.","Введите от 1 до 1000000 целых кадров."],["Close Gap","Убрать паузу"],["Insert Time","Вставить время"],["Remove Time","Удалить время"],["Settings file exceeds 20 KB.","Файл настроек превышает 20 KB."],["A layer starts or ends inside the interval. Trim/split it in AE or keep crossing layers.","Слой начинается или заканчивается внутри интервала. Разделите его в AE или оставьте пересекающие слои."],["Crossing video, audio, precomps, Time Remap and reverse Stretch require a split in AE. Choose Keep crossing layers to leave them unchanged.","Видео, аудио, прекомпозиции, Time Remap и обратный Stretch на пересечении требуют разделения в AE. Выберите «Оставить», чтобы сохранить их целиком."],["The interval would create invalid layer bounds.","Интервал создаст недопустимые границы слоя."],["Locked layer","Слой заблокирован"]];
@@ -651,7 +2252,7 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
   function ready(){return !!state&&!busy&&!connectionFailed&&!bridge.uncertain;}
   function validateState(s){if(!s||s.version!==M.VERSION||typeof s.token!=='string'||!s.environment||!Array.isArray(s.layers)||s.layers.length>2000||!Number.isFinite(s.duration)||s.duration<=0||!Number.isFinite(s.frameDuration)||s.frameDuration<=0||!Number.isFinite(s.time))throw Error(t('Invalid composition state from AE.','Некорректное состояние композиции от AE.'));const ids=new Set();s.layers.forEach(l=>{if(!Number.isInteger(l.id)||ids.has(l.id)||typeof l.name!=='string'||![l.start,l.inPoint,l.outPoint,l.stretch].every(Number.isFinite))throw Error(t('Invalid layer data.','Некорректные данные слоя.'));ids.add(l.id);});}
   function accept(s){validateState(s);state=s;}
-  function renderPresets(){$('presets').innerHTML=prefs.quickSteps.map(n=>'<button data-step="'+n+'" title="'+n+' '+frameWord(n)+'">'+n+'</button>').join('');$('presets').querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setFrames(Number(b.dataset.step)));}
+  function renderPresets(){$('presets').innerHTML=prefs.quickSteps.map(n=>'<button type="button" data-step="'+n+'" title="'+n+' '+frameWord(n)+'">'+n+'</button>').join('');$('presets').querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setFrames(Number(b.dataset.step)));}
   function validFrames(){const raw=String($('frames').value).trim(),n=Number(raw);return /^\d+$/.test(raw)&&Number.isInteger(n)&&n>=1&&n<=1000000;}
   function readFrames(){if(!validFrames())throw Error(t('Enter 1–1000000 whole frames.','Введите от 1 до 1000000 целых кадров.'));return Number($('frames').value);}
   function setFrames(n){n=Math.max(1,Math.min(1000000,n));frameDraft=false;$('frames').value=String(n);$('frames').setAttribute('aria-invalid','false');change('frames',n);}
@@ -659,6 +2260,7 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
   function render(){
     const r=ready(),selected=M.selected(state).length,any=!!state&&(prefs.scope!=='selected'?state.layers.length>0:selected>0),valid=validFrames(),eligibility={ready:r,any,valid};
     $('app').setAttribute('aria-busy',String(busy));
+    $('status-icon').classList.toggle('busy',busy);
     document.querySelectorAll('[data-en]').forEach(el=>{U.text(el,el.getAttribute(prefs.language==='ru'?'data-ru':'data-en'));});
     document.querySelectorAll('[data-label-en]').forEach(el=>{const label=el.getAttribute(prefs.language==='ru'?'data-label-ru':'data-label-en');U.attribute(el,'aria-label',label);if(el.id!=='frames'&&el.title!==label)el.title=label;});
     const frameTitle=t('Frames or calculation. Press Enter to calculate, e.g. (24 + 6) / 2.','Кадры или выражение. Enter вычисляет результат, например (24 + 6) / 2.');
@@ -885,7 +2487,7 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
   function openDialog(title,html){$('dialog').classList.remove('settings-screen');$('settings-nav').hidden=true;closeInlinePlan(false);dialogRevision++;closeTools();activePreview=null;if($('overlay').hidden)dialogFocus=document.activeElement;$('dialog-title').textContent=title;$('dialog-body').innerHTML=html;const footer=$('dialog-footer'),actions=$('dialog-body').querySelector('.plan-actions,.operation-actions');footer.innerHTML='';footer.hidden=!actions;if(actions)footer.append(actions);$('overlay').hidden=false;$('dialog').focus();$('dialog-body').scrollTop=0;$('dialog-body').scrollLeft=0;}
   function closeDialog(){dialogRevision++;$('overlay').hidden=true;activePreview=null;if(dialogFocus&&document.contains(dialogFocus))dialogFocus.focus();schedulePoll();}
   function download(name,text,type){const mime=type||(/\.txt$/i.test(name)?'text/plain;charset=utf-8':'application/json;charset=utf-8');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:mime}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-  function choice(key,choices){return '<div class="settings-choice">'+choices.map(([v,label])=>'<button data-pref="'+key+'" data-value="'+v+'" aria-pressed="'+(prefs[key]===v)+'">'+esc(label)+'</button>').join('')+'</div>';}
+  function choice(key,choices){return '<div class="settings-choice">'+choices.map(([v,label])=>'<button type="button" data-pref="'+key+'" data-value="'+v+'" aria-pressed="'+(prefs[key]===v)+'">'+esc(label)+'</button>').join('')+'</div>';}
   function range(key,label,unit='px'){
     const [min,max]=M.ranges[key];
     return '<div class="setting-slider"><label for="pref-'+key+'">'+label+'</label>'+
@@ -1265,7 +2867,7 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
     const footer=$('dialog-footer');
     footer.innerHTML='<p id="settings-status" class="settings-status" role="status">'+esc(settingsStatus())+'</p>';footer.hidden=false;
     const nav=$('settings-nav');
-    nav.innerHTML=Object.entries(tabs).map(([key,title])=>'<button data-settings-tab="'+key+'" aria-controls="settings-'+key+'">'+title+'</button>').join('');
+    nav.innerHTML=Object.entries(tabs).map(([key,title])=>'<button type="button" data-settings-tab="'+key+'" aria-controls="settings-'+key+'">'+title+'</button>').join('');
     nav.setAttribute('aria-label',t('Settings categories','Категории настроек'));
     nav.hidden=false;
     const body=$('dialog-body');
@@ -1397,8 +2999,18 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
     U.text(feedback,copied?t('Appearance copied','Внешний вид скопирован'):t('Text selected. Press Ctrl/Cmd+C.','Текст выделен. Нажмите Ctrl/Cmd+C.'));
   }
   function showHelp(){openDialog(t('How FrameFlow Works','Как работает FrameFlow'),'<p class="help-text"><strong>'+t('1. Place the cursor in AE.','1. Поставьте курсор в таймлайне AE.')+'</strong><br>'+t('Choose a frame step using presets, slider or − / +. Shift changes it by 10; the wheel works over the focused number.','Выберите шаг кнопкой, ползунком или − / +. Shift меняет шаг на 10 кадров; колесо работает над активным числом.')+'</p><p class="help-text"><strong>'+t('2. Scope defaults to Auto.','2. По умолчанию — Авто.')+'</strong><br>'+t('Auto uses selected AE layers, or all layers when none are selected. Selected never expands an empty selection.','Авто использует выделенные в AE слои; без выделения — всю композицию. «Выделенные» без выделения не расширяет область.')+'</p><p class="help-text"><strong>'+t('3. Choose Before or After cursor, then an arrow.','3. Выберите До или После курсора и стрелку.')+'</strong><br>'+t('Left moves earlier; right moves later. Before excludes a key at the cursor; After includes it. Each action reads the current AE cursor and selection.','Влево — раньше, вправо — позже. «До» не включает ключ на курсоре; «После» включает. Перед действием курсор и выделение перечитываются из AE.')+'</p><p class="help-text">'+Object.keys(modeNames()).map(k=>'<strong>'+esc(modeNames()[k])+':</strong> '+esc(modeNotes()[k])).join('<br>')+'</p><p class="help-text"><strong>'+t('Close Gap','Убрать паузу')+'</strong> — '+t('removes the empty gap under the cursor, independent of step and mode. Turn on Preview, then press an arrow or Close Gap. Apply Plan executes only the checked targets.','удаляет пустой промежуток под курсором независимо от шага и режима. Включите «План», затем нажмите стрелку или «Убрать паузу». «Применить план» выполняет только проверенные изменения.')+'</p><p class="help-text"><strong>'+t('Time → Insert / Remove','Время → Вставить / Удалить')+'</strong> — '+t('shifts later layers by the frame step. Keep leaves crossing layers intact; Retime Animation changes eligible animation only. Footage crossings need a manual AE split. No layers or keys are deleted; composition duration stays unchanged. Always preview the interval before applying.','сдвигает последующие слои на выбранный шаг. «Оставить» сохраняет пересекающие слои целиком. «Изменить анимацию» меняет только доступную анимацию. Видео и аудио на пересечении требуют ручного разделения в AE. Слои и ключи не удаляются; длительность композиции не меняется. Перед применением всегда показывается план.')+'</p><p class="help-text"><strong>Arrange</strong> — '+t('Align In/Out to the cursor, Stagger layer starts or Sequence end to end with a gap. Set Top → Bottom, Bottom → Top or Start Time order and the cursor/first-layer anchor. Whole layers and all native keys move together. Preview is required; composition markers and duration stay unchanged.','Выравнивание начала/конца к курсору, лесенка начал или последовательность с зазором. Выберите порядок сверху, снизу или по началу и точку отсчёта — курсор либо первый слой. Целые слои и все нативные ключи перемещаются вместе. Требуется план; маркеры и длительность композиции не меняются.')+'</p><p class="help-text">'+t('Insufficient footage or precomp handles keep that entire layer in place by default. Settings can cancel the entire operation instead. Locked targets and key collisions block writing. Undo / Redo in AE. R refreshes; ? opens Help. Report opens and copies the diagnostics.','Если кадров видео или прекомпа не хватает, слой по умолчанию остаётся на месте. В настройках можно выбрать «Отменить всё». Блокировки и коллизии ключей запрещают запись. Undo / Redo выполняйте в AE. R обновляет сведения; ? открывает справку. «Отчёт» открывает и копирует диагностику.')+'</p><p class="note">FrameFlow '+M.VERSION+' · Made by Nasaat</p>');}
+  function navigateGroup(e){
+    if(e.ctrlKey||e.metaKey||e.altKey||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return false;
+    const target=e.target;if(!target||target.tagName!=='BUTTON')return false;
+    const group=target.closest('.segment')||target.closest('.settings-nav')||target.closest('.settings-choice');if(!group)return false;
+    const items=[...group.querySelectorAll('button')].filter(el=>!el.disabled&&!el.closest('[hidden]'));
+    const idx=items.indexOf(target);if(idx<0||items.length<2)return false;
+    const next=e.key==='Home'?0:e.key==='End'?items.length-1:(idx+(e.key==='ArrowRight'?1:-1)+items.length)%items.length;
+    e.preventDefault();items[next].focus();return true;
+  }
   function keydown(e){
-    if(!$('overlay').hidden){if(e.key==='Escape'){e.preventDefault();closeDialog();}if(e.key==='Tab'){const a=[...$('dialog').querySelectorAll('button,input,select,textarea')].filter(el=>!el.disabled&&!el.closest('[hidden]')&&(el.getAttribute('type')!=='radio'||el.checked));if(a.length){const i=a.indexOf(document.activeElement),next=e.shiftKey?(i<=0?a.length-1:i-1):(i+1)%a.length;e.preventDefault();a[next].focus();}}return;}
+    if(navigateGroup(e))return;
+    if(!$('overlay').hidden){if(e.key==='Escape'){e.preventDefault();closeDialog();}if(e.key==='Tab'){const a=[...$('dialog').querySelectorAll('button,input,select,textarea,summary')].filter(el=>!el.disabled&&!el.closest('[hidden]')&&(el.getAttribute('type')!=='radio'||el.checked));if(a.length){const i=a.indexOf(document.activeElement),next=e.shiftKey?(i<=0?a.length-1:i-1):(i+1)%a.length;e.preventDefault();a[next].focus();}}return;}
     if(e.key==='Escape'&&toolGroup){e.preventDefault();closeTools(true);return;}
     if(e.key==='Escape'&&!$('offset-plan').hidden){e.preventDefault();closeInlinePlan();schedulePoll();return;}
     if(e.ctrlKey||e.metaKey||e.altKey||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(e.key.toLowerCase()==='r'){e.preventDefault();refresh();}else if(e.key==='?'){e.preventDefault();showHelp();}
@@ -1420,7 +3032,10 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
       frameInput.setAttribute('aria-invalid',String(!computable));
       status(computable?t('Press Enter to use the calculated step.','Нажмите Enter, чтобы задать рассчитанный шаг.'):t('Enter 1–1000000 whole frames or a calculation.','Введите от 1 до 1000000 целых кадров или выражение.'),!computable);render();
     };
-    frameInput.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();try{const value=M.parseFrameStep(frameInput.value);setFrames(value);status(value+' '+frameWord(value));}catch(error){frameInput.setAttribute('aria-invalid','true');status(t('The calculation must give 1–1000000 whole frames.','Результат должен быть целым числом от 1 до 1000000 кадров.'),true);}});
+    frameInput.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&frameDraft){e.preventDefault();frameDraft=false;frameInput.value=String(prefs.frames);frameInput.setAttribute('aria-invalid','false');status(prefs.frames+' '+frameWord(prefs.frames));render();return;}
+      if(e.key!=='Enter')return;e.preventDefault();try{const value=M.parseFrameStep(frameInput.value);setFrames(value);status(value+' '+frameWord(value));}catch(error){frameInput.setAttribute('aria-invalid','true');status(t('The calculation must give 1–1000000 whole frames.','Результат должен быть целым числом от 1 до 1000000 кадров.'),true);}
+    });
     $('frame-minus').onclick=e=>setFrames(prefs.frames-(e.shiftKey?10:1));$('frame-plus').onclick=e=>setFrames(prefs.frames+(e.shiftKey?10:1));$('frame-slider').oninput=e=>setFrames(Number(e.target.value));$('frames').addEventListener('wheel',e=>{if(document.activeElement!==$('frames')||busy)return;e.preventDefault();setFrames(prefs.frames+(e.deltaY<0?1:-1)*(e.shiftKey?10:1));},{passive:false});$('half-second').onclick=()=>setFrames(Math.max(1,Math.round(.5/state.frameDuration)));$('one-second').onclick=()=>setFrames(Math.max(1,Math.round(1/state.frameDuration)));
     $('preview-plan').onclick=()=>{
       previewArmed=!previewArmed;closeInlinePlan(false);render();schedulePoll();
