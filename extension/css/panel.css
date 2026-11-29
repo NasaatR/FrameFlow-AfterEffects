@@ -18,6 +18,9 @@
   --row: 32px;
   --gap: 3px;
   --radius: 6px;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --dur-fast: 100ms;
+  --dur: 140ms;
 }
 
 * {
@@ -121,7 +124,11 @@ button {
   gap: 6px;
   line-height: 1.25;
   user-select: none;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 80ms ease;
+  transition: background-color var(--dur) ease, border-color var(--dur) ease, color var(--dur) ease, box-shadow var(--dur) ease, transform var(--dur-fast) var(--ease-out);
+}
+
+button svg {
+  transition: color var(--dur) ease, transform var(--dur) var(--ease-out);
 }
 
 button:not(:disabled):hover {
@@ -130,6 +137,7 @@ button:not(:disabled):hover {
 
 button:not(:disabled):active {
   background: var(--border);
+  transform: translateY(.5px) scale(.985);
 }
 
 button:disabled {
@@ -152,12 +160,19 @@ textarea {
   border-radius: var(--radius);
   padding: 5px 7px;
   caret-color: var(--accent);
-  transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+  transition: border-color var(--dur) ease, box-shadow var(--dur) ease, background-color var(--dur) ease;
 }
 
-input:not([type=range]):not([type=checkbox]):not([type=radio]):hover,
-textarea:hover {
+input:not([type=range]):not([type=checkbox]):not([type=radio]):not(:disabled):hover,
+textarea:not(:disabled):hover {
   border-color: var(--muted);
+}
+
+input:not([type=range]):not([type=checkbox]):not([type=radio]):focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 input[type=checkbox],
@@ -167,6 +182,17 @@ input[type=radio] {
   height: 14px;
   cursor: pointer;
   flex: none;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+input[type=checkbox]:not(:disabled):hover,
+input[type=radio]:not(:disabled):hover {
+  transform: scale(1.08);
+}
+
+input[type=checkbox]:not(:disabled):active,
+input[type=radio]:not(:disabled):active {
+  transform: scale(.94);
 }
 
 input[type=range] {
@@ -179,11 +205,20 @@ input[type=range] {
   accent-color: var(--accent);
 }
 
+input[type=range]:focus-visible {
+  outline: none;
+}
+
 input[type=range]::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 999px;
   background: var(--raised);
   border: 1px solid var(--border);
+  transition: border-color var(--dur) ease, background-color var(--dur) ease;
+}
+
+input[type=range]:not(:disabled):hover::-webkit-slider-runnable-track {
+  border-color: var(--muted);
 }
 
 input[type=range]::-webkit-slider-thumb {
@@ -196,16 +231,21 @@ input[type=range]::-webkit-slider-thumb {
   background: var(--accent);
   border: 1px solid var(--bg);
   box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
-  transition: transform 100ms ease, background-color 100ms ease;
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur) ease, box-shadow var(--dur) ease;
 }
 
 input[type=range]:not(:disabled):hover::-webkit-slider-thumb {
   background: var(--text);
-  transform: scale(1.12);
+  transform: scale(1.14);
 }
 
 input[type=range]:not(:disabled):active::-webkit-slider-thumb {
   transform: scale(1.04);
+}
+
+input[type=range]:focus-visible::-webkit-slider-thumb {
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
 }
 
 input[type=range]:disabled {
@@ -249,6 +289,24 @@ input[type=number]::-webkit-inner-spin-button {
 
 .icon-button:not(:disabled):hover {
   color: var(--text);
+  border-color: var(--border);
+}
+
+.icon-button:not(:disabled):active {
+  transform: scale(.93);
+}
+
+#refresh:not(:disabled):hover svg {
+  transform: rotate(30deg);
+}
+
+#open-settings:not(:disabled):hover svg,
+#open-help:not(:disabled):hover svg {
+  transform: scale(1.08);
+}
+
+#close-dialog:not(:disabled):hover svg {
+  transform: rotate(90deg);
 }
 
 .primary-button {
@@ -262,10 +320,12 @@ input[type=number]::-webkit-inner-spin-button {
   background: var(--text);
   border-color: var(--text);
   color: var(--bg);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .28);
 }
 
 .primary-button:not(:disabled):active {
-  transform: translateY(.5px);
+  transform: translateY(1px) scale(.985);
+  box-shadow: none;
 }
 
 .secondary-button {
@@ -286,6 +346,10 @@ input[type=number]::-webkit-inner-spin-button {
   color: var(--text);
 }
 
+.quiet-button:not(:disabled):active {
+  transform: translateY(.5px);
+}
+
 .small-button {
   min-height: 24px;
   font-size: var(--small);
@@ -296,6 +360,11 @@ input[type=number]::-webkit-inner-spin-button {
 
 .small-button:not(:disabled):hover {
   border-color: var(--muted);
+  color: var(--text);
+}
+
+.small-button:not(:disabled):active {
+  transform: translateY(.5px) scale(.97);
 }
 
 /* App shell & topbar */
@@ -458,6 +527,7 @@ input[type=number]::-webkit-inner-spin-button {
 .utility-row button:not(:disabled):hover {
   background: var(--hover);
   color: var(--text);
+  border-color: var(--muted);
 }
 
 .segment button[aria-pressed=true],
@@ -466,6 +536,14 @@ input[type=number]::-webkit-inner-spin-button {
   background: var(--selected);
   border-color: var(--accent);
   font-weight: 550;
+}
+
+.segment button[aria-pressed=true]:not(:disabled):hover,
+.utility-row button[aria-pressed=true]:not(:disabled):hover,
+.command-groups button[aria-expanded=true]:not(:disabled):hover {
+  border-color: var(--accent);
+  background: var(--selected);
+  color: var(--text);
 }
 
 .modes {
@@ -495,6 +573,11 @@ input[type=number]::-webkit-inner-spin-button {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.offset-context:not(:disabled):hover {
+  border-color: var(--muted);
+  color: var(--text);
 }
 
 /* Frame step editor & presets */
@@ -534,7 +617,11 @@ input[type=number]::-webkit-inner-spin-button {
   background: var(--surface);
   flex: none;
   overflow: hidden;
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  transition: border-color var(--dur) ease, box-shadow var(--dur) ease;
+}
+
+.number-stepper:hover:not(:focus-within) {
+  border-color: var(--muted);
 }
 
 .number-stepper:focus-within {
@@ -554,6 +641,14 @@ input[type=number]::-webkit-inner-spin-button {
 
 .number-stepper button:not(:disabled):hover {
   color: var(--text);
+}
+
+.number-stepper button:not(:disabled):active {
+  transform: scale(.93);
+}
+
+.number-stepper button:focus-visible {
+  outline-offset: -2px;
 }
 
 .number-stepper input {
@@ -628,6 +723,12 @@ input[type=number]::-webkit-inner-spin-button {
   font-weight: 600;
 }
 
+.presets button.active:not(:disabled):hover,
+.presets button[aria-pressed=true]:not(:disabled):hover {
+  border-color: var(--accent);
+  background: var(--selected);
+}
+
 .time-presets {
   display: flex;
   gap: var(--gap);
@@ -700,7 +801,7 @@ input[type=number]::-webkit-inner-spin-button {
   width: 14px;
   height: 14px;
   color: var(--muted);
-  transition: color 120ms ease;
+  transition: color var(--dur) ease, transform var(--dur) var(--ease-out);
 }
 
 .step-value {
@@ -712,16 +813,34 @@ input[type=number]::-webkit-inner-spin-button {
 .shift-button:not(:disabled):hover {
   border-color: var(--accent);
   background: var(--selected);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .22);
 }
 
 .shift-button:not(:disabled):active {
-  transform: translateY(.5px);
+  transform: translateY(1px) scale(.985);
   background: var(--hover);
+  box-shadow: none;
 }
 
 .shift-button:not(:disabled):hover .shift-value,
 .shift-button:not(:disabled):hover svg {
   color: var(--text);
+}
+
+.shift-button[data-offset$=":-1"]:not(:disabled):hover .shift-value svg {
+  transform: translateX(-2px);
+}
+
+.shift-button[data-offset$=":1"]:not(:disabled):hover .shift-value svg {
+  transform: translateX(2px);
+}
+
+.shift-button[data-offset$=":-1"]:not(:disabled):active .shift-value svg {
+  transform: translateX(-3px);
+}
+
+.shift-button[data-offset$=":1"]:not(:disabled):active .shift-value svg {
+  transform: translateX(3px);
 }
 
 /* Utility row & inline tools */
@@ -885,13 +1004,18 @@ input[type=number]::-webkit-inner-spin-button {
   font-size: var(--small);
   color: var(--muted);
   cursor: pointer;
-  padding: 3px 2px;
+  padding: 3px 5px;
   border-radius: calc(var(--radius) - 2px);
-  transition: color 120ms ease;
+  transition: color var(--dur) ease, background-color var(--dur) ease;
 }
 
 .inline-plan summary:hover {
   color: var(--text);
+  background: var(--hover);
+}
+
+.inline-plan summary:focus-visible {
+  outline-offset: 1px;
 }
 
 .inline-plan details[open] > summary {
@@ -1177,6 +1301,18 @@ input[type=number]::-webkit-inner-spin-button {
   font-size: var(--small);
 }
 
+label.setting-row {
+  cursor: pointer;
+  padding: 2px 5px;
+  margin: 0 -5px;
+  border-radius: calc(var(--radius) - 2px);
+  transition: background-color var(--dur) ease, color var(--dur) ease;
+}
+
+label.setting-row:hover {
+  background: var(--hover);
+}
+
 .range-wrap {
   display: flex;
   align-items: center;
@@ -1201,6 +1337,13 @@ input[type=number]::-webkit-inner-spin-button {
   width: 32px;
   height: 26px;
   padding: 2px;
+  cursor: pointer;
+  transition: border-color var(--dur) ease, transform var(--dur-fast) var(--ease-out);
+}
+
+.setting-row input[type=color]:not(:disabled):hover {
+  border-color: var(--muted);
+  transform: scale(1.05);
 }
 
 .settings-choice {
@@ -1229,6 +1372,12 @@ input[type=number]::-webkit-inner-spin-button {
   border-color: var(--accent);
   background: var(--selected);
   font-weight: 550;
+}
+
+.settings-choice button.active:not(:disabled):hover,
+.settings-choice button[aria-pressed=true]:not(:disabled):hover {
+  border-color: var(--accent);
+  background: var(--selected);
 }
 
 .setting-label {
@@ -1317,6 +1466,11 @@ input[type=number]::-webkit-inner-spin-button {
   font-weight: 550;
 }
 
+.label-grid button[aria-pressed=true]:not(:disabled):hover {
+  border-color: var(--accent);
+  background: var(--selected);
+}
+
 /* Settings screen */
 .settings-screen {
   width: 820px;
@@ -1366,11 +1520,17 @@ input[type=number]::-webkit-inner-spin-button {
 
 .settings-nav button:not(:disabled):hover {
   color: var(--text);
+  border-color: var(--border);
 }
 
 .settings-nav button[aria-pressed=true] {
   color: var(--text);
   font-weight: 550;
+}
+
+.settings-nav button[aria-pressed=true]:not(:disabled):hover {
+  border-color: var(--accent);
+  background: var(--selected);
 }
 
 .settings-layout {
@@ -1387,6 +1547,11 @@ input[type=number]::-webkit-inner-spin-button {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   font-size: var(--small);
+  transition: border-color var(--dur) ease;
+}
+
+.settings-card:focus-within {
+  border-color: var(--muted);
 }
 
 .settings-card .setting-label {
@@ -1522,10 +1687,22 @@ input[type=number]::-webkit-inner-spin-button {
   cursor: pointer;
   color: var(--text);
   font-size: var(--small);
-  transition: background-color 120ms ease;
+  transition: background-color var(--dur) ease;
 }
 
 .pick-list label:hover {
+  background: var(--hover);
+}
+
+.pick-list label:active {
+  background: var(--border);
+}
+
+.pick-list label:has(input:checked) {
+  background: var(--selected);
+}
+
+.pick-list label:has(input:checked):hover {
   background: var(--hover);
 }
 
@@ -1563,6 +1740,14 @@ input[type=number]::-webkit-inner-spin-button {
   box-shadow: 0 1px 3px rgba(0, 0, 0, .22);
 }
 
+.light .primary-button:not(:disabled):hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .14);
+}
+
+.light .shift-button:not(:disabled):hover {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .1);
+}
+
 .high-contrast {
   --muted: #d5d5d5;
   --border: #797979;
@@ -1573,10 +1758,41 @@ input[type=number]::-webkit-inner-spin-button {
   --border: #858585;
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes appear {
   from {
-    opacity: .8;
-    transform: translateY(3px);
+    opacity: 0;
+    transform: translateY(4px) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
@@ -1593,8 +1809,30 @@ input[type=number]::-webkit-inner-spin-button {
   }
 }
 
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.motion .overlay {
+  animation: fade-in .12s ease-out;
+}
+
 .motion .dialog {
-  animation: appear .12s ease-out;
+  animation: appear .15s var(--ease-out);
+}
+
+.motion .command-tools {
+  animation: slide-down .14s var(--ease-out);
+}
+
+.motion .inline-plan {
+  animation: slide-up .15s var(--ease-out);
+}
+
+.motion #app[aria-busy="true"] #refresh svg {
+  animation: spin .85s linear infinite;
 }
 
 .motion .status-dot.busy {
