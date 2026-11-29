@@ -197,6 +197,68 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
       assert.equal(checkStyle.anim,'appear');
       assert.equal(reducedAnim,'none');
     });
+    await check('double-click slider reset, unbounded sizes, switches, accent popover and copy/paste/promote settings work in Chromium',async()=>{
+      await page.setViewportSize({width:360,height:290});
+      await page.locator('#frames').fill('240');
+      await page.locator('#frames').dispatchEvent('input');
+      assert.equal(await page.locator('#frame-slider').getAttribute('data-extended'),'true');
+      await page.locator('#frame-slider').dispatchEvent('dblclick');
+      assert.equal(await page.locator('#frames').inputValue(),'12');
+      assert.equal(await page.locator('#frame-slider').getAttribute('data-extended'),'false');
+      await page.locator('#frames').fill('18');
+      await page.locator('#frames').dispatchEvent('dblclick');
+      assert.equal(await page.locator('#frames').inputValue(),'18');
+      await page.locator('#frame-reset').click();
+      assert.equal(await page.locator('#frames').inputValue(),'12');
+
+      await page.setViewportSize({width:820,height:560});
+      await page.locator('#open-settings').click();
+      await tab('appearance');
+      await page.locator('#reset-appearance').click();
+      assert.equal(await page.locator('[data-preset="balanced"]').getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('#density-custom').isHidden(),true);
+      await page.locator('#value-fontSize').fill('22');
+      assert.equal(await page.locator('#pref-fontSize').getAttribute('data-extended'),'true');
+      assert.equal(await page.locator('#extended-fontSize').isHidden(),false);
+      assert.equal(await page.locator('#density-custom').isHidden(),false);
+      assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--font-size').trim()),'22px');
+      await page.locator('#pref-fontSize').dispatchEvent('dblclick');
+      assert.equal(await page.locator('#value-fontSize').inputValue(),'12');
+      assert.equal(await page.locator('[data-preset="balanced"]').getAttribute('aria-pressed'),'true');
+
+      const switchRole=await page.locator('[data-contrast]').getAttribute('role');
+      assert.equal(switchRole,'switch');
+      await page.locator('#accent-swatch-btn').click();
+      assert.equal(await page.locator('#accent-popover').isVisible(),true);
+      const popNeutral=await page.evaluate(()=>{
+        const s=getComputedStyle(document.getElementById('accent-popover'));
+        const isGray=c=>{const m=c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);return !!m&&m[1]===m[2]&&m[2]===m[3];};
+        return isGray(s.backgroundColor)&&isGray(s.borderColor)&&!/oklch/i.test(s.backgroundColor);
+      });
+      assert.equal(popNeutral,true);
+      await screenshot(page,'accent-popover-dark');
+      await page.locator('[data-accent-swatch="#ffffff"]').click();
+      assert.equal(await page.locator('#value-accent').inputValue(),'#ffffff');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#accent-popover').isHidden(),true);
+      assert.equal(await page.locator('#overlay').isVisible(),true);
+      await page.locator('#pref-accent').dispatchEvent('dblclick');
+      assert.equal(await page.locator('#value-accent').inputValue(),'#d7d7d7');
+
+      await tab('data');
+      await page.locator('#paste-settings').click();
+      await page.locator('#settings-json').fill(JSON.stringify({type:'FrameFlow settings',version:4,values:{language:'en',theme:'dark',font:'system',fontSize:13,rowHeight:32,spacing:3,labelWidth:226,radius:6,accent:'#d7d7d7',motion:false,snap:true,autoRefresh:true,poll:1800,frames:24,mode:'offset',scope:'auto',compMarkers:false,mediaPolicy:'skip',depth:0,labelFilter:'off',labelIds:[],skipLocked:false,skipDisabled:false,skipUnsupported:false,skipProtected:false,rememberContext:false,units:'timecode',showKinds:true,contrast:'normal',quickSteps:[1,2,5,10,12,24,48]}}));
+      await page.locator('#promote-settings-json').click();
+      assert.equal(await page.locator('#frames').inputValue(),'24');
+      await page.locator('#restore-factory-defaults').click();
+      assert.equal(await page.locator('#frames').inputValue(),'12');
+      await page.setViewportSize({width:320,height:280});
+      for(const tName of ['workflow','steps','data']){
+        await tab(tName);
+        assert.equal(await page.evaluate(()=>document.getElementById('dialog-body').scrollWidth<=document.getElementById('dialog-body').clientWidth+1),true);
+      }
+      await page.locator('#close-dialog').click();
+    });
     await check('no unhandled browser errors',async()=>assert.deepEqual(pageErrors,[]));await context.close();
   }finally{await browser.close();}
   results.status=errors.length?'fail':'pass';results.passed=results.checks.filter(x=>x.status==='pass').length;results.failed=errors.length;

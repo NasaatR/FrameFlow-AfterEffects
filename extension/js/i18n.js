@@ -89,7 +89,10 @@ var FFText = (function () {
         ["Invalid offset option: ","Некорректный параметр сдвига: "],
         ["More than 50000 keys: narrow the selection.","Более 50000 ключей: сузьте выделение."],
         ["More than 50000 keys: narrow the scope.","Более 50000 ключей: сузьте область."],
-        ["Enter a whole result from 1 to 1000000 frames.","Введите целое число от 1 до 1000000 кадров."]
+        ["Enter a whole result from 1 to 1000000 frames.","Введите целое число от 1 до 1000000 кадров."],
+        ["Enter a gray tone 118–255 or #RRGGBB.","Введите тон серого 118–255 или #RRGGBB."],
+        ["Unsupported appearance file.","Неподдерживаемый файл внешнего вида."],
+        ["Invalid settings format.","Неверный формат настроек."]
     );
     function message(value, language) {
         var text = String(value), code = language === "ru" ? "ru" : "en";

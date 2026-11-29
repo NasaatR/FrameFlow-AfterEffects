@@ -2,9 +2,14 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {fixture}=require('./host-fixture.cjs');
 const {parseFrameStep}=require('../extension/js/model.js');
-test('frame-step calculator uses bounded arithmetic and whole results',()=>{
+test('frame-step calculator uses bounded arithmetic and time expressions',()=>{
   for(const [input,result] of [['(24 + 6) / 2',15],['1+2*3',7],['8/4*3',6],['.5*6',3],['−2 + 7',5],['3+(-1)',2],['(0.1+0.2)*10',3]])assert.equal(parseFrameStep(input),result);
-  for(const input of ['','1/0','1/2','1e2','1;2','app.quit()','3**2','6 7','0','(2+4','1000001','9007199254740992-9007199254740990','1'.repeat(97)])assert.throws(()=>parseFrameStep(input),undefined,input);
+  assert.equal(parseFrameStep('0.5s',1/24),12);
+  assert.equal(parseFrameStep('250ms',1/60),15);
+  assert.equal(parseFrameStep('18fr',1/24),18);
+  assert.equal(parseFrameStep('00:00:01:06',1/24),30);
+  assert.equal(parseFrameStep('1,5с',1/30),45);
+  for(const input of ['','1/0','1/2','1e2','1;2','app.quit()','3**2','6 7','0','(2+4','1000001','9007199254740992-9007199254740990','1'.repeat(97),'0s','00:00:01:25'])assert.throws(()=>parseFrameStep(input,1/24),undefined,input);
 });
 test('measurement separates layer extent from gap/overlap, selected keys override layer bounds',()=>{
   const f=fixture(),[a,b]=f.comp.items,call=()=>f.call({op:'measureTime',token:f.state().token}).data.measurement;

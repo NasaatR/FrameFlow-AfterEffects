@@ -90,7 +90,10 @@ var FFText = (function () {
         ["Invalid offset option: ","Некорректный параметр сдвига: "],
         ["More than 50000 keys: narrow the selection.","Более 50000 ключей: сузьте выделение."],
         ["More than 50000 keys: narrow the scope.","Более 50000 ключей: сузьте область."],
-        ["Enter a whole result from 1 to 1000000 frames.","Введите целое число от 1 до 1000000 кадров."]
+        ["Enter a whole result from 1 to 1000000 frames.","Введите целое число от 1 до 1000000 кадров."],
+        ["Enter a gray tone 118–255 or #RRGGBB.","Введите тон серого 118–255 или #RRGGBB."],
+        ["Unsupported appearance file.","Неподдерживаемый файл внешнего вида."],
+        ["Invalid settings format.","Неверный формат настроек."]
     );
     function message(value, language) {
         var text = String(value), code = language === "ru" ? "ru" : "en";
@@ -356,9 +359,9 @@ var FFCore = (function () {
         parseFavorites:favorites, defaults:defaults, parseSettings:parseSettings, encodeSettings:encodeSettings};
 }());
 
-/* FrameFlow AE 2.5.2. AE adapter; native values never pass through JSON. */
+/* FrameFlow AE 2.5.3. AE adapter; native values never pass through JSON. */
 var FFHost = (function () {
-    var VERSION = "2.5.2";
+    var VERSION = "2.5.3";
     var LIMITS = {properties:20000, keys:50000, reportLines:300, textCharacters:2000};
     var ROOTS = ["ADBE Transform Group", "ADBE Mask Parade", "ADBE Effect Parade", "ADBE MTrackers",
         "ADBE Audio Group", "ADBE Text Properties", "ADBE Root Vectors Group", "ADBE Layer Styles",
@@ -2087,7 +2090,7 @@ var FFTimeTools = (function () {
 
 /* FrameFlow CEP host. Data-only RPC; no eval, command IDs, network or file writes. */
 var FFCEP = (function () {
-    var VERSION = "2.5.2", serial = 0, session = String(new Date().getTime()) + "-" + String(Math.random());
+    var VERSION = "2.5.3", serial = 0, session = String(new Date().getTime()) + "-" + String(Math.random());
     var saved = null, recent = [], busy = false, prepared = null, planSerial = 0;
     function fail(message) { throw new Error(message); }
     function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }

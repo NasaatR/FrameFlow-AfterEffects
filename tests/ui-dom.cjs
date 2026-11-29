@@ -529,3 +529,112 @@ test('segmented groups support arrow-key focus and Escape reverts an invalid fra
     assert.equal(h.$('after-plus').disabled,false);
   }finally{h.dispose();}
 });
+
+test('sliders support double-click reset with race protection while numeric inputs keep text selection and beyond-rail entry',async()=>{
+  const f=hostScene(),h=harness(f,{fresh:true});
+  try{
+    await h.settle();
+    const slider=h.$('frame-slider'),frames=h.$('frames');
+    frames.value='240';frames.dispatch('input');
+    assert.equal(slider.getAttribute('data-extended'),'true');
+    assert.equal(h.$('frame-reset').disabled,false);
+    slider.dispatch('pointerdown');
+    slider.value='77';slider.dispatch('input');
+    slider.dispatch('dblclick');
+    slider.dispatch('change'); // trailing change right after dblclick must not overwrite reset
+    assert.equal(frames.value,'12');
+    assert.equal(slider.value,'12');
+    assert.equal(slider.getAttribute('data-extended'),'false');
+    assert.equal(h.$('frame-reset').disabled,true);
+    frames.value='36';frames.dispatch('input');
+    frames.dispatch('dblclick'); // dblclick on numeric input preserves text selection, never resets
+    assert.equal(frames.value,'36');
+
+    h.$('open-settings').click();
+    assert.equal(h.document.querySelector('[data-preset="balanced"]').getAttribute('aria-pressed'),'true');
+    assert.equal(h.$('density-custom').hidden,true);
+    h.$('value-fontSize').value='24';h.$('value-fontSize').dispatch('input');
+    assert.equal(h.document.documentElement.style['--font-size'],'24px');
+    assert.equal(h.$('pref-fontSize').getAttribute('data-extended'),'true');
+    assert.equal(h.$('extended-fontSize').hidden,false);
+    assert.equal(h.$('density-custom').hidden,false);
+    h.$('pref-fontSize').dispatch('dblclick');
+    assert.equal(h.$('value-fontSize').value,'12');
+    assert.equal(h.document.documentElement.style['--font-size'],'12px');
+    assert.equal(h.$('extended-fontSize').hidden,true);
+    assert.equal(h.document.querySelector('[data-preset="balanced"]').getAttribute('aria-pressed'),'true');
+  }finally{h.dispose();}
+});
+
+test('switches, accent popover, scoped resets and copy/paste/promote settings workflow work end-to-end',async()=>{
+  const f=hostScene(),h=harness(f,{fresh:true});
+  try{
+    await h.settle();
+    h.$('open-settings').click();
+    const contrastSwitch=h.$('dialog-body').querySelector('[data-contrast]');
+    assert.equal(contrastSwitch.getAttribute('role'),'switch');
+    contrastSwitch.checked=true;contrastSwitch.dispatch('change');
+    assert.equal(contrastSwitch.getAttribute('aria-checked'),'true');
+    assert.equal(h.document.body.classList.contains('high-contrast'),true);
+
+    h.$('accent-swatch-btn').click();
+    assert.equal(h.$('accent-popover').hidden,false);
+    assert.equal(h.$('accent-swatch-btn').getAttribute('aria-expanded'),'true');
+    h.$('dialog-body').querySelector('[data-accent-swatch="#ffffff"]').click();
+    assert.equal(h.$('value-accent').value,'#ffffff');
+    h.key('Escape');
+    assert.equal(h.$('accent-popover').hidden,true);
+    assert.equal(h.$('overlay').hidden,false); // Escape closed popover only, kept Settings open
+    assert.equal(h.document.activeElement,h.$('accent-swatch-btn'));
+    h.$('pref-accent').dispatch('dblclick');
+    assert.equal(h.$('value-accent').value,'#d7d7d7');
+
+    settingsTab(h,'workflow');
+    const compMarkers=h.$('dialog-body').querySelector('[data-toggle="compMarkers"]');
+    assert.equal(compMarkers.getAttribute('role'),'switch');
+    compMarkers.checked=true;compMarkers.dispatch('change');
+    h.$('reset-workflow').click();
+    assert.equal(h.$('dialog-body').querySelector('[data-toggle="compMarkers"]').checked,false);
+
+    settingsTab(h,'data');
+    h.$('copy-settings').click();
+    const copied=JSON.parse(h.copies[0]);
+    assert.equal(copied.type,'FrameFlow settings');
+    assert.equal(copied.version,4);
+    h.$('paste-settings').click();
+    h.$('settings-json').value=JSON.stringify({...copied,values:{...copied.values,frames:30,fontSize:14}});
+    h.$('promote-settings-json').click();
+    assert.equal(h.$('frames').value,'30');
+    assert.equal(h.document.documentElement.style['--font-size'],'14px');
+    h.$('close-dialog').click();
+    h.$('frame-slider').value='90';h.$('frame-slider').dispatch('input');
+    h.$('frame-slider').dispatch('dblclick');
+    assert.equal(h.$('frames').value,'30'); // dblclick resets to promoted default
+
+    h.$('open-settings').click();settingsTab(h,'data');
+    h.$('restore-factory-defaults').click();
+    assert.equal(h.$('frames').value,'12');
+    assert.equal(h.document.documentElement.style['--font-size'],'12px');
+  }finally{h.dispose();}
+});
+
+test('time expressions, ArrowUp/Down in frames, panel shortcuts, and picker selection class work',async()=>{
+  const f=hostScene(),h=harness(f,{fresh:true});
+  try{
+    await h.settle();
+    const field=h.$('frames');
+    field.focus();field.value='0.5s';field.dispatch('input');
+    field.dispatch('keydown',{key:'Enter',preventDefault(){}});
+    assert.equal(field.value,'12');
+    field.dispatch('keydown',{key:'ArrowUp',shiftKey:true,preventDefault(){}});
+    assert.equal(field.value,'22');
+    assert.match(h.$('step-duration').textContent,/0\.92 s/);
+    h.document.activeElement=h.document.body;
+    h.key('p');
+    assert.equal(h.$('preview-plan').getAttribute('aria-pressed'),'true');
+    h.key('t');
+    assert.equal(h.$('command-tools').hidden,false);
+    h.key('Escape');
+    assert.equal(h.$('command-tools').hidden,true);
+  }finally{h.dispose();}
+});

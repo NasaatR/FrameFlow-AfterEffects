@@ -28,3 +28,29 @@ test('custom accent remains readable on raised and selected surfaces without cha
 test('language defaults to English for new and v1-v3 preferences; explicit Russian survives migration',()=>{assert.equal(M.defaults.language,'en');for(const version of [1,2,3]){assert.equal(M.validate({version,spacing:0}).language,'en');assert.equal(M.validate({version,language:'ru',spacing:0}).language,'ru');}assert.throws(()=>M.validate({...M.defaults,language:'fr'}));});
 test('RPC carries the current language per request and keeps artist names unchanged',async()=>{let language='en',received=[];const b=B.create((script,cb)=>vm.runInNewContext(script,dispatchContext({dispatch:s=>{const r=JSON.parse(decodeURIComponent(s));received.push(r.language);cb(JSON.stringify({id:r.id,ok:true,data:{name:'Маркеры композиции'}}));}})),15000,()=>language);assert.equal((await b.call({op:'read'})).name,'Маркеры композиции');language='ru';await b.call({op:'read'});assert.deepEqual(received,['en','ru']);b.dispose();});
 
+test('model supports unbounded beyond-rail appearance sizes, accent input parsing, settings snapshots and custom defaults store',()=>{
+  assert.deepEqual(M.sliderRanges.fontSize,[11,16]);
+  assert.equal(M.validate({...M.defaults,fontSize:24,rowHeight:96,spacing:32,radius:24,poll:10000}).fontSize,24);
+  assert.throws(()=>M.validate({...M.defaults,fontSize:7}));
+  assert.throws(()=>M.validate({...M.defaults,poll:200}));
+  assert.equal(M.parseAccentInput('#aaa'),'#aaaaaa');
+  assert.equal(M.parseAccentInput('200'),M.gray(200));
+  assert.throws(()=>M.parseAccentInput('60'));
+  assert.throws(()=>M.parseAccentInput('#111111'));
+  const snap=M.snapshotSettings({...M.defaults,spacing:0,frames:36},{saved:true});
+  assert.equal(snap.type,'FrameFlow settings');
+  assert.equal(snap.version,4);
+  assert.equal(snap.units.poll,'ms');
+  assert.equal(snap.values.spacing,0);
+  const parsed=M.parseImportedSettings(snap);
+  assert.equal(parsed.kind,'settings');
+  assert.equal(parsed.prefs.frames,36);
+  const mem=new Map();
+  const ds=M.defaultsStorage({getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)});
+  assert.equal(ds.load().value,null);
+  ds.save({...M.defaults,fontSize:14,frames:24});
+  assert.equal(ds.load().value.fontSize,14);
+  ds.clear();
+  assert.equal(ds.load().value,null);
+});
+

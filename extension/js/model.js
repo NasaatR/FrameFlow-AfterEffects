@@ -1,12 +1,16 @@
 (function (root) {
   'use strict';
-  const VERSION = '2.5.2';
+  const VERSION = '2.5.3';
   const defaults = {version:4, language:'en', theme:'dark', font:'system', fontSize:12, rowHeight:32, spacing:3, labelWidth:226, radius:6, accent:'#d7d7d7', motion:false, snap:true, autoRefresh:true, poll:1800, frames:12, mode:'offset', scope:'auto', compMarkers:false, mediaPolicy:'skip', depth:0, labelFilter:'off', labelIds:[], skipLocked:false, skipDisabled:false, skipUnsupported:false, skipProtected:false, rememberContext:false, units:'timecode', showKinds:true, contrast:'normal', quickSteps:[1,2,5,10,12,24,48]};
-  const ranges = {depth:[-1,1000],fontSize:[11,16], rowHeight:[30,58], spacing:[0,12], labelWidth:[150,340], radius:[0,12], poll:[1000,5000], frames:[1,1000000]};
+  const sliderRanges = {depth:[0,10], fontSize:[11,16], rowHeight:[30,58], spacing:[0,12], labelWidth:[150,340], radius:[0,12], poll:[1000,5000], frames:[1,120]};
+  const ranges = {depth:[-1,1000],fontSize:[8,48], rowHeight:[20,160], spacing:[0,64], labelWidth:[100,800], radius:[0,48], poll:[250,60000], frames:[1,1000000]};
   const choices = {labelFilter:['off','protect','only'],language:['en','ru'],theme:['dark','light','host'],font:['system','sans','mono'],mode:['layers','keys','selectedKeys','offset','edges'],scope:['auto','selected','all'],mediaPolicy:['skip','stop'],units:['timecode','frames'],contrast:['normal','high']};
+  const appearanceKeys = ['fontSize','rowHeight','spacing','radius','font','theme','accent','motion','contrast'];
+  const workflowKeys = ['rememberContext','compMarkers','mediaPolicy','autoRefresh','poll','depth','labelFilter','labelIds','skipLocked','skipDisabled','skipUnsupported','skipProtected'];
+  const units = {fontSize:'px', rowHeight:'px', spacing:'px', radius:'px', poll:'ms', frames:'frames'};
   function luminance(hex) { const channels=[1,3,5].map(n=>parseInt(hex.slice(n,n+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)); return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722; }
   function contrast(a,b) { const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
-  function gray(tone) { return '#' + tone.toString(16).padStart(2,'0').repeat(3); }
+  function gray(tone) { const clamped=Math.max(0,Math.min(255,Math.round(tone))); return '#' + clamped.toString(16).padStart(2,'0').repeat(3); }
   function accentTone(hex) {
     const [r,g,b]=[1,3,5].map(n=>parseInt(hex.slice(n,n+2),16));
     return Math.max(128,Math.round(r*.2126+g*.7152+b*.0722));
@@ -19,6 +23,23 @@
       out=gray(tone);
     }
     return out;
+  }
+  function parseAccentInput(raw) {
+    const text=String(raw).trim();
+    if (/^\d{1,3}$/.test(text)) {
+      const tone=Number(text);
+      if (tone < 0 || tone > 255) throw Error('Enter a gray tone 118–255 or #RRGGBB.');
+      const hex=gray(tone);
+      if (contrast(hex,'#151515') < 4.5) throw Error('Choose a lighter accent color.');
+      return hex;
+    }
+    const clean=text.startsWith('#')?text.slice(1):text;
+    let hex='';
+    if (/^[0-9a-f]{3}$/i.test(clean)) hex='#'+clean.split('').map(c=>c+c).join('').toLowerCase();
+    else if (/^[0-9a-f]{6}$/i.test(clean)) hex='#'+clean.toLowerCase();
+    else throw Error('Enter a gray tone 118–255 or #RRGGBB.');
+    if (contrast(hex,'#151515') < 4.5) throw Error('Choose a lighter accent color.');
+    return hex;
   }
   function validate(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value) || ![1,2,3,4].includes(value.version)) throw Error('Версия настроек не поддерживается. Исходные данные сохранены.');
@@ -43,11 +64,34 @@
     out.version=4; return out;
   }
   function startup(value) {const out=validate(value);if(!out.rememberContext){out.scope='auto';out.mode='offset';}return out;}
-  function parseFrameStep(raw) {
+  function parseFrameStep(raw, frameDuration) {
     const text = String(raw).trim().replace(/−/g, '-');
     let at = 0;
     function invalid() { throw Error('Enter a whole result from 1 to 1000000 frames.'); }
     if (!text || text.length > 96) invalid();
+    const fd = typeof frameDuration === 'number' && Number.isFinite(frameDuration) && frameDuration > 0 ? frameDuration : 1 / 24;
+    const fps = Math.max(1, Math.round(1 / fd));
+    const tcMatch = text.match(/^(?:(\d+):)?(\d{1,2}):(\d{2}):(\d{2})$/);
+    if (tcMatch) {
+      const h = Number(tcMatch[1] || 0), m = Number(tcMatch[2]), s = Number(tcMatch[3]), f = Number(tcMatch[4]);
+      if (m > 59 || s > 59 || f >= fps) invalid();
+      const total = ((h * 3600 + m * 60 + s) * fps + f);
+      if (total < 1 || total > 1000000) invalid();
+      return total;
+    }
+    const unitMatch = text.match(/^(\d+(?:[.,]\d+)?|\.\d+)\s*(ms|мс|s|с|fr|f|к|кадр(?:а|ов)?)$/i);
+    if (unitMatch) {
+      const num = Number(unitMatch[1].replace(',', '.')), unit = unitMatch[2].toLowerCase();
+      if (!Number.isFinite(num) || num <= 0) invalid();
+      const converted = (unit === 'ms' || unit === 'мс')
+        ? Math.round((num / 1000) / fd)
+        : (unit === 's' || unit === 'с')
+          ? Math.round(num / fd)
+          : Math.round(num);
+      if (unit !== 'ms' && unit !== 'мс' && unit !== 's' && unit !== 'с' && Math.abs(num - converted) > Number.EPSILON * Math.max(1, Math.abs(num)) * 2) invalid();
+      if (converted < 1 || converted > 1000000) invalid();
+      return converted;
+    }
     function space() { while (at < text.length && /\s/.test(text[at])) at++; }
     function atom() {
       space();
@@ -106,6 +150,63 @@
     }
     return {load,save};
   }
+  function defaultsStorage(store) {
+    const key='frameflow.customDefaults.v1';
+    function load() {
+      try {
+        const raw=store.getItem(key);
+        if (raw===null||raw==='') return {value:null,error:null};
+        const parsed=JSON.parse(raw);
+        return {value:validate(parsed&&parsed.values?parsed.values:parsed),error:null};
+      } catch(e) {
+        return {value:null,error:e.message};
+      }
+    }
+    function save(value) {
+      const v=validate(value);
+      const next=JSON.stringify(v);
+      store.setItem(key,next);
+      if (store.getItem(key)!==next) throw Error('Хранилище не подтвердило запись настроек.');
+      return v;
+    }
+    function clear() {
+      if (typeof store.removeItem==='function') store.removeItem(key);
+      else store.setItem(key,'');
+    }
+    return {load,save,clear};
+  }
+  function snapshotAppearance(prefs, meta) {
+    const m=meta||{};
+    const values={};
+    appearanceKeys.forEach(k=>{ values[k]=k==='accent'?gray(accentTone(prefs[k])):prefs[k]; });
+    return {type:'FrameFlow appearance',version:1,schemaVersion:4,appVersion:VERSION,saved:m.saved!==false,units:{fontSize:'px',rowHeight:'px',spacing:'px',radius:'px'},values};
+  }
+  function snapshotSettings(prefs, meta) {
+    const m=meta||{};
+    const values=validate(prefs);
+    return {type:'FrameFlow settings',version:4,appVersion:VERSION,scope:m.scope||'local',saved:m.saved!==false,units:Object.assign({},units),values};
+  }
+  function exportDefaultsConfig(effective) {
+    return {type:'FrameFlow defaults',version:4,appVersion:VERSION,units:Object.assign({},units),values:validate(effective||defaults)};
+  }
+  function parseImportedSettings(data, options) {
+    const opts=options||{}, appearanceOnly=!!opts.appearanceOnly, base=opts.base||defaults;
+    if (!data||typeof data!=='object'||Array.isArray(data)) throw Error(appearanceOnly?'Неподдерживаемый файл внешнего вида.':'Неверный формат настроек.');
+    if (data.type==='FrameFlow appearance') {
+      const values=data.values;
+      if (data.version!==1||!values||Array.isArray(values)||typeof values!=='object'||Object.keys(values).some(k=>k==='language'||!appearanceKeys.includes(k))) {
+        throw Error('Неподдерживаемый файл внешнего вида.');
+      }
+      return {kind:'appearance',prefs:validate(Object.assign({},base,values))};
+    }
+    if (appearanceOnly) throw Error('Неподдерживаемый файл внешнего вида.');
+    if (data.type==='FrameFlow settings'||data.type==='FrameFlow defaults') {
+      if (data.version!==4||!data.values||Array.isArray(data.values)||typeof data.values!=='object') throw Error('Версия настроек не поддерживается. Исходные данные сохранены.');
+      const payload=data.values.version===undefined?Object.assign({version:4},data.values):data.values;
+      return {kind:data.type==='FrameFlow defaults'?'defaults':'settings',prefs:validate(payload)};
+    }
+    return {kind:'settings',prefs:validate(data)};
+  }
   function selected(s) { return s ? s.layers.filter(l=>l.selected) : []; }
   function frame(time,fd) { return Math.round(time/fd); }
   function timecode(t,fd,displayStart) {
@@ -136,7 +237,7 @@
     else if(l.sourceDuration!==null&&!l.still) {lower=Math.max(lower,Math.min(l.inPoint,l.start));upper=Math.min(upper,Math.max(l.outPoint,l.start+l.sourceDuration*l.stretch/100));}
     return Math.max(lower,Math.min(upper,value));
   }
-  const api={VERSION,contrast,gray,accentTone,accentFor,defaults,ranges,choices,validate,startup,storage,parseFrameStep,parseSteps,effectiveScope,selected,frame,timecode,parseTime,snapDelta,trimLimit};
+  const api={VERSION,contrast,gray,accentTone,accentFor,parseAccentInput,defaults,ranges,sliderRanges,choices,appearanceKeys,workflowKeys,units,validate,startup,storage,defaultsStorage,snapshotAppearance,snapshotSettings,exportDefaultsConfig,parseImportedSettings,parseFrameStep,parseSteps,effectiveScope,selected,frame,timecode,parseTime,snapDelta,trimLimit};
   if(typeof module==='object'&&module.exports) module.exports=api; else root.FFModel=api;
 }(typeof window==='object'?window:this));
 

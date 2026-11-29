@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.5.3
+
+- Add race-protected **double-click slider reset** (`dblclick` on track/thumb without hijacking numeric text selection) plus accessible single-parameter Reset buttons across all sliders (`#frame-slider`, `#zone-slider`, `fontSize`, `rowHeight`, `spacing`, `radius`, `poll`, `accent`, and accent popover slider).
+- Pair Appearance & Sync sliders with **unbounded physical numeric ranges** beyond convenient slider rails (`fontSize` `8–48 px`, `rowHeight` `20–160 px`, `spacing` `0–64 px`, `radius` `0–48 px`, `poll` `250–60000 ms`), dynamically extending the rail and showing an extended `+` indicator without clamping valid typed values.
+- Audit and align **control semantics**: instant toggles (`High contrast`, `Panel animation`, `Remember scope and mode`, `Move composition markers`, `Refresh automatically`) use accessible `role="switch"` monochrome switches, multi-select skip filters keep checkboxes, Density presets highlight the active match (`Compact` / `Balanced` / `Large`) or display a `Custom` pill, and Offset Options adds quick depth chips (`0`, `1`, `−1`) and `Clear labels`.
+- Upgrade **Accent tone** to a compact swatch button + editable hex/tone input (`#RRGGBB`, `#RGB`, or `118–255`) + Reset + themed `R=G=B` monochrome popover picker with WCAG contrast readout and layered `Escape` focus return; fix `.pick-list` selected row styling for CEP 12 (Chromium 99) and listen live to `ThemeColorChanged` in Follow AE mode.
+- Add one-click **Copy settings**, **Paste settings**, **Save current/pasted as local defaults**, **Export defaults**, **Restore factory defaults**, and scoped resets for **Workflow** and **Quick Steps**.
+- Upgrade the frame step input to parse time units (`0.5s`, `250ms`, `18fr`, `00:00:01:06`) alongside arithmetic, display live seconds (`#step-duration`), step with `ArrowUp`/`ArrowDown`, and add panel keyboard shortcuts (`P` Preview, `G` Close Gap, `T` Time, `A` Arrange, `,` Settings).
+
 ## 2.5.2
 
 - Expand read-only nested-composition analysis (`Inspect precomps` in Time and Offset Options) to report source/instance counts, shared sources, external uses (`usedIn`), shared timing/depth conflicts, FPS mismatches, positive/reverse Stretch, Time Remap, active proxies, locked precomp layers, and source/instance protected regions without writing to AE.
