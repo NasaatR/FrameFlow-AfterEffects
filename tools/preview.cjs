@@ -12,5 +12,5 @@ html=html.replace(/<script src="(js\/[a-z0-9-]+\.js)"><\/script>/g,(_,file)=>{
     .replace("if(!window.__adobe_cep__&&new URLSearchParams(location.search).get('demo')==='1')",'if(true)');
   return '<script>'+code.replace(/<\/script/gi,'<\\/script')+'</script>';
 });
-fs.writeFileSync(path.join(root,'PREVIEW.html'),html);
+fs.writeFileSync(path.join(root,'PREVIEW.html'),html.replace(/\r\n/g,'\n'));
 console.log('Built PREVIEW.html (demo-only, no AE connection)');

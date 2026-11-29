@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
@@ -43,7 +44,7 @@ def main():
     if output == ROOT or output in ROOT.parents:
         raise ValueError('Choose a separate output directory, not the source root or its parent.')
     output.mkdir(parents=True, exist_ok=True)
-    version = json.loads((ROOT / 'package.json').read_text())['version']
+    version = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
     assert re.fullmatch(r'\d+\.\d+\.\d+', version)
     log = run('node', 'tools/check.cjs')
     (ROOT / 'docs/verification.log').write_text(log, encoding='utf-8')
@@ -55,7 +56,15 @@ def main():
     assert all(report['status'] == 'pass' for report in syntax['reports'])
     assert all(not report['directives'] for report in syntax['reports'])
     run('node', 'tools/preview.cjs')
-    run('bash', '-n', 'install/Install-macOS.command')
+    mac_installer = (ROOT / 'install/Install-macOS.command').read_bytes()
+    assert mac_installer.startswith(b'#!/bin/bash\n') and b'\r\n' not in mac_installer, 'Install-macOS.command must use LF line endings and #!/bin/bash'
+    if shutil.which('bash'):
+        run('bash', '-n', 'install/Install-macOS.command')
+        mac_syntax = 'passed'
+    elif os.name == 'nt':
+        mac_syntax = 'not_run: bash unavailable on Windows (LF/shebang verified; run CI or bash -n)'
+    else:
+        raise RuntimeError('bash is required to verify install/Install-macOS.command')
     manifest = ET.parse(ROOT / 'extension/CSXS/manifest.xml').getroot()
     assert manifest.attrib['ExtensionBundleVersion'] == version
     assert manifest.attrib['ExtensionBundleId'] == 'com.frameflow.ae'
@@ -75,7 +84,7 @@ def main():
     for resource in re.findall(r'(?:src|href)="((?:js|css)/[^"]+)"', html):
         assert (ROOT / 'extension' / resource).is_file(), resource
     selected = [p for p in files() if output not in p.parents]
-    source_hashes = {str(p.relative_to(ROOT)): digest(p.read_bytes()) for p in selected
+    source_hashes = {p.relative_to(ROOT).as_posix(): digest(p.read_bytes()) for p in selected
                      if p.name not in {'CHECKSUMS.sha256', 'VERIFICATION.json'}}
     browser_path = Path(os.environ.get('FRAMEFLOW_BROWSER_RESULT', str(ROOT / 'artifacts/browser-result.json')))
     browser_evidence = 'not_run for this build'
@@ -96,7 +105,7 @@ def main():
             'testScope': 'strict ES3; catalogue/module extension contracts; pure timing; simulated AE/CEP/DOM; scoped evalFile; RPC; clipboard and connection recovery',
             'hostSyntax': syntax['reports'],
             'frontendSyntax': 'node --check for all extension/js files passed',
-            'manifestAndLocalPaths': 'passed', 'macOSInstallerSyntax': 'bash -n passed',
+            'manifestAndLocalPaths': 'passed', 'macOSInstallerSyntax': mac_syntax,
             'actualAE_CEP': 'not_run: no actual AE connection',
             'actualClipboard': 'not_run: DOM/API simulations only',
             'actualWindowsMacOSInstallers': 'not_run: source and shell syntax only',
@@ -106,14 +115,14 @@ def main():
     }
     (ROOT / 'VERIFICATION.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     selected = [p for p in files() if output not in p.parents and p.name != 'CHECKSUMS.sha256']
-    checksums = ''.join(digest(p.read_bytes()) + '  ' + str(p.relative_to(ROOT)) + '\n' for p in selected)
+    checksums = ''.join(digest(p.read_bytes()) + '  ' + p.relative_to(ROOT).as_posix() + '\n' for p in selected)
     (ROOT / 'CHECKSUMS.sha256').write_text(checksums, encoding='utf-8')
     prefix = 'FrameFlow_AE_' + version
     archive = output / (prefix + '.zip')
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
         for p in files():
             if output not in p.parents:
-                z.write(p, prefix + '/' + str(p.relative_to(ROOT)))
+                z.write(p, prefix + '/' + p.relative_to(ROOT).as_posix())
     with zipfile.ZipFile(archive) as z:
         assert z.testzip() is None
         for line in checksums.splitlines():

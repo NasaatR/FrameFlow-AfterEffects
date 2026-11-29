@@ -197,7 +197,7 @@ test('inline tools close with Escape and Help restores focus',async()=>{
     assert.equal(h.document.activeElement,h.$('open-help'));
   }finally{h.dispose();}
 });
-test('cold startup works with scoped evalFile and a detached global namespace',async()=>{const f=require('./host-fixture.cjs').fixture({unloaded:true,detachedGlobal:true}),h=harness(f);try{await h.settle();assert.equal(h.$('connection').textContent,'AE');assert.equal(f.ctx.FrameFlowCEP,undefined);assert.equal(f.ctx.$.global.FrameFlowCEP.version,'2.5.1');h.$('open-report').click();assert.match(h.copies[0],/Загрузчик: ready \/ ядро: 2\.5\.1/);assert.match(h.copies[0],/build 99/);assert.equal(f.writes(),0);}finally{h.dispose();}});
+test('cold startup works with scoped evalFile and a detached global namespace',async()=>{const version=require('../package.json').version,f=require('./host-fixture.cjs').fixture({unloaded:true,detachedGlobal:true}),h=harness(f);try{await h.settle();assert.equal(h.$('connection').textContent,'AE');assert.equal(f.ctx.FrameFlowCEP,undefined);assert.equal(f.ctx.$.global.FrameFlowCEP.version,version);h.$('open-report').click();assert.match(h.copies[0],new RegExp('Загрузчик: ready / ядро: '+version.replace(/\./g,'\\.')));assert.match(h.copies[0],/build 99/);assert.equal(f.writes(),0);}finally{h.dispose();}});
 test('connection failure stops background retries; explicit Refresh restores the compact controls',async()=>{const f=hostScene();let broken=true,calls=0;const h=harness(f,{transport(script,cb){calls++;if(broken)cb('EvalScript error.');else cb(vm.runInContext(script,f.ctx));}});try{await h.settle();assert.equal(calls,1);assert.equal(h.$('after-plus').disabled,true);h.focus();await new Promise(r=>setTimeout(r,2000));assert.equal(calls,1);h.$('open-report').click();assert.match(h.copies[0],/BOOT_EMPTY/);h.$('close-dialog').click();broken=false;h.$('refresh').click();await h.settle();assert.equal(h.$('connection').textContent,'AE');assert.equal(h.$('after-plus').disabled,false);}finally{h.dispose();}});
 test('invalid frame draft survives losing focus and a metadata refresh',async()=>{const f=hostScene(),h=harness(f);try{await h.settle();h.$('frames').focus();h.$('frames').value='';h.$('frames').dispatch('input');h.$('refresh').focus();h.$('refresh').click();await h.settle();assert.equal(h.$('frames').value,'');assert.equal(h.$('after-plus').disabled,true);h.document.querySelector('[data-step="5"]').click();assert.equal(Number(h.$('frames').value),5);assert.equal(h.$('after-plus').disabled,false);}finally{h.dispose();}});
 
@@ -434,5 +434,73 @@ test('a direct key-order conflict offers a one-time preview without writing or p
     assert.equal(f.groups(),1);
     assert.match(h.$('status').textContent,/changed/i);
     assert.equal(h.$('offset-plan').hidden,true);
+  }finally{h.dispose();}
+});
+
+test('demo hides Try Demo button, frames tooltip stays localized, and inline summary uses singular/plural',async()=>{
+  const h=harness(null,{fresh:true});
+  try{
+    await h.settle();
+    assert.equal(h.$('demo').hidden,true);
+    assert.match(h.$('frames').title,/calculation/i);
+    h.$('open-settings').click();settingsTab(h,'data');
+    h.$('dialog-body').querySelectorAll('[data-pref]').find(b=>b.dataset.pref==='language'&&b.dataset.value==='ru').click();
+    h.$('close-dialog').click();
+    assert.match(h.$('frames').title,/выражение/i);
+  }finally{h.dispose();}
+  const f=hostScene(),h2=harness(f,{fresh:true});
+  try{
+    await h2.settle();
+    preview(h2);await h2.settle();
+    assert.match(h2.$('offset-plan').textContent,/1 change · 3 keys/);
+  }finally{h2.dispose();}
+});
+
+test('Settings Data supports pasting scoped appearance JSON without modifying timing preferences',async()=>{
+  const M=require('../extension/js/model.js'),h=harness(hostScene(),{fresh:true,savedPreferences:{...M.defaults,frames:7,mediaPolicy:'stop'}});
+  try{
+    await h.settle();
+    h.$('open-settings').click();settingsTab(h,'data');
+    h.$('paste-appearance').click();
+    assert.equal(h.$('appearance-json').hidden,false);
+    assert.equal(h.$('apply-appearance-json').hidden,false);
+    h.$('appearance-json').value='{"version":4,"frames":99}';
+    h.$('apply-appearance-json').click();
+    assert.match(h.$('copy-appearance-status').textContent,/Unsupported appearance/);
+    assert.equal(Number(h.$('frames').value),7);
+    h.$('appearance-json').value=JSON.stringify({type:'FrameFlow appearance',version:1,values:{theme:'light',spacing:1,radius:2}});
+    h.$('apply-appearance-json').click();
+    await new Promise(resolve=>setTimeout(resolve,260));
+    const saved=JSON.parse([...h.storage.values()][0]);
+    assert.equal(saved.theme,'light');assert.equal(saved.spacing,1);assert.equal(saved.radius,2);
+    assert.equal(saved.frames,7);assert.equal(saved.mediaPolicy,'stop');
+    assert.match(h.$('copy-appearance-status').textContent,/Appearance applied/);
+  }finally{h.dispose();}
+});
+
+test('Time Inspect precomps opens expanded read-only conflict analysis without writing to AE',async()=>{
+  const {fixture}=require('./host-fixture.cjs');
+  const f=fixture(),child=fixture().comp,layer=f.comp.layer(1);
+  Object.setPrototypeOf(child,f.ctx.CompItem.prototype);
+  Object.assign(child,{id:310,name:'Shared Precomp',usedIn:[f.comp],frameDuration:1/30});
+  layer.source=child;layer.stretch=200;
+  f.comp.layer(2).source=child;f.comp.layer(2).timeRemapEnabled=true;
+  const h=harness(f,{fresh:true});
+  try{
+    await h.settle();
+    tool(h,'time-menu','inspect-precomps');await h.settle();
+    assert.equal(h.$('dialog-title').textContent,'Precomp hierarchy');
+    const text=h.$('dialog-body').textContent;
+    assert.match(text,/Shared Precomp/);
+    assert.match(text,/Time Remap/);
+    assert.match(text,/Shared timing conflict/);
+    assert.match(text,/FPS mismatch/);
+    assert.match(text,/Read-only analysis/);
+    assert.equal(f.writes(),0);
+    assert.equal(f.groups(),0);
+    h.$('hierarchy-depth').querySelectorAll('input').forEach(input=>input.checked=input.value==='1');
+    h.$('use-hierarchy-depth').click();
+    assert.equal(h.$('overlay').hidden,true);
+    assert.match(h.$('offset-context').textContent,/Precomp depth 1/);
   }finally{h.dispose();}
 });

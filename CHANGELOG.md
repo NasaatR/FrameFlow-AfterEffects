@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.5.2
+
+- Expand read-only nested-composition analysis (`Inspect precomps` in Time and Offset Options) to report source/instance counts, shared sources, external uses (`usedIn`), shared timing/depth conflicts, FPS mismatches, positive/reverse Stretch, Time Remap, active proxies, locked precomp layers, and source/instance protected regions without writing to AE.
+- Fix host timestamp formatting to emit locale-independent UTC ISO-8601 (`YYYY-MM-DDTHH:MM:SSZ`), preventing non-English OS timezone strings from leaking into English reports.
+- Revalidate composition markers before applying a captured Close Gap plan, skip separated Position leaders in `measureTime`, apply bounded subframe readback tolerance in `setZone`, guard temporal ease verification on discrete properties, and verify full mapped marker arrays on shared nested sources.
+- Fix invalid `@keyframes appear` CSS rule so the Panel animation setting works (while respecting `prefers-reduced-motion`), keep active button text crisp at `--text` in Dark and Light themes, stop disabled buttons from flashing on hover, hide the Demo button once demo mode is active, keep the arithmetic tooltip on the frame input across renders/language switches, fix singular/plural plan summaries, and set `text/plain` MIME type when saving TXT reports.
+- Add scoped **Paste appearance** directly in Settings → Data alongside file import, and complete Russian diagnostics for nested, marker-reference and time-tool messages.
+- Harden Windows and macOS installers (full runtime file hash/existence checks, dynamic manifest metadata on macOS, `-LiteralPath`/`-Force`/`-Encoding UTF8` on Windows, staging cleanup on failure), enforce single-version validation across all runtime files, add `.gitattributes` for clean LF/CRLF handling, and fix POSIX path handling in `tools/package.py` on Windows.
+
 ## 2.5.1
 
 - Put scope and five shift modes on compact buttons. Time and Arrange open inline button groups.

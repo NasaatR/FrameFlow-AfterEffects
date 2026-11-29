@@ -203,3 +203,84 @@ test('a nested target that loses precomp handles after preview is rejected befor
   assert.equal(root.groups(),0);
   assert.equal(layer.outPoint,6);
 });
+
+test('read-only hierarchy analysis reports shared sources, external uses, FPS, Stretch, Remap, Proxy, Locked and Protected Regions',()=>{
+  const {root,child}=setup();
+  const extra=fixture().comp;
+  Object.setPrototypeOf(extra,root.ctx.CompItem.prototype);
+  extra.id=90;extra.name='External comp';extra.layer(1).source=child.comp;
+  child.comp.usedIn=[root.comp,extra];
+  child.comp.markerProperty={numKeys:1,keyTime:()=>1,keyValue:()=>({protectedRegion:true,duration:0.5})};
+
+  const remapped=fixture().comp;
+  Object.setPrototypeOf(remapped,root.ctx.CompItem.prototype);
+  Object.assign(remapped,{id:91,name:'Remapped precomp',usedIn:[root.comp],frameDuration:1/24,useProxy:true});
+  remapped.items.length=0;
+
+  root.comp.layer(2).source=child.comp; // Different stretch (100 vs 200) -> shared timing conflict.
+  const third=root.addLayer(0,6);
+  third.source=remapped;third.timeRemapEnabled=true;third.stretch=-100;third.locked=true;
+  const origProp=third.property;
+  third.property=id=>id==='ADBE Marker'?{numKeys:1,keyTime:()=>2,keyValue:()=>({protectedRegion:true,duration:1})}:origProp(id);
+
+  const writes=root.writes();
+  const result=root.call({op:'inspectPrecomps',scope:'all',token:root.state().token});
+  assert.equal(result.ok,true,JSON.stringify(result.error));
+  const {rows,summary,limited}=result.data.hierarchy;
+  assert.equal(limited,false);
+  assert.equal(summary.sources,2);
+  assert.equal(summary.instances,3);
+  assert.equal(summary.sharedSources,1);
+  assert.equal(summary.externalSources,1);
+  assert.equal(summary.conflicts,3);
+  assert.equal(summary.maxDepth,1);
+
+  const first=rows[0],second=rows[1],thirdRow=rows[2];
+  assert.equal(first.sharedCount,2);
+  assert.equal(first.sharedConflict,true);
+  assert.equal(first.externalUses,1);
+  assert.deepEqual(first.externalParents,['External comp']);
+  assert.equal(first.fpsMismatch,true);
+  assert.equal(first.fps,30);
+  assert.equal(first.parentFps,24);
+  assert.equal(first.stretch,200);
+  assert.equal(first.protectedSource,1);
+  assert.ok(first.issues.includes('sharedConflict'));
+  assert.ok(first.issues.includes('externalUse'));
+  assert.ok(first.issues.includes('protectedRegion'));
+  assert.ok(first.issues.includes('fpsMismatch'));
+  assert.ok(first.issues.includes('stretched'));
+
+  assert.equal(second.shared,true);
+  assert.equal(second.sharedConflict,true);
+  assert.equal(thirdRow.remap,true);
+  assert.equal(thirdRow.useProxy,true);
+  assert.equal(thirdRow.locked,true);
+  assert.equal(thirdRow.protectedInstance,1);
+  assert.ok(thirdRow.issues.includes('remap'));
+  assert.ok(thirdRow.issues.includes('reverseStretch'));
+  assert.ok(thirdRow.issues.includes('proxy'));
+  assert.ok(thirdRow.issues.includes('locked'));
+  assert.ok(thirdRow.issues.includes('protectedRegion'));
+
+  assert.equal(root.writes(),writes);
+  assert.equal(root.groups(),0);
+});
+
+test('shared nested source with matching first marker/delta but diverging later markers is blocked',()=>{
+  const root=fixture(),parentA=fixture(),parentB=fixture(),shared=fixture();
+  for(const sub of [parentA,parentB,shared])Object.setPrototypeOf(sub.comp,root.ctx.CompItem.prototype);
+  Object.assign(parentA.comp,{id:11,name:'Parent A',usedIn:[root.comp],frameDuration:1/24});
+  Object.assign(parentB.comp,{id:12,name:'Parent B',usedIn:[root.comp],frameDuration:1/24});
+  Object.assign(shared.comp,{id:13,name:'Shared Leaf',usedIn:[parentA.comp,parentB.comp],frameDuration:1/24});
+  parentA.comp.items.length=1;parentB.comp.items.length=1;shared.comp.items.length=1;
+  parentA.comp.layer(1).source=shared.comp;parentA.comp.layer(1).stretch=100;parentA.comp.layer(1).startTime=0;
+  parentB.comp.layer(1).source=shared.comp;parentB.comp.layer(1).stretch=200;parentB.comp.layer(1).startTime=-2;
+  root.comp.layer(1).source=parentA.comp;root.comp.layer(1).stretch=200;root.comp.layer(1).startTime=1;
+  root.comp.layer(2).source=parentB.comp;root.comp.layer(2).stretch=100;root.comp.layer(2).startTime=0;
+  useGuide(root,[1,3]);
+  const r=root.action('offset',{ids:[101,102],depth:-1,preview:true,mode:'offset',region:'after',direction:1,frames:6,compMarkers:false,mediaPolicy:'skip'});
+  assert.equal(r.ok,false);
+  assert.match(r.error.message,/identical source timing/);
+  assert.equal(root.groups(),0);
+});

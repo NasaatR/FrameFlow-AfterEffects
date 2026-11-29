@@ -43,3 +43,28 @@ test('counter advances once per confirmed directional edit, never on preview, no
   assert.equal(f.call(shift(1)).data.state.offsetCounter,5);
   f.app.project.rootFolder={};assert.equal(f.state().offsetCounter,0);
 });
+
+test('setZone accepts bounded subframe quantization on readback without false rollback',()=>{
+  const f=fixture(),c=f.comp,quantize=t=>Math.round(t*24576)/24576;
+  let start=c.workAreaStart,duration=c.workAreaDuration;
+  Object.defineProperty(c,'workAreaStart',{get:()=>start,set(v){start=quantize(v);}});
+  Object.defineProperty(c,'workAreaDuration',{get:()=>duration,set(v){duration=quantize(v);}});
+  c.time=4.001;
+  const token=f.state().token;
+  const r=f.call({op:'setZone',token,baseToken:token,endFrame:120});
+  assert.equal(r.ok,true);
+  assert.equal(r.data.result.ok,true,JSON.stringify(r.data.failure));
+  assert.equal(r.data.result.changed,1);
+  assert.equal(f.undo(),0);
+});
+
+test('measureTime skips separated Position leaders without throwing and reads follower keys',()=>{
+  const f=fixture(),a=f.comp.items[0],follower=a.property(1);
+  const leader={propertyType:1,numKeys:2,isSeparationLeader:true,dimensionsSeparated:true,
+    selectedKeys:[1,2],keyTime(){throw Error('Separated leader keyTime must not be called');}};
+  a.selectedProperties=[leader,follower];
+  follower.selectedKeys=[1,3];
+  const r=f.call({op:'measureTime',token:f.state().token});
+  assert.equal(r.ok,true,JSON.stringify(r.error));
+  assert.deepEqual(r.data.measurement,{kind:'keys',start:1,end:3,frames:48,seam:null});
+});

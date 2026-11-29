@@ -84,15 +84,16 @@ function analyze(source, filename = '<source>') {
 
 function analyzeFile(filename) {
     let bytes;
+    const normalized = String(filename).replace(/\\/g, '/');
     try {
         bytes = fs.readFileSync(filename);
         // Fatal decoding prevents silently checking replacement characters.
         const source = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(bytes);
-        const report = analyze(source, filename);
+        const report = analyze(source, normalized);
         report.sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
         return report;
     } catch (error) {
-        return {file: filename, status: 'blocked',
+        return {file: normalized, status: 'blocked',
             sha256: bytes ? crypto.createHash('sha256').update(bytes).digest('hex') : null,
             error: {message: error.message}};
     }

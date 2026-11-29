@@ -124,7 +124,7 @@ test('insert blocks duration markers crossing the insertion point before all wri
 test('remove blocks point markers in cut and duration markers overlapping either edge',()=>{for(const entries of [[[2.25]],[[1,1.25]],[[2.4,1]]]){const f=animationInterval(),m=markerProperty(f,entries);f.comp.markerProperty=m.p;const writes=f.writes(),r=interval(f,{action:'remove',compMarkers:true,crossing:'retime'});assert.equal(r.data.preview.blocked,true);assert.equal(f.writes(),writes);assert.equal(f.groups(),0);}});
 test('new composition markers after interval preview invalidate the plan without a write',()=>{const f=animationInterval(),m=markerProperty(f,[]);f.comp.markerProperty=m.p;const writes=f.writes(),r=interval(f,{compMarkers:true});assert.equal(r.data.preview.blocked,false);m.keys.push({time:3,selected:false,value:{comment:'new',duration:0,getParameters(){return {};}}});const a=f.call({op:'applyPreview',token:r.data.state.token,previewId:r.data.preview.id});assert.equal(a.ok,true);assert.ok(a.data.failure);assert.equal(f.writes(),writes);});
 test('interval later-layer movement retains native audio, parent and matte relationships',()=>{const f=animationInterval(),l=f.comp.items[1],parent=f.comp.items[0];l.hasAudio=true;l.parent=parent;l.hasTrackMatte=true;l.trackMatteLayer=parent;const original=l.keys.map(k=>k.time),r=interval(f);const a=f.call({op:'applyPreview',token:r.data.state.token,previewId:r.data.preview.id});assert.equal(a.ok,true);assert.equal(a.data.failure,undefined);assert.equal(l.inPoint,7.5);assert.equal(l.parent,parent);assert.equal(l.trackMatteLayer,parent);assert.deepEqual(l.keys.map(k=>k.time),original.map(t=>t+.5));});
-test('English diagnostics preserve artist-authored names and reject unknown language',()=>{const f=fixture();f.comp.name='Маркеры композиции';f.comp.items[0].name='слой';const r=f.raw(JSON.stringify({id:'english:1',version:'2.5.1',language:'en',data:{op:'read'}}));assert.equal(r.ok,true);assert.equal(r.data.state.name,'Маркеры композиции');assert.equal(r.data.state.layers[0].name,'слой');const bad=f.raw(JSON.stringify({id:'english:2',version:'2.5.1',language:'fr',data:{op:'read'}}));assert.equal(bad.ok,false);assert.equal(f.writes(),0);});
+test('English diagnostics preserve artist-authored names and reject unknown language',()=>{const version=require('../package.json').version,f=fixture();f.comp.name='Маркеры композиции';f.comp.items[0].name='слой';const r=f.raw(JSON.stringify({id:'english:1',version,language:'en',data:{op:'read'}}));assert.equal(r.ok,true);assert.equal(r.data.state.name,'Маркеры композиции');assert.equal(r.data.state.layers[0].name,'слой');const bad=f.raw(JSON.stringify({id:'english:2',version,language:'fr',data:{op:'read'}}));assert.equal(bad.ok,false);assert.equal(f.writes(),0);});
 
 
 for(const region of ['before','after'])for(const preview of [false,true]){
@@ -437,4 +437,28 @@ test('the one-time skip does not bypass locked targets or composition-marker col
     assert.equal(r.blocked,true);
     assert.equal(f.writes(),0);
   }
+});
+
+test('adding a composition marker inside a previewed gap blocks Apply before any write',()=>{
+  const f=separated(fixture()), m=markerProperty(f,[]);
+  f.comp.markerProperty=m.p;
+  const preview=f.call({op:'gap',token:f.state().token,scope:'auto',compMarkers:true,preview:true});
+  assert.equal(preview.ok,true);
+  assert.equal(preview.data.preview.blocked,false);
+  m.keys.push({time:3,selected:false,value:{comment:'Added in gap',duration:0,protectedRegion:false,getParameters(){return {};}}});
+  const writes=f.writes();
+  const applied=f.call({op:'applyPreview',token:preview.data.state.token,previewId:preview.data.preview.id});
+  assert.equal(applied.ok,true);
+  assert.equal(applied.data.failure.ok,false);
+  assert.match(applied.data.message,/Composition markers changed/);
+  assert.equal(f.writes(),writes);
+  assert.equal(f.groups(),0);
+});
+
+test('host reports use locale-independent UTC ISO timestamps',()=>{
+  const f=separated(fixture());
+  const r=f.raw(JSON.stringify({id:'utc:1',version:require('../package.json').version,language:'en',data:{op:'offset',token:f.state().token,scope:'all',mode:'layers',frames:12,region:'after',direction:1,compMarkers:false,preview:true}}));
+  assert.equal(r.ok,true);
+  assert.match(r.data.report,/Date: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/);
+  assert.doesNotMatch(r.data.report,/[А-Яа-яЁё]/);
 });

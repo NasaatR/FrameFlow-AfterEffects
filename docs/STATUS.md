@@ -1,5 +1,9 @@
 # FrameFlow status
 
+## 2.5.2
+
+Expands read-only nested-composition analysis to cover shared sources, external uses, timing conflicts, FPS mismatches, Stretch, Time Remap, proxies, locked layers and source/instance protected regions (accessible from Time → Inspect precomps and Offset Options) without modifying AE. Fixes host UTC report timestamps on non-English OS locales, Close Gap composition-marker staleness checks, `setZone` subframe readback tolerance, `measureTime` separated leaders, shared nested marker-array checks, broken dialog animation CSS, active/disabled button contrast states, arithmetic step tooltips, inline pluralization, TXT download MIME type, and cross-platform Windows packaging/installer edge cases. Adds scoped Paste appearance in Settings → Data and completes Russian host diagnostic translations. Automated checks cover 315 unit/host/DOM tests, strict ES3, and 27 Chromium checks; real native AE 25–27, Undo/Redo, actual clipboard, and OS installer runs remain open.
+
 ## 2.5.1
 
 The 2.5 interface update follows the already issued 2.5.0 version rollover. The dock exposes scope and shift mode buttons, inline command groups, and a monochrome Settings screen. Existing settings v4 and CEP identities carry forward. New native AE testing is still pending.

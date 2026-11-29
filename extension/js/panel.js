@@ -45,7 +45,9 @@
     const r=ready(),selected=M.selected(state).length,any=!!state&&(prefs.scope!=='selected'?state.layers.length>0:selected>0),valid=validFrames(),eligibility={ready:r,any,valid};
     $('app').setAttribute('aria-busy',String(busy));
     document.querySelectorAll('[data-en]').forEach(el=>{U.text(el,el.getAttribute(prefs.language==='ru'?'data-ru':'data-en'));});
-    document.querySelectorAll('[data-label-en]').forEach(el=>{const label=el.getAttribute(prefs.language==='ru'?'data-label-ru':'data-label-en');U.attribute(el,'aria-label',label);if(el.title!==label)el.title=label;});
+    document.querySelectorAll('[data-label-en]').forEach(el=>{const label=el.getAttribute(prefs.language==='ru'?'data-label-ru':'data-label-en');U.attribute(el,'aria-label',label);if(el.id!=='frames'&&el.title!==label)el.title=label;});
+    const frameTitle=t('Frames or calculation. Press Enter to calculate, e.g. (24 + 6) / 2.','Кадры или выражение. Enter вычисляет результат, например (24 + 6) / 2.');
+    if($('frames').title!==frameTitle)$('frames').title=frameTitle;
     if(!frameDraft&&document.activeElement!==$('frames'))$('frames').value=prefs.frames;
     $('frame-slider').value=Math.min(120,prefs.frames);$('frame-slider').title=t('Quick range: 1–120 frames. Current step: ','Быстрый диапазон: 1–120 кадров. Текущий шаг: ')+prefs.frames;
     document.querySelectorAll('[data-step]').forEach(b=>{b.classList.toggle('active',Number(b.dataset.step)===prefs.frames);b.setAttribute('aria-pressed',String(Number(b.dataset.step)===prefs.frames));});
@@ -80,6 +82,9 @@
     preview.title=t('Preview shifts and Close Gap before applying','Проверять сдвиг и удаление паузы перед применением');
     $('refresh').disabled=busy;
     if($('arrange-preview'))$('arrange-preview').disabled=busy||!!($('arrange-frames')&&$('arrange-frames').getAttribute('aria-invalid')==='true');
+    if($('interval-preview'))$('interval-preview').disabled=busy;
+    if($('reset-counter'))$('reset-counter').disabled=busy||!(state&&state.offsetCounter);
+    if($('apply-zone')&&$('zone-end'))$('apply-zone').disabled=busy||$('zone-end').getAttribute('aria-invalid')==='true';
     if($('preview-without-conflicts'))$('preview-without-conflicts').disabled=!r;
     if($('apply-preview'))$('apply-preview').disabled=!r||isDemo||!activePreview||activePreview.blocked||activePreview.counts.changes===0;
     $('frame-minus').disabled=busy||prefs.frames<=1;$('frame-plus').disabled=busy||prefs.frames>=1000000;$('frame-slider').disabled=busy;$('frames').disabled=busy;
@@ -264,7 +269,7 @@
   }
   function openDialog(title,html){$('dialog').classList.remove('settings-screen');$('settings-nav').hidden=true;closeInlinePlan(false);dialogRevision++;closeTools();activePreview=null;if($('overlay').hidden)dialogFocus=document.activeElement;$('dialog-title').textContent=title;$('dialog-body').innerHTML=html;const footer=$('dialog-footer'),actions=$('dialog-body').querySelector('.plan-actions,.operation-actions');footer.innerHTML='';footer.hidden=!actions;if(actions)footer.append(actions);$('overlay').hidden=false;$('dialog').focus();$('dialog-body').scrollTop=0;$('dialog-body').scrollLeft=0;}
   function closeDialog(){dialogRevision++;$('overlay').hidden=true;activePreview=null;if(dialogFocus&&document.contains(dialogFocus))dialogFocus.focus();schedulePoll();}
-  function download(name,text){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'application/json;charset=utf-8'}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+  function download(name,text,type){const mime=type||(/\.txt$/i.test(name)?'text/plain;charset=utf-8':'application/json;charset=utf-8');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:mime}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
   function choice(key,choices){return '<div class="settings-choice">'+choices.map(([v,label])=>'<button data-pref="'+key+'" data-value="'+v+'" aria-pressed="'+(prefs[key]===v)+'">'+esc(label)+'</button>').join('')+'</div>';}
   function range(key,label,unit='px'){
     const [min,max]=M.ranges[key];
@@ -316,7 +321,7 @@
     const marker=p.markerReference?'<p class="plan-message">'+t('Marker reference · ','Опорный слой · ')+esc(p.markerReference.name)+' ('+p.markerReference.count+')</p>':'';
     const arrangement=p.arrangement?'<p class="plan-message">'+esc(orderNames()[p.arrangement.order])+' · '+(p.arrangement.anchor==='cursor'?t('AE Cursor','Курсор AE'):t('First Layer','Первый слой'))+(p.arrangement.action==='sequence'||p.arrangement.action==='stagger'?' · '+p.arrangement.frames+' '+frameWord(p.arrangement.frames):'')+'</p>':'';
     const interval=p.interval?'<p class="plan-message">'+esc((p.operation==='removeTime'?'['+time(p.interval.start)+' → '+time(p.interval.end)+')':time(p.interval.start)+' · '+delta)+' · '+(p.interval.crossing==='keep'?t('Keep crossing layers','Оставить пересекающие слои'):t('Retime crossing animation','Изменить тайминг анимации')))+'. '+t('Composition duration unchanged. No layers or keys are deleted.','Длительность композиции не меняется. Слои и ключи не удаляются.')+'</p>':'';
-    const intro='<p class="plan-context"><strong>'+esc(operation)+'</strong><br>'+esc(time(p.cti))+' · '+esc(scopeNames()[p.scope])+'</p>'+arrangement+interval+nested+marker+skippedConflicts+'<div class="plan-summary"><span><strong>'+p.counts.layers+'</strong> '+word(p.counts.layers,'layer','layers','слой','слоя','слоёв')+'</span><span><strong>'+p.counts.keys+'</strong> '+word(p.counts.keys,'key','keys','ключ','ключа','ключей')+'</span><span><strong>'+p.counts.skipped+'</strong> '+t('skipped','пропусков')+'</span>'+(p.counts.keptCrossing?'<span><strong>'+p.counts.keptCrossing+'</strong> '+t('kept','оставлено')+'</span>':'')+'</div>'+(p.blocked?'<p class="plan-message error">'+t('Writing blocked. See the reasons below.','Запись заблокирована. Причины ниже.')+'</p>':'<p class="plan-message">'+(p.counts.changes?t('Nothing changed yet.','Пока ничего не изменено.'):t('No matching changes. Scene stays unchanged.','Подходящих изменений нет. Сцена останется прежней.'))+'</p>')+(p.counts.mediaSkipped?'<p class="plan-message warning">'+t('Insufficient source handles: ','Без запаса исходника: ')+p.counts.mediaSkipped+'. '+t('These layers and their keys stay in place.','Эти слои и все их ключи останутся на месте.')+'</p>':'')+(p.counts.protectedSkipped?'<p class="plan-message warning">'+t('Layers kept to protect their regions: ','Слоёв сохранено для защиты зон: ')+p.counts.protectedSkipped+'</p>':'')+(p.counts.outsideComposition?'<p class="plan-message warning">'+p.counts.outsideComposition+' '+t('layers extend beyond the composition. Duration stays unchanged.','слоёв выходят за границы композиции. Длительность не меняется.')+'</p>':'');
+    const intro='<p class="plan-context"><strong>'+esc(operation)+'</strong><br>'+esc(time(p.cti))+' · '+esc(scopeNames()[p.scope])+'</p>'+arrangement+interval+nested+marker+skippedConflicts+'<div class="plan-summary"><span><strong>'+p.counts.layers+'</strong> '+word(p.counts.layers,'layer','layers','слой','слоя','слоёв')+'</span><span><strong>'+p.counts.keys+'</strong> '+word(p.counts.keys,'key','keys','ключ','ключа','ключей')+'</span><span><strong>'+p.counts.skipped+'</strong> '+t('skipped','пропусков')+'</span>'+(p.counts.keptCrossing?'<span><strong>'+p.counts.keptCrossing+'</strong> '+t('kept','оставлено')+'</span>':'')+'</div>'+(p.blocked?'<p class="plan-message error">'+t('Writing blocked. See the reasons below.','Запись заблокирована. Причины ниже.')+'</p>':'<p class="plan-message">'+(p.counts.changes?t('Nothing changed yet.','Пока ничего не изменено.'):t('No matching changes. Scene stays unchanged.','Подходящих изменений нет. Сцена останется прежней.'))+'</p>')+(p.counts.mediaSkipped?'<p class="plan-message warning">'+t('Insufficient source handles: ','Без запаса исходника: ')+p.counts.mediaSkipped+'. '+t('These layers and their keys stay in place.','Эти слои и все их ключи останутся на месте.')+'</p>':'')+(p.counts.protectedSkipped?'<p class="plan-message warning">'+t('Layers kept to protect their regions: ','Слоёв сохранено для защиты зон: ')+p.counts.protectedSkipped+'</p>':'')+(p.counts.outsideComposition?'<p class="plan-message warning">'+p.counts.outsideComposition+' '+word(p.counts.outsideComposition,'layer extends beyond the composition. Duration stays unchanged.','layers extend beyond the composition. Duration stays unchanged.','слой выходит за границы композиции. Длительность не меняется.','слоя выходят за границы композиции. Длительность не меняется.','слоёв выходят за границы композиции. Длительность не меняется.')+'</p>':'');
     const details=()=>'<div class="plan-targets">'+renderRows()+'</div>'+(p.targetsOmitted?'<p class="note">'+t('More targets: ','Ещё целей: ')+p.targetsOmitted+'. '+t('See the report.','Подробности — в отчёте.')+'</p>':'')+(p.errors.length||p.skips.length?'<h3>'+t('Reasons & skipped targets','Причины и пропуски')+'</h3><ul class="plan-reasons">'+p.errors.concat(p.skips).map(reason=>'<li>'+esc(D(reason))+'</li>').join('')+'</ul>':'')+(p.skipsOmitted?'<p class="note">'+t('More skipped: ','Ещё пропусков: ')+p.skipsOmitted+'.</p>':'');
     const actions='<div class="plan-actions">'+skipAction+'<button id="apply-preview" class="primary-button" '+(p.blocked||!p.counts.changes||isDemo?'disabled':'')+'>'+t('Apply Plan','Применить план')+'</button><button id="plan-report" class="quiet-button">'+t('Technical Report','Технический отчёт')+'</button></div>';
     const footnote='<p class="plan-footnote">'+t('Valid for 2 minutes. AE rechecks the same targets before writing. Changes require a new preview.','План действует 2 минуты. AE повторно проверит те же цели перед записью. При изменениях потребуется новая проверка.')+'</p>';
@@ -326,7 +331,7 @@
       if(!$('overlay').hidden)closeDialog();
       const pane=$('offset-plan');
       if(pane.hidden)inlineFocus=document.activeElement;
-      const summary=p.counts.changes+' '+t('changes','изменений')+' · '+p.counts.keys+' '+t('keys','кл.')+
+      const summary=p.counts.changes+' '+word(p.counts.changes,'change','changes','изменение','изменения','изменений')+' · '+p.counts.keys+' '+word(p.counts.keys,'key','keys','кл.','кл.','кл.')+
         (p.counts.skipped?' · '+p.counts.skipped+' '+t('skipped','пропусков'):'');
       pane.innerHTML='<header class="inline-plan-heading"><strong>'+esc(operation)+'</strong><span>'+esc(summary)+'</span>'+
         '<button id="close-offset-plan" class="icon-button" aria-label="'+t('Close plan','Закрыть план')+'">'+icons('close')+'</button></header>'+
@@ -368,6 +373,7 @@
     const disabled=!ready()||isDemo;
     return [
       {id:'favorite-step',label:t('Save current step to Quick Steps','Добавить текущий шаг в быстрые'),disabled:busy||!validFrames()||prefs.quickSteps.includes(prefs.frames),onClick:saveCurrentStep},
+      {id:'inspect-precomps',label:t('Inspect precomps','Вложения'),disabled,onClick:()=>showPrecompHierarchy(state?state.compId:null,false)},
       {id:'measure-time',label:t('Measure selection','Измерить выделение'),disabled,onClick:measureSelection},
       {id:'time-zone',label:t('Range from cursor','Интервал от курсора'),disabled,onClick:showTimeZone},
       {id:'offset-counter',label:t('Offset counter','Счётчик сдвига'),disabled,onClick:showOffsetCounter}
@@ -477,7 +483,7 @@
       $('offset-options-status').textContent=D(statusRaw);
       sync();
     });
-    $('inspect-precomps').onclick=safe(()=>showPrecompHierarchy(compId));
+    $('inspect-precomps').onclick=safe(()=>showPrecompHierarchy(compId,true));
     $('use-selected-labels').onclick=safe(async()=>{
       const revision=dialogRevision;
       const result=await request({op:'readSelectedKeyLabels'},false,compId);
@@ -496,26 +502,60 @@
       '<label><input type="radio" name="'+id+'" value="'+value+'"'+(value===selected?' checked':'')+'><span>'+esc(label)+'</span></label>').join('')+'</fieldset>';
   }
   function pickerValue(id){
-    return Number([...$(id).querySelectorAll('input')].find(input=>input.checked).value);
+    const container=$(id),checked=container&&[...container.querySelectorAll('input')].find(input=>input.checked);
+    if(!checked)throw Error(t('Choose an option first.','Сначала выберите вариант.'));
+    return Number(checked.value);
   }
-  async function showPrecompHierarchy(compId){
+  function hierarchyIssueLabel(code,row){
+    if(code==='remap')return t('Time Remap','Time Remap');
+    if(code==='reverseStretch')return t('Reverse Stretch','Обратный Stretch');
+    if(code==='proxy')return t('Proxy active','Активен прокси');
+    if(code==='locked')return t('Locked','Заблокирован');
+    if(code==='sharedConflict')return t('Shared timing conflict','Конфликт общего источника');
+    if(code==='externalUse'){
+      const parents=row.externalParents&&row.externalParents.length?' ('+row.externalParents.join(', ')+')':'';
+      return t('Used outside scope','Используется вне области')+' ×'+row.externalUses+parents;
+    }
+    if(code==='protectedRegion'){
+      const parts=[];
+      if(row.protectedSource)parts.push(t('source','исходник')+': '+row.protectedSource);
+      if(row.protectedInstance)parts.push(t('layer','слой')+': '+row.protectedInstance);
+      return t('Protected region','Защищённая зона')+(parts.length?' ('+parts.join(', ')+')':'');
+    }
+    if(code==='fpsMismatch')return t('FPS mismatch','Разные FPS')+(row.fps&&row.parentFps?' ('+row.fps+' vs '+row.parentFps+')':'');
+    if(code==='stretched')return 'Stretch '+row.stretch+'%';
+    return code;
+  }
+  async function showPrecompHierarchy(compId,returnToOptions=true){
     const revision=dialogRevision;
     const result=await request({op:'inspectPrecomps',scope:prefs.scope},false,compId);
     if(!result||!result.hierarchy||revision!==dialogRevision)return;
-    const {rows,limited}=result.hierarchy;
+    const {rows,limited,summary}=result.hierarchy;
     const levels=[0,...new Set(rows.map(row=>row.depth))];
     if(rows.length)levels.push(-1);
     const defaultLevel=levels.includes(prefs.depth)?prefs.depth:0;
     const options=levels.map(level=>({value:level,label:level<0?t('All levels','Все уровни'):level===0?t('Current comp','Текущая композиция'):t('Depth ','Глубина ')+level}));
-    const items=rows.map(row=>'<div class="plan-target"><div class="plan-target-title"><strong>'+esc(row.source)+'</strong><span>'+
-      t('Level ','Уровень ')+row.depth+'</span></div><p>'+esc(row.parent)+' / '+esc(row.instance)+(row.shared?' · '+t('Shared source','Общий источник'):'')+'</p></div>').join('');
-    openDialog(t('Precomp hierarchy','Вложенные композиции'),'<p class="plan-context">'+esc(result.state.name)+' · '+esc(scopeNames()[prefs.scope])+'</p>'+
+    const conflictsSet=new Set(['remap','reverseStretch','proxy','locked','sharedConflict','externalUse','protectedRegion']);
+    const stats=summary&&rows.length?'<div class="plan-summary"><span><strong>'+summary.sources+'</strong> '+word(summary.sources,'source','sources','источник','источника','источников')+'</span><span><strong>'+summary.instances+'</strong> '+word(summary.instances,'instance','instances','экземпляр','экземпляра','экземпляров')+'</span>'+(summary.sharedSources?'<span><strong>'+summary.sharedSources+'</strong> '+t('shared','общих')+'</span>':'')+(summary.conflicts?'<span><strong>'+summary.conflicts+'</strong> '+word(summary.conflicts,'conflict','conflicts','конфликт','конфликта','конфликтов')+'</span>':'')+'</div>':'';
+    const items=rows.map(row=>{
+      const meta=[row.parent+' / '+row.instance+(row.instanceIndex?' (#'+row.instanceIndex+')':'')];
+      if(row.fps)meta.push(row.fps+' fps');
+      if(row.sharedCount>1)meta.push(t('Shared','Общий')+' ×'+row.sharedCount);
+      else if(row.shared)meta.push(t('Shared source','Общий источник'));
+      const tags=(row.issues||[]).map(code=>'<span class="issue-tag'+(conflictsSet.has(code)?' conflict':'')+'">'+esc(hierarchyIssueLabel(code,row))+'</span>').join('');
+      return '<div class="plan-target"><div class="plan-target-title"><strong>'+esc(row.source)+'</strong><span>'+
+        t('Level ','Уровень ')+row.depth+'</span></div><p>'+esc(meta.join(' · '))+'</p>'+(tags?'<div class="issue-list">'+tags+'</div>':'')+'</div>';
+    }).join('');
+    openDialog(t('Precomp hierarchy','Вложенные композиции'),'<p class="plan-context">'+esc(result.state.name)+' · '+esc(scopeNames()[prefs.scope])+'</p>'+stats+
       picker('hierarchy-depth',t('Offset depth','Глубина сдвига'),options,defaultLevel)+'<div class="operation-actions"><button id="use-hierarchy-depth" class="primary-button">'+t('Use this depth','Выбрать глубину')+'</button></div>'+
       (rows.length?'<div class="plan-targets">'+items+'</div>':'<p class="note">'+t('No precomps in this scope.','В этой области нет прекомпозиций.')+'</p>')+
-      (limited?'<p class="note">'+t('The list is capped. Narrow the layer scope to inspect more detail.','Список ограничен. Сузьте область слоёв для подробного просмотра.')+'</p>':''));
+      (limited?'<p class="note">'+t('The list is capped. Narrow the layer scope to inspect more detail.','Список ограничен. Сузьте область слоёв для подробного просмотра.')+'</p>':'')+
+      '<p class="plan-footnote">'+t('Read-only analysis. Nothing in AE was changed.','Анализ без записи. В AE ничего не изменено.')+'</p>');
     $('use-hierarchy-depth').onclick=()=>{
-      change('depth',pickerValue('hierarchy-depth'));
-      showOffsetOptions();
+      const chosen=pickerValue('hierarchy-depth');
+      change('depth',chosen);
+      if(returnToOptions)showOffsetOptions();
+      else{closeDialog();status(chosen===-1?t('Precomp depth: all levels','Глубина прекомпозиций: все уровни'):chosen===0?t('Precomp depth: current comp','Глубина прекомпозиций: текущая композиция'):t('Precomp depth: ','Глубина прекомпозиций: ')+chosen);}
     };
   }
   async function showMarkerReference(){
@@ -601,8 +641,9 @@
       '<button id="save-quick-step" class="secondary-button">'+t('Add current step','Добавить текущий шаг')+'</button><p id="steps-feedback" class="settings-status" role="status"></p>');
     const data=section(t('Language','Язык'),choice('language',[['en','English'],['ru','Русский']]))+
       section(t('Backup & transfer','Резервная копия и перенос'),
-        '<div class="settings-choice"><button id="export-settings">'+t('Export settings','Экспорт настроек')+'</button><button id="import-settings">'+t('Import JSON','Импорт JSON')+'</button><button id="copy-appearance">'+t('Copy appearance','Скопировать внешний вид')+'</button></div>'+
-        '<textarea id="appearance-json" class="appearance-json" aria-label="'+t('Appearance JSON','Внешний вид в JSON')+'" readonly hidden></textarea><p id="copy-appearance-status" class="settings-status" role="status"></p>'+
+        '<div class="settings-choice"><button id="export-settings">'+t('Export settings','Экспорт настроек')+'</button><button id="import-settings">'+t('Import JSON','Импорт JSON')+'</button><button id="copy-appearance">'+t('Copy appearance','Скопировать вид')+'</button><button id="paste-appearance">'+t('Paste appearance','Вставить вид')+'</button></div>'+
+        '<textarea id="appearance-json" class="appearance-json" aria-label="'+t('Appearance JSON','Внешний вид в JSON')+'" placeholder="'+t('Paste copied appearance JSON here','Вставьте скопированный JSON внешнего вида')+'" readonly hidden></textarea>'+
+        '<button id="apply-appearance-json" class="secondary-button" hidden>'+t('Apply pasted appearance','Применить вставленный вид')+'</button><p id="copy-appearance-status" class="settings-status" role="status"></p>'+
         '<p class="note">FrameFlow '+M.VERSION+' · Made by Nasaat</p>');
     openDialog(t('Settings','Настройки'),panel('appearance',appearance)+panel('workflow',workflow)+panel('steps',steps)+panel('data',data));
     $('dialog').classList.add('settings-screen');
@@ -675,7 +716,41 @@
     $('export-settings').onclick=()=>download('FrameFlow-settings-v4.json',JSON.stringify(prefs,null,2));
     $('import-settings').onclick=()=>$('import-file').click();
     $('copy-appearance').onclick=safe(copyAppearance);
+    $('paste-appearance').onclick=()=>{
+      const field=$('appearance-json'),apply=$('apply-appearance-json');
+      const open=field.hidden||field.readOnly;
+      field.hidden=!open;apply.hidden=!open;field.readOnly=!open;
+      if(open){field.value='';$('copy-appearance-status').textContent='';field.focus();}
+    };
+    $('apply-appearance-json').onclick=()=>{
+      try{
+        const raw=$('appearance-json').value;
+        if(!raw||!raw.trim())throw Error(t('Paste an appearance JSON snippet first.','Сначала вставьте JSON внешнего вида.'));
+        if(raw.length>20000)throw Error(t('Settings file exceeds 20 KB.','Файл настроек превышает 20 КБ.'));
+        applyImportedData(JSON.parse(raw),true);
+        showSettings('data','paste-appearance');
+        U.text($('copy-appearance-status'),t('Appearance applied','Внешний вид применён'));
+      }catch(error){
+        U.text($('copy-appearance-status'),D(error.message));
+        status(error.message,true);
+      }
+    };
     if(focusId)$(focusId).focus();
+  }
+  function applyImportedData(data,appearanceOnly=false){
+    if(data&&data.type==='FrameFlow appearance'){
+      const values=data.values;
+      if(data.version!==1||!values||Array.isArray(values)||typeof values!=='object'||Object.keys(values).some(k=>k==='language'||!appearanceKeys.has(k))){
+        throw Error(t('Unsupported appearance file.','Неподдерживаемый файл внешнего вида.'));
+      }
+      prefs=M.validate(Object.assign({},prefs,values));
+    }else if(appearanceOnly){
+      throw Error(t('Unsupported appearance file.','Неподдерживаемый файл внешнего вида.'));
+    }else{
+      prefs=M.validate(data);quickDraft=null;frameDraft=false;
+      $('frames').value=prefs.frames;
+    }
+    applyAppearance();persist();renderPresets();render();
   }
   async function importSettings(event){
     const file=event.target.files[0],revision=dialogRevision;
@@ -684,26 +759,18 @@
       if(file.size>20000)throw Error(t('Settings file exceeds 20 KB.','Файл настроек превышает 20 КБ.'));
       const data=JSON.parse(await file.text());
       if(revision!==dialogRevision||$('overlay').hidden||!$('dialog').classList.contains('settings-screen'))return;
-      if(data&&data.type==='FrameFlow appearance'){
-        const values=data.values;
-        if(data.version!==1||!values||Array.isArray(values)||typeof values!=='object'||Object.keys(values).some(k=>k==='language'||!appearanceKeys.has(k))){
-          throw Error(t('Unsupported appearance file.','Неподдерживаемый файл внешнего вида.'));
-        }
-        prefs=M.validate(Object.assign({},prefs,values));
-      }else{
-        prefs=M.validate(data);quickDraft=null;frameDraft=false;
-        $('frames').value=prefs.frames;
-      }
-      applyAppearance();persist();renderPresets();render();showSettings('data','import-settings');
+      applyImportedData(data,false);
+      showSettings('data','import-settings');
     }catch(error){if(revision===dialogRevision)preferenceError(error.message);}
     finally{event.target.value='';}
   }
   async function copyAppearance(){
     const values={};
     for(const key of appearanceKeys)if(key!=='language')values[key]=key==='accent'?M.gray(M.accentTone(prefs.accent)):prefs[key];
-    const field=$('appearance-json'),feedback=$('copy-appearance-status'),button=$('copy-appearance');
+    const field=$('appearance-json'),apply=$('apply-appearance-json'),feedback=$('copy-appearance-status'),button=$('copy-appearance');
     const text=JSON.stringify({type:'FrameFlow appearance',version:1,values},null,2);
-    field.value=text;field.hidden=false;field.focus();field.select();
+    if(apply)apply.hidden=true;
+    field.readOnly=true;field.value=text;field.hidden=false;field.focus();field.select();
     let copied=false;
     try{copied=document.execCommand('copy');}catch(ignored){}
     if(!copied){
@@ -726,12 +793,11 @@
     setupCommandSurfaces();$('frames').value=prefs.frames;applyAppearance();renderPresets();
     if(window.__adobe_cep__&&typeof window.__adobe_cep__.evalScript==='function'){bridge=FFBridge.createCEP(window.__adobe_cep__,{language:()=>prefs.language});refresh();}else{bridge=FFBridge.create(()=>{throw Error(t('Open FrameFlow via Window → Extensions in After Effects.','Откройте FrameFlow через Window → Extensions в After Effects.'));});$('demo').hidden=false;status(t('Open the panel in After Effects','Откройте панель в After Effects'));render();}
     listenKBar();
-    $('demo').onclick=()=>{bridge.dispose();bridge=FFDemo.create();isDemo=true;connectionFailed=false;readFailures=0;refresh();};if(!window.__adobe_cep__&&new URLSearchParams(location.search).get('demo')==='1')$('demo').click();
+    $('demo').onclick=()=>{bridge.dispose();bridge=FFDemo.create();isDemo=true;connectionFailed=false;readFailures=0;$('demo').hidden=true;refresh();};if(!window.__adobe_cep__&&new URLSearchParams(location.search).get('demo')==='1')$('demo').click();
     $('offset-context').onclick=showOffsetOptions;
     $('refresh').onclick=()=>refresh();$('open-settings').onclick=()=>showSettings();$('open-help').onclick=showHelp;$('open-report').onclick=()=>showReport(true);
     for(const key of ['scope','mode'])$(key).querySelectorAll('[data-'+key+']').forEach(b=>b.onclick=()=>change(key,b.dataset[key]));
     const frameInput=$('frames');
-    frameInput.title=t('Frames or calculation. Press Enter to calculate, e.g. (24 + 6) / 2.','Кадры или выражение. Enter вычисляет результат, например (24 + 6) / 2.');
     frameInput.oninput=()=>{
       const plain=validFrames();frameDraft=!plain;
       if(plain){frameInput.setAttribute('aria-invalid','false');change('frames',readFrames());return;}

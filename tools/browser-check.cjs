@@ -77,11 +77,12 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
       await page.locator('#frames').fill('12');
     });
     await check('offset hierarchy and label selection fit a narrow panel and leave AE unchanged',async()=>{
-      const layer=host.comp.layer(1), source=layer.source, groups=host.groups();
+      const layer=host.comp.layer(1), second=host.comp.layer(2), source=layer.source, source2=second.source, groups=host.groups();
       const child=new host.ctx.CompItem();
-      Object.assign(child,{id:4001,name:'Browser fixture precomp with a long composition name',numLayers:0,duration:5});
+      Object.assign(child,{id:4001,name:'Browser fixture precomp with a long composition name',numLayers:0,duration:5,frameDuration:1/30,usedIn:[host.comp]});
       const labels=host.comp.items.map(item=>[item.property(1),item.property(1).keyLabel]);
-      layer.source=child;for(const [property] of labels)property.keyLabel=()=>11;
+      layer.source=child;layer.stretch=200;second.source=child;second.timeRemapEnabled=true;
+      for(const [property] of labels)property.keyLabel=()=>11;
       try{
         await page.locator('#open-settings').click();
         await tab('workflow');
@@ -91,7 +92,10 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
         await page.locator('#inspect-precomps').click();
         await page.waitForSelector('#hierarchy-depth');
         assert.match(await page.locator('#dialog-body').textContent(),/Browser fixture precomp/);
+        assert.match(await page.locator('#dialog-body').textContent(),/FPS mismatch/);
+        assert.match(await page.locator('#dialog-body').textContent(),/Time Remap/);
         assert.equal(await page.locator('#dialog-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+        await screenshot(page,'hierarchy-conflicts');
         await page.locator('#hierarchy-depth input[value="1"]').check();
         await page.locator('#use-hierarchy-depth').click();
         assert.equal(await page.locator('#offset-depth').inputValue(),'1');
@@ -99,7 +103,8 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
         await page.locator('#close-dialog').click();
         assert.equal(host.groups(),groups);
       }finally{
-        layer.source=source;for(const [property,previous] of labels){if(previous)property.keyLabel=previous;else delete property.keyLabel;}
+        layer.source=source;layer.stretch=100;second.source=source2;second.timeRemapEnabled=false;
+        for(const [property,previous] of labels){if(previous)property.keyLabel=previous;else delete property.keyLabel;}
       }
     });
     await check('favorites and In/Out + Keys stay reachable at 320 px',async()=>{
@@ -164,7 +169,33 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
       });
       assert.deepEqual(review,{columns:true,neutral:true,gap:'0px'});
       await screenshot(page,'settings-wide-dark');
+      await tab('data');
+      await page.locator('#paste-appearance').click();
+      await page.locator('#appearance-json').fill(JSON.stringify({type:'FrameFlow appearance',version:1,values:{spacing:2,radius:4}}));
+      await page.locator('#apply-appearance-json').click();
+      assert.equal(await page.evaluate(()=>getComputedStyle(document.body).getPropertyValue('--gap').trim()),'2px');
       await page.locator('#close-dialog').click();
+    });
+    await check('active buttons use full text color and dialog motion keyframes apply when enabled',async()=>{
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      const checkStyle=await page.evaluate(()=>{
+        const active=document.querySelector('[data-scope="auto"]'),dialog=document.getElementById('dialog'),body=getComputedStyle(document.body);
+        const hadMotion=document.body.classList.contains('motion');
+        document.body.classList.add('motion');
+        const anim=getComputedStyle(dialog).animationName;
+        if(!hadMotion)document.body.classList.remove('motion');
+        return {activeColor:getComputedStyle(active).color,textColor:body.color,anim};
+      });
+      await page.emulateMedia({reducedMotion:'reduce'});
+      const reducedAnim=await page.evaluate(()=>{
+        document.body.classList.add('motion');
+        const anim=getComputedStyle(document.getElementById('dialog')).animationName;
+        document.body.classList.remove('motion');
+        return anim;
+      });
+      assert.equal(checkStyle.activeColor,checkStyle.textColor);
+      assert.equal(checkStyle.anim,'appear');
+      assert.equal(reducedAnim,'none');
     });
     await check('no unhandled browser errors',async()=>assert.deepEqual(pageErrors,[]));await context.close();
   }finally{await browser.close();}

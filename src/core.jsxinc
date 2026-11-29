@@ -246,8 +246,9 @@ var FFCore = (function () {
         parseFavorites:favorites, defaults:defaults, parseSettings:parseSettings, encodeSettings:encodeSettings};
 }());
 
-/* FrameFlow AE 2.5.1. AE adapter; native values never pass through JSON. */
+/* FrameFlow AE 2.5.2. AE adapter; native values never pass through JSON. */
 var FFHost = (function () {
+    var VERSION = "2.5.2";
     var LIMITS = {properties:20000, keys:50000, reportLines:300, textCharacters:2000};
     var ROOTS = ["ADBE Transform Group", "ADBE Mask Parade", "ADBE Effect Parade", "ADBE MTrackers",
         "ADBE Audio Group", "ADBE Text Properties", "ADBE Root Vectors Group", "ADBE Layer Styles",
@@ -458,7 +459,7 @@ var FFHost = (function () {
             if (!s.marker) {
                 if (actual.inType !== k.inType || actual.outType !== k.outType) throw new Error("Interpolation ключа " + (i+1) + " не сохранилась");
                 if (s.temporalControls) names = names.concat(["temporalAuto","temporalContinuous"]);
-                if (!k.temporalAuto && (k.inType === KeyframeInterpolationType.BEZIER || k.outType === KeyframeInterpolationType.BEZIER)) names = names.concat(["inEase","outEase"]);
+                if (s.temporalControls && !k.temporalAuto && (k.inType === KeyframeInterpolationType.BEZIER || k.outType === KeyframeInterpolationType.BEZIER)) names = names.concat(["inEase","outEase"]);
                 if (s.hasLabels) names.push("label");
                 if (s.spatial) names = names.concat(["inTangent","outTangent","spatialAuto","spatialContinuous","roving"]);
             }
@@ -524,7 +525,7 @@ var FFHost = (function () {
             if (root) walk(root,0);
         }
         /* Selected properties include user/plugin groups not in the common root catalogue. */
-        for (i = 0; i < layer.selectedProperties.length; i++) walk(layer.selectedProperties[i],0);
+        if (layer.selectedProperties) for (i = 0; i < layer.selectedProperties.length; i++) walk(layer.selectedProperties[i],0);
         return out;
     }
     function allowedType(t) {
@@ -679,6 +680,10 @@ var FFHost = (function () {
         plan = prepare({scope:options.scope,compMarkers:options.compMarkers === true,operation:"closeGap",frames:1,
             direction:-1,region:"after",deltaSeconds:-gap.duration,gap:gap,originalCTI:inspected.context.cti});
         plan.gapScope = inspected.layers; plan.gapModels = inspected.models;
+        if (options.compMarkers === true) {
+            plan.gapMarker = inspected.context.comp.markerProperty || null;
+            plan.gapMarkerSnapshot = plan.gapMarker ? snapshotProperty(plan.gapMarker) : null;
+        }
         if (plan.skips.length) plan.errors.push("Пауза не удалена: не все цели доступны. Причины — в пропусках.");
         if (!plan.changes.length) plan.errors.push("После паузы нет доступных целей.");
         return plan;
@@ -689,6 +694,13 @@ var FFHost = (function () {
         for (i = 0; i < now.layers.length; i++) {
             a = now.models[i]; b = plan.gapModels[i];
             if (now.layers[i] !== plan.gapScope[i] || a.locked !== b.locked || Math.abs(a.start-b.start) > eps || Math.abs(a.inPoint-b.inPoint) > eps || Math.abs(a.outPoint-b.outPoint) > eps) throw new Error("Слои около паузы изменились; повторите действие");
+        }
+        if (plan.request.compMarkers) {
+            if ((plan.comp.markerProperty || null) !== plan.gapMarker) throw new Error("Composition markers changed. Preview again.");
+            if (plan.gapMarker) {
+                try { verifyProperty(plan.gapMarker,plan.gapMarkerSnapshot,originalTimes(plan.gapMarkerSnapshot),eps); }
+                catch (markerChanged) { throw new Error("Composition markers changed. Preview again."); }
+            }
         }
     }
     // AE copies protected source markers to an instance. The copy and source may diverge.
@@ -1335,7 +1347,7 @@ var FFHost = (function () {
                 }
                 else verifyProperty(target(c,plan.comp),c.snapshot,originalTimes(c.snapshot),tolerance);
             }
-            app.beginUndoGroup(plan.arrangement ? "FrameFlow AE 2.5.1 — "+plan.arrangement.action : plan.request.operation === "closeGap" ? "FrameFlow AE 2.5.1 — Убрать паузу" : "FrameFlow AE 2.5.1 — Time Offset"); opened = true;
+            app.beginUndoGroup(plan.arrangement ? "FrameFlow AE "+VERSION+" — "+plan.arrangement.action : plan.request.operation === "closeGap" ? "FrameFlow AE "+VERSION+" — Close Gap" : plan.request.operation === "insertTime" ? "FrameFlow AE "+VERSION+" — Insert Time" : plan.request.operation === "removeTime" ? "FrameFlow AE "+VERSION+" — Remove Time" : "FrameFlow AE "+VERSION+" — Time Offset"); opened = true;
             for (i = 0; i < plan.changes.length; i++) {
                 phase = "apply"; c = plan.changes[i]; currentChange = c; useTiming(c); touched.push(c); result.attempted++;
                 if (c.kind === "layer") {
@@ -1416,8 +1428,13 @@ var FFHost = (function () {
         }
         return result;
     }
+    function utcTimestamp(d) {
+        function pad(n) { return n < 10 ? "0" + n : String(n); }
+        return d.getUTCFullYear() + "-" + pad(d.getUTCMonth()+1) + "-" + pad(d.getUTCDate()) + "T" +
+            pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds()) + "Z";
+    }
     function environment() {
-        var lines = ["FrameFlow AE 2.5.1", "Дата: " + new Date().toString()];
+        var lines = ["FrameFlow AE " + VERSION, "Дата: " + utcTimestamp(new Date())];
         function read(label,fn) { try { lines.push(label+": "+fn()); } catch (ignored) { lines.push(label+": неизвестно"); } }
         read("AE",function(){return app.version;}); read("Build",function(){return app.buildNumber;});
         read("OS",function(){return $.os;}); read("ExtendScript",function(){return $.version;});

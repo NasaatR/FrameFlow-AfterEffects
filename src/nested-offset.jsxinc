@@ -6,6 +6,13 @@ var FFNestedOffset = (function () {
         return copy;
     }
     function blocked(text) { throw new Error(text); }
+    function sameMarkerTimes(a, b, eps) {
+        var i;
+        if (!a && !b) return true;
+        if (!a || !b || a.length !== b.length) return false;
+        for (i = 0; i < a.length; i++) if (Math.abs(a[i]-b[i]) > eps) return false;
+        return true;
+    }
     function node(comp, time, delta, depth, layers, markerTimes) {
         return {comp:comp,context:{comp:comp,cti:time,duration:comp.duration,frameDuration:comp.frameDuration},
             delta:delta,depth:depth,layers:layers,markerTimes:markerTimes,instances:{},references:{},signature:[]};
@@ -56,25 +63,26 @@ var FFNestedOffset = (function () {
                 delta = n.delta*ratio;
                 if (!isFinite(time) || !isFinite(delta) || Math.abs(delta) > 10800)
                     blocked("Invalid nested time mapping: "+layer.name);
+                adjusted = null;
+                if (n.markerTimes) {
+                    markerCost += n.markerTimes.length;
+                    if (markerCost > 100000) blocked("Nested marker mapping exceeds 100000 times. Reduce scope or depth.");
+                    adjusted = [];
+                    for (offset = 0; offset < n.markerTimes.length; offset++) {
+                        var mapped = (n.markerTimes[offset]-layer.startTime)*ratio;
+                        if (!isFinite(mapped) || offset && mapped <= adjusted[offset-1]) blocked("Invalid nested marker mapping: "+layer.name);
+                        adjusted.push(mapped);
+                    }
+                }
                 key = "c"+source.id; child = byId[key];
                 if (child) {
                     if (child.depth === 0 || Math.abs(child.context.cti-time) > source.frameDuration*0.000001 ||
                         Math.abs(child.delta-delta) > source.frameDuration*0.000001 ||
-                        (request.depth !== -1 && child.depth !== n.depth+1))
+                        (request.depth !== -1 && child.depth !== n.depth+1) ||
+                        !sameMarkerTimes(child.markerTimes,adjusted,source.frameDuration*0.000001))
                         blocked("Shared precomp instances need identical source timing and depth: "+source.name);
                 } else {
                     if (source.numLayers > 2000) blocked("Nested source exceeds 2000 layers: "+source.name);
-                    adjusted = null;
-                    if (n.markerTimes) {
-                        markerCost += n.markerTimes.length;
-                        if (markerCost > 100000) blocked("Nested marker mapping exceeds 100000 times. Reduce scope or depth.");
-                        adjusted = [];
-                        for (offset = 0; offset < n.markerTimes.length; offset++) {
-                            var mapped = (n.markerTimes[offset]-layer.startTime)*ratio;
-                            if (!isFinite(mapped) || offset && mapped <= adjusted[offset-1]) blocked("Invalid nested marker mapping: "+layer.name);
-                            adjusted.push(mapped);
-                        }
-                    }
                     child = node(source,time,delta,n.depth+1,FFHost.selectedLayers(source,"all"),adjusted);
                     byId[key] = child; nodes.push(child);
                 }
@@ -142,26 +150,139 @@ var FFNestedOffset = (function () {
         for (i = 0; i < now.length; i++) if (now[i].comp !== old[i].comp ||
             now[i].signature.join("|") !== old[i].signature.join("|")) blocked("Nested precomp timing or scope changed. Preview again.");
     }
+    function countProtected(prop) {
+        var i, count = 0;
+        if (!prop || !prop.numKeys) return 0;
+        try {
+            for (i = 1; i <= prop.numKeys && i <= 1000; i++) {
+                if (prop.keyValue(i).protectedRegion) count++;
+            }
+        } catch (ignored) { return count; }
+        return count;
+    }
+    function roundFps(fd) {
+        return typeof fd === "number" && isFinite(fd) && fd > 0 ? Number((1/fd).toFixed(3)) : null;
+    }
+    /* Read-only hierarchy and conflict analysis; never writes to the project. */
     function hierarchy(root,scope) {
-        var waiting = [{comp:root,depth:0,layers:FFHost.selectedLayers(root,scope)}], seen = {}, rows = [];
-        var i, j, n, l, source, known, omitted = false, inspected = 0;
+        var waiting = [{comp:root,depth:0,layers:FFHost.selectedLayers(root,scope),time:root.time,ratio:1,valid:true}];
+        var seen = {}, sourceMap = {}, sourceList = [], rows = [], parents = {};
+        var i, j, k, n, l, source, known, omitted = false, inspected = 0, key, info, stretch, reverseStretch, remap, useProxy, locked;
+        var fps, parentFps, fpsMismatch, childValid, childRatio, childTime, eps, row, uses, parent, refs, ids, parentSeen, issues, hasConflict, hasWarning;
+        var summary = {sources:0,instances:0,sharedSources:0,externalSources:0,conflicts:0,warnings:0,maxDepth:0};
         seen["c"+root.id] = true;
         for (i = 0; i < waiting.length && !omitted; i++) {
             n = waiting[i];
+            parentFps = roundFps(n.comp.frameDuration);
             for (j = 0; j < n.layers.length; j++) {
                 if (++inspected > 20000) { omitted = true; break; }
                 l = n.layers[j]; source = l.source;
                 if (!(source instanceof CompItem)) continue;
                 if (rows.length >= 200 || source.numLayers > 2000) { omitted = true; break; }
-                known = seen["c"+source.id] === true;
-                rows.push({depth:n.depth+1,parent:n.comp.name,instance:l.name,source:source.name,shared:known});
+                key = "c"+source.id;
+                known = seen[key] === true;
+                stretch = typeof l.stretch === "number" && isFinite(l.stretch) ? l.stretch : null;
+                reverseStretch = stretch === null || stretch <= 0;
+                remap = l.timeRemapEnabled === true;
+                useProxy = source.useProxy === true;
+                locked = l.locked === true;
+                fps = roundFps(source.frameDuration);
+                fpsMismatch = typeof source.frameDuration === "number" && typeof n.comp.frameDuration === "number" &&
+                    Math.abs(source.frameDuration-n.comp.frameDuration) > 0.000001;
+                childValid = n.valid && !remap && !reverseStretch;
+                childRatio = childValid ? n.ratio*(100/stretch) : null;
+                childTime = childValid ? (n.time-l.startTime)*(100/stretch) : null;
+                if (childValid && (!isFinite(childRatio) || !isFinite(childTime))) childValid = false;
+                info = sourceMap[key];
+                if (!info) {
+                    info = {comp:source,count:0,refs:{},first:{depth:n.depth+1,valid:childValid,ratio:childRatio,time:childTime},
+                        conflict:false,protectedSource:countProtected(source.markerProperty),externalUses:0,externalParents:[]};
+                    sourceMap[key] = info;
+                    sourceList.push(info);
+                } else {
+                    eps = typeof source.frameDuration === "number" && source.frameDuration > 0 ? source.frameDuration*0.000001 : 0.000001;
+                    if (info.first.depth !== n.depth+1 || !info.first.valid || !childValid ||
+                        Math.abs(info.first.time-childTime) > eps || Math.abs(info.first.ratio-childRatio) > 0.000001) {
+                        info.conflict = true;
+                    }
+                }
+                info.count++;
+                info.refs["c"+n.comp.id+"l"+l.id] = true;
+                rows.push({
+                    depth:n.depth+1,parent:n.comp.name,parentId:n.comp.id,instance:l.name,instanceId:l.id,instanceIndex:l.index,
+                    source:source.name,sourceId:source.id,shared:known,sharedCount:1,fps:fps,parentFps:parentFps,fpsMismatch:fpsMismatch,
+                    stretch:stretch !== null ? Number(stretch.toFixed(3)) : null,remap:remap,useProxy:useProxy,locked:locked,
+                    protectedSource:info.protectedSource,protectedInstance:countProtected(l.property("ADBE Marker")),
+                    externalUses:0,externalParents:[],sharedConflict:false,issues:[]
+                });
                 if (!known) {
-                    seen["c"+source.id] = true;
-                    waiting.push({comp:source,depth:n.depth+1,layers:FFHost.selectedLayers(source,"all")});
+                    seen[key] = true;
+                    waiting.push({comp:source,depth:n.depth+1,layers:FFHost.selectedLayers(source,"all"),
+                        time:childValid ? childTime : 0,ratio:childValid ? childRatio : 1,valid:childValid});
                 }
             }
         }
-        return {rows:rows,limited:omitted};
+        /* Inspect source.usedIn to detect external instances outside this scope without mutating AE. */
+        for (i = 0; i < sourceList.length && !omitted; i++) {
+            info = sourceList[i];
+            uses = info.comp.usedIn;
+            if (!uses || !uses.length) continue;
+            parentSeen = {};
+            for (j = 0; j < uses.length && !omitted; j++) {
+                parent = uses[j];
+                if (!parent) continue;
+                key = "c"+parent.id; refs = parents[key];
+                if (!refs) {
+                    refs = {}; parents[key] = refs;
+                    for (k = 1; k <= parent.numLayers; k++) {
+                        if (++inspected > 40000) { omitted = true; break; }
+                        l = parent.layer(k); source = l.source;
+                        if (!(source instanceof CompItem)) continue;
+                        ids = refs["c"+source.id]; if (!ids) { ids = []; refs["c"+source.id] = ids; }
+                        ids.push(l.id);
+                    }
+                }
+                ids = refs["c"+info.comp.id];
+                if (!ids) continue;
+                for (k = 0; k < ids.length; k++) {
+                    if (!info.refs[key+"l"+ids[k]]) {
+                        info.externalUses++;
+                        if (!parentSeen[key] && info.externalParents.length < 10) {
+                            parentSeen[key] = true;
+                            info.externalParents.push(parent.name);
+                        }
+                    }
+                }
+            }
+        }
+        summary.sources = sourceList.length;
+        summary.instances = rows.length;
+        for (i = 0; i < sourceList.length; i++) {
+            if (sourceList[i].count > 1) summary.sharedSources++;
+            if (sourceList[i].externalUses > 0) summary.externalSources++;
+        }
+        for (i = 0; i < rows.length; i++) {
+            row = rows[i]; info = sourceMap["c"+row.sourceId];
+            row.sharedCount = info.count;
+            row.sharedConflict = info.conflict;
+            row.externalUses = info.externalUses;
+            row.externalParents = info.externalParents.slice(0);
+            issues = []; hasConflict = false; hasWarning = false;
+            if (row.remap) { issues.push("remap"); hasConflict = true; }
+            if (row.stretch === null || row.stretch <= 0) { issues.push("reverseStretch"); hasConflict = true; }
+            if (row.useProxy) { issues.push("proxy"); hasConflict = true; }
+            if (row.locked) { issues.push("locked"); hasConflict = true; }
+            if (row.sharedConflict) { issues.push("sharedConflict"); hasConflict = true; }
+            if (row.externalUses > 0) { issues.push("externalUse"); hasConflict = true; }
+            if (row.protectedSource > 0 || row.protectedInstance > 0) { issues.push("protectedRegion"); hasConflict = true; }
+            if (row.fpsMismatch) { issues.push("fpsMismatch"); hasWarning = true; }
+            if (row.stretch !== null && row.stretch > 0 && Math.abs(row.stretch-100) > 0.000001) { issues.push("stretched"); hasWarning = true; }
+            row.issues = issues;
+            if (hasConflict) summary.conflicts++;
+            if (hasWarning) summary.warnings++;
+            if (row.depth > summary.maxDepth) summary.maxDepth = row.depth;
+        }
+        return {rows:rows,limited:omitted,summary:summary};
     }
     return {prepare:prepare,validate:validate,hierarchy:hierarchy};
 }());

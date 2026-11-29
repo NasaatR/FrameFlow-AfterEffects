@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 # User-level install, no elevation. Enables Adobe's unsigned CEP 12 development mode.
 $extensionSource = Join-Path $PSScriptRoot '..\extension'
 $manifestPath = Join-Path $extensionSource 'CSXS\manifest.xml'
-$requiredFiles = 'CSXS\manifest.xml', 'index.html', 'js\bridge.js', 'jsx\host.jsx'
+$requiredFiles = 'CSXS\manifest.xml', 'index.html', 'css\panel.css', 'js\bridge.js', 'js\commands.js', 'js\demo.js', 'js\i18n.js', 'js\model.js', 'js\panel.js', 'js\ui.js', 'jsx\host.jsx'
 foreach ($relativePath in $requiredFiles) {
     if (!(Test-Path -LiteralPath (Join-Path $extensionSource $relativePath) -PathType Leaf)) {
         throw "Incomplete package: $relativePath is missing. Extract the entire ZIP and run the installer again."
@@ -33,13 +33,13 @@ Write-Host 'Restart After Effects after installation so it rescans extensions.'
 Write-Host 'Installs for this Windows account and enables unsigned CEP 12 panels.'
 Write-Host 'Existing FrameFlow and the prior development setting are backed up.'
 New-Item -ItemType Directory -Force -Path $extensionsRoot, $backup | Out-Null
-@{version=$version;hadValue=$hadValue;priorValue=$priorValue;priorKind=$priorKind;hadExtension=(Test-Path $destination)} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $backup 'install-state.json') -Encoding UTF8
+@{version=$version;hadValue=$hadValue;priorValue=$priorValue;priorKind=$priorKind;hadExtension=(Test-Path -LiteralPath $destination)} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $backup 'install-state.json') -Encoding UTF8
 $movedOld = $false
 $placedNew = $false
 $debugSettingChanged = $false
 try {
     Copy-Item -LiteralPath $extensionSource -Destination $staging -Recurse
-    if (Test-Path $destination) { Move-Item -LiteralPath $destination -Destination (Join-Path $backup 'extension'); $movedOld = $true }
+    if (Test-Path -LiteralPath $destination) { Move-Item -LiteralPath $destination -Destination (Join-Path $backup 'extension'); $movedOld = $true }
     Move-Item -LiteralPath $staging -Destination $destination
     $placedNew = $true
     foreach ($relativePath in $requiredFiles) {
@@ -47,7 +47,7 @@ try {
         $installedHash = (Get-FileHash -LiteralPath (Join-Path $destination $relativePath)).Hash
         if ($sourceHash -ne $installedHash) { throw "Installed file verification failed: $relativePath" }
     }
-    if (!(Test-Path -LiteralPath $regPath)) { New-Item -Path $regPath | Out-Null }
+    if (!(Test-Path -LiteralPath $regPath)) { New-Item -Path $regPath -Force | Out-Null }
     New-ItemProperty -Path $regPath -Name PlayerDebugMode -Value '1' -PropertyType String -Force | Out-Null
     $debugSettingChanged = $true
     if ((Get-ItemProperty -LiteralPath $regPath -Name PlayerDebugMode).PlayerDebugMode -ne '1') { throw 'CEP development setting was not acknowledged.' }
@@ -58,8 +58,9 @@ try {
 } catch {
     $originalError = $_
     try {
-        if ($placedNew -and (Test-Path $destination)) { Move-Item -LiteralPath $destination -Destination (Join-Path $backup 'failed-new-extension') }
-        if ($movedOld -and (Test-Path (Join-Path $backup 'extension'))) { Move-Item -LiteralPath (Join-Path $backup 'extension') -Destination $destination }
+        if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }
+        if ($placedNew -and (Test-Path -LiteralPath $destination)) { Move-Item -LiteralPath $destination -Destination (Join-Path $backup 'failed-new-extension') }
+        if ($movedOld -and (Test-Path -LiteralPath (Join-Path $backup 'extension'))) { Move-Item -LiteralPath (Join-Path $backup 'extension') -Destination $destination }
         if ($debugSettingChanged) {
             if ($hadValue) { New-ItemProperty -Path $regPath -Name PlayerDebugMode -Value $priorValue -PropertyType $priorKind -Force | Out-Null }
             else { Remove-ItemProperty -LiteralPath $regPath -Name PlayerDebugMode }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="com.frameflow.ae" ExtensionBundleVersion="2.5.1" ExtensionBundleName="FrameFlow">
-  <ExtensionList><Extension Id="com.frameflow.ae.panel" Version="2.5.1"/></ExtensionList>
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.frameflow.ae" ExtensionBundleVersion="2.5.2" ExtensionBundleName="FrameFlow">
+  <ExtensionList><Extension Id="com.frameflow.ae.panel" Version="2.5.2"/></ExtensionList>
   <ExecutionEnvironment>
     <HostList><Host Name="AEFT" Version="[25.0,27.99.99]"/></HostList>
     <LocaleList><Locale Code="All"/></LocaleList>

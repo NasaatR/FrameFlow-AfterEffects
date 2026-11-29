@@ -19,7 +19,7 @@ var FFTimeTools = (function () {
             props = layers[i].selectedProperties;
             for (j = 0; j < props.length; j++) {
                 p = props[j];
-                if (p.propertyType !== PropertyType.PROPERTY || !p.numKeys) continue;
+                if (p.propertyType !== PropertyType.PROPERTY || (p.isSeparationLeader && p.dimensionsSeparated) || !p.numKeys) continue;
                 selected = p.selectedKeys;
                 if (!selected) continue;
                 inspected += selected.length;
@@ -49,7 +49,7 @@ var FFTimeTools = (function () {
         return {start:lo,end:hi,frames:(hi-lo)/c.frameDuration,kind:kind,seam:seam};
     }
     function setZone(c, endFrame) {
-        var fd = c.frameDuration, end = endFrame * fd, eps = fd * 0.000001;
+        var fd = c.frameDuration, end = endFrame * fd, eps = fd * 0.000001, readback = Math.min(0.00005, fd / 1024);
         if (typeof endFrame !== "number" || !isFinite(endFrame) || Math.floor(endFrame) !== endFrame || end < 0 || end > c.duration+eps) throw new Error("Choose a frame inside the composition.");
         var start = Math.min(c.time,end), duration = Math.abs(c.time-end);
         if (duration < fd-eps) throw new Error("Choose a range of at least one frame.");
@@ -60,7 +60,7 @@ var FFTimeTools = (function () {
             if (a > c.workAreaStart && c.workAreaDuration > b) c.workAreaDuration = b;
             if (Math.abs(a-c.workAreaStart) > eps) c.workAreaStart = a;
             if (Math.abs(b-c.workAreaDuration) > eps) c.workAreaDuration = b;
-            if (Math.abs(c.workAreaStart-a) > eps || Math.abs(c.workAreaDuration-b) > eps) throw new Error("Work area readback differs from the requested interval.");
+            if (Math.abs(c.workAreaStart-a) > readback || Math.abs(c.workAreaDuration-b) > readback) throw new Error("Work area readback differs from the requested interval.");
         }
         if (Math.abs(before.start-start) <= eps && Math.abs(before.duration-duration) <= eps) return result;
         try {

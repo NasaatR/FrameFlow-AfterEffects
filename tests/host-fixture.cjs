@@ -1,5 +1,6 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const VERSION=require('../package.json').version;
 const source=fs.readFileSync(path.join(__dirname,'../extension/jsx/host.jsx'),'utf8');
 function fixture(options={}){
   const hostSource=options.hostSource||source;
@@ -34,7 +35,7 @@ function fixture(options={}){
   vm.createContext(ctx);if(!options.unloaded)vm.runInContext(hostSource,ctx);
   let count=0;
   function raw(text){return JSON.parse(ctx.$.global.FrameFlowCEP.dispatch(encodeURIComponent(text)));}
-  function call(data,id){return raw(JSON.stringify({id:id||'test:'+(++count),version:'2.5.1',data}));}
+  function call(data,id){return raw(JSON.stringify({id:id||'test:'+(++count),version:VERSION,data}));}
   function state(){const r=call({op:'read'});assert.equal(r.ok,true,r.error&&r.error.message);return r.data.state;}
   function action(op,extra={}){return call({op,token:state().token,ids:[101],...extra});}
   return {ctx,comp,app,call,raw,state,action,injectOffsetFailure(){failOffset=true;},useNativeTime(fn){nativeTime=fn;},addLayer(inPoint,outPoint){const l=make(inPoint,outPoint);comp.items.push(l);return l;},writes:()=>writes,undo:()=>undo,groups:()=>groups,loads:()=>loads};
