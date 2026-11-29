@@ -38,7 +38,7 @@
         });}catch(e){finish(problem(e.message||String(e),'RPC_TRANSPORT','rpc',data.op));}
       });
     }
-    return {call,get busy(){return pending;},get uncertain(){return uncertain;},dispose(){disposed=true;Array.from(cancel).forEach(fn=>fn());timers.forEach(clearTimeout);timers.clear();}};
+    return {call,get busy(){return pending;},get uncertain(){return uncertain;},dispose(){disposed=true;Array.from(cancel).forEach(fn=>fn());cancel.clear();timers.forEach(clearTimeout);timers.clear();}};
   }
   function extensionPath(raw) {
     if(typeof raw!=='string'||!raw||raw.length>16384||/[\x00-\x1f]/.test(raw))throw problem('CEP не сообщил папку расширения.','BOOT_PATH','bootstrap','read');

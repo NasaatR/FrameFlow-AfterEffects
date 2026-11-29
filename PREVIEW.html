@@ -2266,7 +2266,7 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
         });}catch(e){finish(problem(e.message||String(e),'RPC_TRANSPORT','rpc',data.op));}
       });
     }
-    return {call,get busy(){return pending;},get uncertain(){return uncertain;},dispose(){disposed=true;Array.from(cancel).forEach(fn=>fn());timers.forEach(clearTimeout);timers.clear();}};
+    return {call,get busy(){return pending;},get uncertain(){return uncertain;},dispose(){disposed=true;Array.from(cancel).forEach(fn=>fn());cancel.clear();timers.forEach(clearTimeout);timers.clear();}};
   }
   function extensionPath(raw) {
     if(typeof raw!=='string'||!raw||raw.length>16384||/[\x00-\x1f]/.test(raw))throw problem('CEP не сообщил папку расширения.','BOOT_PATH','bootstrap','read');
@@ -2437,17 +2437,23 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
 </script><script>/* Shared panel components. Product-specific actions belong in the command catalogue. */
 (function(root){
   'use strict';
-  const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const htmlCache=new WeakMap();
+  const escapeMap={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+  const escape=value=>String(value).replace(/[&<>"']/g,c=>escapeMap[c]);
+  const htmlCache=new WeakMap(),labelNodes=new WeakMap();
   function html(node,value){if(htmlCache.get(node)!==value){node.innerHTML=value;htmlCache.set(node,value);}}
   function text(node,value){value=String(value);if(node.textContent!==value)node.textContent=value;}
   function attribute(node,key,value){value=String(value);if(node.getAttribute(key)!==value)node.setAttribute(key,value);}
   function icon(id){if(!/^[a-z][a-z0-9-]*$/.test(id))throw Error('Invalid icon.');return '<svg aria-hidden="true"><use href="#i-'+id+'"/></svg>';}
-  function label(button,value){text(button.querySelector('[data-button-label]'),value);}
-  function actionButton({id,text,variant='secondary',symbol,onClick}){
+  function label(button,value){
+    let span=labelNodes.get(button);
+    if(!span){span=button.querySelector('[data-button-label]');if(span)labelNodes.set(button,span);}
+    if(span)text(span,value);
+  }
+  function actionButton({id,text:caption,variant='secondary',symbol,onClick}){
     if(!['secondary','quiet','primary'].includes(variant))throw Error('Invalid button variant.');
     const b=document.createElement('button');b.id=id;b.setAttribute('id',id);b.type='button';b.className=variant+'-button';
-    b.innerHTML=(symbol?icon(symbol):'')+'<span data-button-label="true">'+escape(text)+'</span>';
+    b.innerHTML=(symbol?icon(symbol):'')+'<span data-button-label="true">'+escape(caption)+'</span>';
+    const span=b.querySelector('[data-button-label]');if(span)labelNodes.set(b,span);
     b.onclick=onClick;return b;
   }
   root.FFUI={escape,icon,html,text,attribute,label,actionButton};
@@ -2458,7 +2464,10 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
   const commandList=C.all(),commandGroups=C.groups(),shiftCommands=commandList.filter(c=>c.surface==='shift'),toolbarCommands=commandList.filter(c=>c.surface==='toolbar'),previewCommands=commandList.filter(c=>c.preview==='optional'&&c.form==='none');
   const groupedCommands=new Map(commandGroups.map(g=>[g.id,commandList.filter(c=>c.group===g.id)]));
   const appearanceKeys=new Set(['fontSize','rowHeight','spacing','radius','font','theme','accent','motion','contrast','language']);
-  let prefs,preferenceStore,saveTimer=null,saveError='',state=null,bridge=null,isDemo=false,disposed=false,pollTimer=null,busy=false,toolGroup=null,previewArmed=false,settingsPage='appearance',settingsSaving=false,dialogFocus=null,lastReport='',history=[],readFailures=0,connectionFailed=false,frameDraft=false,quickDraft=null,activePreview=null,inlineFocus=null,statusRaw='',dialogRevision=0;
+  const FOCUS_COOLDOWN_MS=250;
+  let prefs,preferenceStore,saveTimer=null,saveError='',state=null,bridge=null,isDemo=false,disposed=false,pollTimer=null,busy=false,toolGroup=null,previewArmed=false,settingsPage='appearance',settingsSaving=false,dialogFocus=null,lastReport='',history=[],readFailures=0,connectionFailed=false,frameDraft=false,quickDraft=null,activePreview=null,inlineFocus=null,statusRaw='',dialogRevision=0,renderedLanguage=null,renderedStatusKey=null,lastFocusRefresh=0;
+  const dom={},revokeTimers=new Map();
+  let i18nTextNodes=[],i18nLabelNodes=[],scopeButtons=[],modeButtons=[],shiftControls=[],toolbarControls=[],groupControls=[],presetButtons=[];
   const t=(en,ru)=>prefs.language==='ru'?ru:en,D=text=>FFText.message(text,prefs.language);
   const modeNames=()=>({offset:t('Layers + Keys','Слои и ключи'),edges:t('In/Out + Keys','In/Out и ключи'),layers:t('Whole Layers','Слои целиком'),keys:t('All Keys','Все ключи'),selectedKeys:t('Selected Keys','Выделенные ключи')});
   const modeNotes=()=>({offset:t('Between keys, shift only keys on the chosen side. Otherwise shift that side’s layers or crossing edges.','Между ключами сдвигаются только ключи выбранной стороны. В остальных случаях сдвигаются слои или их края.'),edges:t('On crossing layers, Before moves In and earlier keys. After moves Out and later keys. Opens a preview.','На пересекающем слое «До» сдвигает In и ранние ключи, «После» — Out и поздние. Открывает план.'),layers:t('Move the entire layer with all keys. The side is determined by its In point.','Перенос целого слоя со всеми ключами. Сторона определяется по In.'),keys:t('Move keys on the chosen side. Layer bounds stay unchanged.','Перенос ключей выбранной стороны без изменения границ слоя.'),selectedKeys:t('Only selected AE keys on the chosen side.','Только выделенные в AE ключи на выбранной стороне.')});
@@ -2469,7 +2478,16 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
   function word(n,one,many,ruOne,ruFew,ruMany){if(prefs.language!=='ru')return n===1?one:many;const a=Math.abs(n)%100,b=a%10;return a>10&&a<20?ruMany:b===1?ruOne:b>=2&&b<=4?ruFew:ruMany;}
   function frameWord(n){return word(n,'frame','frames','кадр','кадра','кадров');}
   const esc=U.escape;
-  function status(text,error,warning){statusRaw=text;$('status').textContent=D(text);$('status').title=D(text);$('status-icon').classList.toggle('error',!!error);$('status-icon').classList.toggle('warning',!!warning&&!error);}
+  function setTitle(node,value){if(node.title!==value)node.title=value;}
+  function syncStatusText(){
+    const key=prefs.language+'\0'+statusRaw;
+    if(renderedStatusKey===key)return;
+    renderedStatusKey=key;
+    const localized=D(statusRaw);
+    U.text(dom.status,localized);
+    setTitle(dom.status,localized);
+  }
+  function status(text,error,warning){statusRaw=text;syncStatusText();dom.statusIcon.classList.toggle('error',!!error);dom.statusIcon.classList.toggle('warning',!!warning&&!error);}
   function log(op,detail){history.push(new Date().toISOString()+' '+op+' '+String(detail||'').slice(0,350));if(history.length>40)history.shift();}
   function reportText(){const d=bridge&&bridge.diagnostics,env=state?state.environment:d&&d.environment;return 'FrameFlow '+M.VERSION+'\n'+(isDemo?t('DEMO · AE disconnected\n','ДЕМО · AE не подключён\n'):'')+(env?'AE '+env.ae+' / build '+env.build+'\nOS '+env.os+'\n'+(env.engine?'ExtendScript '+env.engine+'\n':''):t('AE: no confirmed connection\n','AE: нет подтверждённого соединения\n'))+(state?'Comp ID '+state.compId+' / FPS '+Number((1/state.frameDuration).toFixed(3))+' / CTI '+state.time+'\n':'')+t('Scope: ','Область: ')+prefs.scope+' / '+t('mode: ','режим: ')+prefs.mode+' / '+t('step: ','шаг: ')+prefs.frames+' / '+t('media: ','исходник: ')+prefs.mediaPolicy+'\n'+(d?t('Loader: ','Загрузчик: ')+d.stage+t(' / core: ',' / ядро: ')+(d.hostVersion||t('unconfirmed','не подтверждено'))+'\n':'')+(connectionFailed?t('Auto refresh paused until Refresh.\n','Автообновление приостановлено до «Обновить».\n'):'')+'\n'+D(lastReport)+'\n\n'+t('Recent events:\n','Последние события:\n')+D(history.join('\n'));}
   function preferenceError(message){saveError=message;status(message,true);const node=$('settings-status');if(node)node.textContent=D(message);}
@@ -2490,68 +2508,107 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
   function ready(){return !!state&&!busy&&!connectionFailed&&!bridge.uncertain;}
   function validateState(s){if(!s||s.version!==M.VERSION||typeof s.token!=='string'||!s.environment||!Array.isArray(s.layers)||s.layers.length>2000||!Number.isFinite(s.duration)||s.duration<=0||!Number.isFinite(s.frameDuration)||s.frameDuration<=0||!Number.isFinite(s.time))throw Error(t('Invalid composition state from AE.','Некорректное состояние композиции от AE.'));const ids=new Set();s.layers.forEach(l=>{if(!Number.isInteger(l.id)||ids.has(l.id)||typeof l.name!=='string'||![l.start,l.inPoint,l.outPoint,l.stretch].every(Number.isFinite))throw Error(t('Invalid layer data.','Некорректные данные слоя.'));ids.add(l.id);});}
   function accept(s){validateState(s);state=s;}
-  function renderPresets(){$('presets').innerHTML=prefs.quickSteps.map(n=>'<button type="button" data-step="'+n+'" title="'+n+' '+frameWord(n)+'">'+n+'</button>').join('');$('presets').querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setFrames(Number(b.dataset.step)));}
-  function validFrames(){const raw=String($('frames').value).trim(),n=Number(raw);return /^\d+$/.test(raw)&&Number.isInteger(n)&&n>=1&&n<=1000000;}
-  function readFrames(){if(!validFrames())throw Error(t('Enter 1–1000000 whole frames.','Введите от 1 до 1000000 целых кадров.'));return Number($('frames').value);}
-  function setFrames(n){n=Math.max(1,Math.min(1000000,n));frameDraft=false;$('frames').value=String(n);$('frames').setAttribute('aria-invalid','false');change('frames',n);}
+  function renderPresets(){dom.presets.innerHTML=prefs.quickSteps.map(n=>'<button type="button" data-step="'+n+'" title="'+n+' '+frameWord(n)+'">'+n+'</button>').join('');presetButtons=[...dom.presets.querySelectorAll('[data-step]')];presetButtons.forEach(b=>b.onclick=()=>setFrames(Number(b.dataset.step)));}
+  function validFrames(){const raw=String(dom.frames.value).trim(),n=Number(raw);return /^\d+$/.test(raw)&&Number.isInteger(n)&&n>=1&&n<=1000000;}
+  function readFrames(){if(!validFrames())throw Error(t('Enter 1–1000000 whole frames.','Введите от 1 до 1000000 целых кадров.'));return Number(dom.frames.value);}
+  function setFrames(n){n=Math.max(1,Math.min(1000000,n));frameDraft=false;dom.frames.value=String(n);U.attribute(dom.frames,'aria-invalid',false);change('frames',n);}
   function directionLabel(region,direction){return (region==='before'?t('Before cursor','До курсора'):t('After cursor','После курсора'))+' · '+(direction>0?'+':'−')+prefs.frames+' '+frameWord(prefs.frames);}
   function render(){
     const r=ready(),selected=M.selected(state).length,any=!!state&&(prefs.scope!=='selected'?state.layers.length>0:selected>0),valid=validFrames(),eligibility={ready:r,any,valid};
-    $('app').setAttribute('aria-busy',String(busy));
-    $('status-icon').classList.toggle('busy',busy);
-    document.querySelectorAll('[data-en]').forEach(el=>{U.text(el,el.getAttribute(prefs.language==='ru'?'data-ru':'data-en'));});
-    document.querySelectorAll('[data-label-en]').forEach(el=>{const label=el.getAttribute(prefs.language==='ru'?'data-label-ru':'data-label-en');U.attribute(el,'aria-label',label);if(el.id!=='frames'&&el.title!==label)el.title=label;});
-    const frameTitle=t('Frames or calculation. Press Enter to calculate, e.g. (24 + 6) / 2.','Кадры или выражение. Enter вычисляет результат, например (24 + 6) / 2.');
-    if($('frames').title!==frameTitle)$('frames').title=frameTitle;
-    if(!frameDraft&&document.activeElement!==$('frames'))$('frames').value=prefs.frames;
-    $('frame-slider').value=Math.min(120,prefs.frames);$('frame-slider').title=t('Quick range: 1–120 frames. Current step: ','Быстрый диапазон: 1–120 кадров. Текущий шаг: ')+prefs.frames;
-    document.querySelectorAll('[data-step]').forEach(b=>{b.classList.toggle('active',Number(b.dataset.step)===prefs.frames);b.setAttribute('aria-pressed',String(Number(b.dataset.step)===prefs.frames));});
-    $('scope').querySelectorAll('[data-scope]').forEach(b=>{
-      const key=b.dataset.scope;
-      b.title=key==='auto'
+    U.attribute(dom.app,'aria-busy',busy);
+    dom.statusIcon.classList.toggle('busy',busy);
+    if(renderedLanguage!==prefs.language){
+      renderedLanguage=prefs.language;
+      const isRu=prefs.language==='ru';
+      const textAttr=isRu?'data-ru':'data-en',labelAttr=isRu?'data-label-ru':'data-label-en';
+      for(let i=0;i<i18nTextNodes.length;i++)U.text(i18nTextNodes[i],i18nTextNodes[i].getAttribute(textAttr));
+      for(let i=0;i<i18nLabelNodes.length;i++){
+        const el=i18nLabelNodes[i],label=el.getAttribute(labelAttr);
+        U.attribute(el,'aria-label',label);
+        if(el!==dom.frames)setTitle(el,label);
+      }
+      setTitle(dom.frames,t('Frames or calculation. Press Enter to calculate, e.g. (24 + 6) / 2.','Кадры или выражение. Enter вычисляет результат, например (24 + 6) / 2.'));
+      setTitle(dom.previewPlan,t('Preview shifts and Close Gap before applying','Проверять сдвиг и удаление паузы перед применением'));
+      setTitle(dom.offsetContext,t('Offset options','Параметры сдвига'));
+    }
+    if(!frameDraft&&document.activeElement!==dom.frames){
+      const nextFrames=String(prefs.frames);
+      if(String(dom.frames.value)!==nextFrames)dom.frames.value=nextFrames;
+    }
+    const sliderValue=String(Math.min(120,prefs.frames));
+    if(String(dom.frameSlider.value)!==sliderValue)dom.frameSlider.value=sliderValue;
+    setTitle(dom.frameSlider,t('Quick range: 1–120 frames. Current step: ','Быстрый диапазон: 1–120 кадров. Текущий шаг: ')+prefs.frames);
+    for(let i=0;i<presetButtons.length;i++){
+      const b=presetButtons[i],active=Number(b.dataset.step)===prefs.frames;
+      b.classList.toggle('active',active);
+      U.attribute(b,'aria-pressed',active);
+    }
+    const scopes=scopeNames();
+    for(let i=0;i<scopeButtons.length;i++){
+      const b=scopeButtons[i],key=b.dataset.scope;
+      setTitle(b,key==='auto'
         ?t('Selected layers, or all layers when none are selected.','Выделенные слои или все, если выделения нет.')
-        :key==='selected'&&!selected?t('No selected layers in AE.','Нет выделенных слоёв в AE.'):scopeNames()[key];
-      U.attribute(b,'aria-pressed',prefs.scope===key);b.disabled=busy;
-    });
+        :key==='selected'&&!selected?t('No selected layers in AE.','Нет выделенных слоёв в AE.'):scopes[key]);
+      U.attribute(b,'aria-pressed',prefs.scope===key);
+      b.disabled=busy;
+    }
     const notes=modeNotes(),names=modeNames();
-    $('mode').querySelectorAll('[data-mode]').forEach(b=>{
-      const key=b.dataset.mode;
-      b.title=notes[key];U.attribute(b,'aria-label',names[key]);U.attribute(b,'aria-pressed',prefs.mode===key);b.disabled=busy;
-    });
-    shiftCommands.forEach(c=>{const b=$(c.id);b.disabled=!available(c,eligibility);U.text(b.querySelector('.step-value'),prefs.frames);b.title=commandLabel(c)+' · '+(c.args.direction<0?t('Move earlier','Сдвинуть раньше'):t('Move later','Сдвинуть позже'))+t(' · Shift-click for a one-time step',' · Shift + щелчок для разового шага');b.setAttribute('aria-label',b.title);});
-    toolbarCommands.forEach(c=>{const b=$(c.id);b.disabled=!available(c,eligibility);U.label(b,C.title(c,prefs.language));b.title=commandLabel(c);});
-    commandGroups.forEach(g=>{
-      const b=$(g.element),actions=groupActions(g,eligibility);
+    for(let i=0;i<modeButtons.length;i++){
+      const b=modeButtons[i],key=b.dataset.mode;
+      setTitle(b,notes[key]);U.attribute(b,'aria-label',names[key]);U.attribute(b,'aria-pressed',prefs.mode===key);b.disabled=busy;
+    }
+    const shiftEarlier=t('Move earlier','Сдвинуть раньше'),shiftLater=t('Move later','Сдвинуть позже'),shiftHint=t(' · Shift-click for a one-time step',' · Shift + щелчок для разового шага');
+    for(let i=0;i<shiftControls.length;i++){
+      const {command:c,button:b,step}=shiftControls[i];
+      b.disabled=!available(c,eligibility);
+      U.text(step,prefs.frames);
+      const nextTitle=commandLabel(c)+' · '+(c.args.direction<0?shiftEarlier:shiftLater)+shiftHint;
+      setTitle(b,nextTitle);U.attribute(b,'aria-label',nextTitle);
+    }
+    for(let i=0;i<toolbarControls.length;i++){
+      const {command:c,button:b}=toolbarControls[i];
+      b.disabled=!available(c,eligibility);U.label(b,C.title(c,prefs.language));setTitle(b,commandLabel(c));
+    }
+    for(let i=0;i<groupControls.length;i++){
+      const {group:g,button:b,actionsNode,actionMap}=groupControls[i],actions=groupActions(g,eligibility);
       b.disabled=g.id==='time'?!r:actions.every(action=>action.disabled);
       U.label(b,C.title(g,prefs.language));
       U.attribute(b,'aria-expanded',toolGroup===g);
-      $(g.element+'-actions').hidden=toolGroup!==g;
-      actions.forEach(action=>{
-        const control=$(g.element+'-'+action.id);
-        control.disabled=action.disabled;U.label(control,action.label);
-      });
-    });
-    const preview=$('preview-plan');
-    preview.disabled=!previewCommands.some(c=>available(c,eligibility));
-    U.attribute(preview,'aria-pressed',previewArmed);
-    preview.title=t('Preview shifts and Close Gap before applying','Проверять сдвиг и удаление паузы перед применением');
-    $('refresh').disabled=busy;
-    if($('arrange-preview'))$('arrange-preview').disabled=busy||!!($('arrange-frames')&&$('arrange-frames').getAttribute('aria-invalid')==='true');
-    if($('interval-preview'))$('interval-preview').disabled=busy;
-    if($('reset-counter'))$('reset-counter').disabled=busy||!(state&&state.offsetCounter);
-    if($('apply-zone')&&$('zone-end'))$('apply-zone').disabled=busy||$('zone-end').getAttribute('aria-invalid')==='true';
-    if($('preview-without-conflicts'))$('preview-without-conflicts').disabled=!r;
-    if($('apply-preview'))$('apply-preview').disabled=!r||isDemo||!activePreview||activePreview.blocked||activePreview.counts.changes===0;
-    $('frame-minus').disabled=busy||prefs.frames<=1;$('frame-plus').disabled=busy||prefs.frames>=1000000;$('frame-slider').disabled=busy;$('frames').disabled=busy;
-    $('half-second').disabled=!state||busy;$('one-second').disabled=!state||busy;
-    const live=!connectionFailed&&(!!state||bridge&&bridge.connected);$('connection').textContent=isDemo?t('Demo','Демо'):connectionFailed?t('Offline','Сбой связи'):live?'AE':t('No AE','Нет AE');$('connection').className='connection '+(isDemo?'demo':live?'live':'');
-    U.text($('comp-name'),state?state.name:t('No composition','Нет композиции'));$('comp-name').title=state?state.name+' · '+Number((1/state.frameDuration).toFixed(3))+' fps':'';
+      actionsNode.hidden=toolGroup!==g;
+      for(let j=0;j<actions.length;j++){
+        const action=actions[j],control=actionMap.get(action.id);
+        if(control){control.disabled=action.disabled;U.label(control,action.label);}
+      }
+    }
+    dom.previewPlan.disabled=!previewCommands.some(c=>available(c,eligibility));
+    U.attribute(dom.previewPlan,'aria-pressed',previewArmed);
+    dom.refresh.disabled=busy;
+    if(!dom.overlay.hidden){
+      const arrangeBtn=$('arrange-preview'),arrangeFrames=$('arrange-frames');
+      if(arrangeBtn)arrangeBtn.disabled=busy||!!(arrangeFrames&&arrangeFrames.getAttribute('aria-invalid')==='true');
+      const intervalBtn=$('interval-preview');if(intervalBtn)intervalBtn.disabled=busy;
+      const resetCounter=$('reset-counter');if(resetCounter)resetCounter.disabled=busy||!(state&&state.offsetCounter);
+      const applyZone=$('apply-zone'),zoneEnd=$('zone-end');
+      if(applyZone&&zoneEnd)applyZone.disabled=busy||zoneEnd.getAttribute('aria-invalid')==='true';
+    }
+    if(!dom.overlay.hidden||!dom.offsetPlan.hidden){
+      const skipBtn=$('preview-without-conflicts');if(skipBtn)skipBtn.disabled=!r;
+      const applyBtn=$('apply-preview');if(applyBtn)applyBtn.disabled=!r||isDemo||!activePreview||activePreview.blocked||activePreview.counts.changes===0;
+    }
+    dom.frameMinus.disabled=busy||prefs.frames<=1;dom.framePlus.disabled=busy||prefs.frames>=1000000;dom.frameSlider.disabled=busy;dom.frames.disabled=busy;
+    dom.halfSecond.disabled=!state||busy;dom.oneSecond.disabled=!state||busy;
+    const live=!connectionFailed&&(!!state||bridge&&bridge.connected);
+    U.text(dom.connection,isDemo?t('Demo','Демо'):connectionFailed?t('Offline','Сбой связи'):live?'AE':t('No AE','Нет AE'));
+    const connClass='connection '+(isDemo?'demo':live?'live':'');
+    if(dom.connection.className!==connClass)dom.connection.className=connClass;
+    U.text(dom.compName,state?state.name:t('No composition','Нет композиции'));
+    setTitle(dom.compName,state?state.name+' · '+Number((1/state.frameDuration).toFixed(3))+' fps':'');
     const options=offsetContext();
-    $('offset-context').hidden=!options.length;
-    U.text($('offset-context'),options.join(' · '));
-    $('offset-context').title=t('Offset options','Параметры сдвига');
-    $('offset-context').disabled=busy;
-    $('empty-text').hidden=!!state;$('status').textContent=D(statusRaw);$('status').title=D(statusRaw);
+    dom.offsetContext.hidden=!options.length;
+    U.text(dom.offsetContext,options.join(' · '));
+    dom.offsetContext.disabled=busy;
+    dom.emptyText.hidden=!!state;
+    syncStatusText();
   }
   async function request(data,quiet=false,expectedComp=null,expectedToken=null){
     if(disposed||busy)return null;
@@ -2591,8 +2648,8 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
         showPreview(result,retry);
       }
       return result;
-    }catch(cause){if(disposed)return null;const e=cause&&cause.message?cause:new Error(typeof cause==='string'&&cause!=='undefined'?cause:t('AE returned no error description.','AE не передал описание ошибки.'));connectionFailed=!!(bridge.needsReconnect||bridge.uncertain);if(!readCompleted){readFailures++;state=null;}$('empty-text').textContent=D(e.message);status(e.message,true);log(data.op,(e.code?e.code+' / '+e.stage+' · ':'')+e.message);lastReport=D(e.message)+(e.code?'\nCode: '+e.code+'\nStage: '+e.stage+'\nRequest: '+data.op:'')+(e.host?'\n'+JSON.stringify(e.host,null,2):'');return null;}
-    finally{busy=false;render();schedulePoll();}
+    }catch(cause){if(disposed)return null;const e=cause&&cause.message?cause:new Error(typeof cause==='string'&&cause!=='undefined'?cause:t('AE returned no error description.','AE не передал описание ошибки.'));connectionFailed=!!(bridge.needsReconnect||bridge.uncertain);if(!readCompleted){readFailures++;state=null;}U.text(dom.emptyText,D(e.message));status(e.message,true);log(data.op,(e.code?e.code+' / '+e.stage+' · ':'')+e.message);lastReport=D(e.message)+(e.code?'\nCode: '+e.code+'\nStage: '+e.stage+'\nRequest: '+data.op:'')+(e.host?'\n'+JSON.stringify(e.host,null,2):'');return null;}
+    finally{busy=false;if(!disposed){render();schedulePoll();}}
   }
   let activeRefresh=null;
   function refresh(quiet=false){
@@ -2662,7 +2719,7 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
           if(!fresh||disposed||!state||state.compId!==compId)return;
         }finally{waiting=false;}
       }
-      if(!$('overlay').hidden||!$('offset-plan').hidden||!ready()){
+      if(!dom.overlay.hidden||!dom.offsetPlan.hidden||!ready()){
         status(t('Close the dialog and wait for FrameFlow to sync, then press the KBar button.','Закройте диалог и дождитесь связи с AE, затем нажмите кнопку KBar.'),true);
         return;
       }
@@ -2673,14 +2730,14 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
       return runCommand(command.id,depth!==0,{depth});
     });
     cep.addEventListener(eventName,receive);
-    window.addEventListener('beforeunload',()=>{if(typeof cep.removeEventListener==='function')cep.removeEventListener(eventName,receive);});
+    return ()=>{if(typeof cep.removeEventListener==='function')cep.removeEventListener(eventName,receive);};
   }
   function setupCommandSurfaces(){
     toolbarCommands.forEach(c=>{const b=U.actionButton({id:c.id,text:C.title(c,prefs.language),symbol:c.icon,onClick:safe(()=>runCommand(c.id))});b.setAttribute('data-command',c.id);$('command-actions').append(b);});
     commandGroups.forEach(g=>{
       const button=U.actionButton({id:g.element,text:C.title(g,prefs.language),onClick:()=>{
         toolGroup=toolGroup===g?null:g;
-        $('command-tools').hidden=!toolGroup;
+        dom.commandTools.hidden=!toolGroup;
         render();
       }});
       button.setAttribute('aria-controls',g.element+'-actions');
@@ -2694,7 +2751,7 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
         })});
         control.setAttribute('data-choice',action.id);actions.append(control);
       });
-      $('command-tools').append(actions);
+      dom.commandTools.append(actions);
     });
     shiftCommands.forEach(c=>{$(c.id).setAttribute('data-command',c.id);$(c.id).onclick=safe(e=>e&&e.shiftKey?promptShift(c,prefs.depth||0):runCommand(c.id));});
   }
@@ -2706,25 +2763,25 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
     }
     return actions;
   }
-  function schedulePoll(){clearTimeout(pollTimer);if(disposed||connectionFailed||isDemo||!prefs.autoRefresh||!window.__adobe_cep__||!$('offset-plan').hidden)return;const delay=Math.min(30000,prefs.poll*Math.pow(2,Math.min(readFailures,5)));pollTimer=setTimeout(()=>{if(!busy&&!document.hidden&&$('overlay').hidden&&!document.querySelector('input:focus'))refresh(true);else schedulePoll();},document.hasFocus()?delay:Math.max(3000,delay));}
+  function schedulePoll(){clearTimeout(pollTimer);if(disposed||connectionFailed||isDemo||!prefs.autoRefresh||!window.__adobe_cep__||!dom.offsetPlan.hidden)return;const delay=Math.min(30000,prefs.poll*Math.pow(2,Math.min(readFailures,5)));pollTimer=setTimeout(()=>{if(!busy&&!document.hidden&&dom.overlay.hidden&&!document.querySelector('input:focus'))refresh(true);else schedulePoll();},document.hasFocus()?delay:Math.max(3000,delay));}
   function safe(fn){return (...args)=>{try{return Promise.resolve(fn(...args)).catch(e=>status(e.message,true));}catch(e){status(e.message,true);}};}
   function closeTools(restoreFocus=false){
     if(!toolGroup)return;
     const owner=$(toolGroup.element);
     $(toolGroup.element+'-actions').hidden=true;
     U.attribute(owner,'aria-expanded',false);
-    toolGroup=null;$('command-tools').hidden=true;
+    toolGroup=null;dom.commandTools.hidden=true;
     if(restoreFocus)owner.focus();
   }
   function closeInlinePlan(restoreFocus=true){
-    const plan=$('offset-plan');if(plan.hidden)return;
+    const plan=dom.offsetPlan;if(plan.hidden)return;
     dialogRevision++;plan.hidden=true;plan.innerHTML='';activePreview=null;
     if(restoreFocus&&inlineFocus&&document.contains(inlineFocus))inlineFocus.focus();
     inlineFocus=null;
   }
-  function openDialog(title,html){$('dialog').classList.remove('settings-screen');$('settings-nav').hidden=true;closeInlinePlan(false);dialogRevision++;closeTools();activePreview=null;if($('overlay').hidden)dialogFocus=document.activeElement;$('dialog-title').textContent=title;$('dialog-body').innerHTML=html;const footer=$('dialog-footer'),actions=$('dialog-body').querySelector('.plan-actions,.operation-actions');footer.innerHTML='';footer.hidden=!actions;if(actions)footer.append(actions);$('overlay').hidden=false;$('dialog').focus();$('dialog-body').scrollTop=0;$('dialog-body').scrollLeft=0;}
-  function closeDialog(){dialogRevision++;$('overlay').hidden=true;activePreview=null;if(dialogFocus&&document.contains(dialogFocus))dialogFocus.focus();schedulePoll();}
-  function download(name,text,type){const mime=type||(/\.txt$/i.test(name)?'text/plain;charset=utf-8':'application/json;charset=utf-8');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:mime}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+  function openDialog(title,html){dom.dialog.classList.remove('settings-screen');dom.settingsNav.hidden=true;closeInlinePlan(false);dialogRevision++;closeTools();activePreview=null;if(dom.overlay.hidden)dialogFocus=document.activeElement;dom.dialogTitle.textContent=title;dom.dialogBody.innerHTML=html;const footer=dom.dialogFooter,actions=dom.dialogBody.querySelector('.plan-actions,.operation-actions');footer.innerHTML='';footer.hidden=!actions;if(actions)footer.append(actions);dom.overlay.hidden=false;dom.dialog.focus();dom.dialogBody.scrollTop=0;dom.dialogBody.scrollLeft=0;}
+  function closeDialog(){dialogRevision++;if(!dom.overlay.hidden){dom.overlay.hidden=true;dom.dialogBody.innerHTML='';dom.dialogFooter.innerHTML='';dom.dialogFooter.hidden=true;dom.settingsNav.innerHTML='';dom.settingsNav.hidden=true;}activePreview=null;const target=dialogFocus;dialogFocus=null;if(target&&document.contains(target))target.focus();schedulePoll();}
+  function download(name,text,type){const mime=type||(/\.txt$/i.test(name)?'text/plain;charset=utf-8':'application/json;charset=utf-8');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:mime}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();const timer=setTimeout(()=>{revokeTimers.delete(timer);URL.revokeObjectURL(url);},2000);revokeTimers.set(timer,url);}
   function choice(key,choices){return '<div class="settings-choice">'+choices.map(([v,label])=>'<button type="button" data-pref="'+key+'" data-value="'+v+'" aria-pressed="'+(prefs[key]===v)+'">'+esc(label)+'</button>').join('')+'</div>';}
   function range(key,label,unit='px'){
     const [min,max]=M.ranges[key];
@@ -2783,8 +2840,8 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
 
     const inline=p.operation==='offset'||p.operation==='gap';
     if(inline){
-      if(!$('overlay').hidden)closeDialog();
-      const pane=$('offset-plan');
+      if(!dom.overlay.hidden)closeDialog();
+      const pane=dom.offsetPlan;
       if(pane.hidden)inlineFocus=document.activeElement;
       const summary=p.counts.changes+' '+word(p.counts.changes,'change','changes','изменение','изменения','изменений')+' · '+p.counts.keys+' '+word(p.counts.keys,'key','keys','кл.','кл.','кл.')+
         (p.counts.skipped?' · '+p.counts.skipped+' '+t('skipped','пропусков'):'');
@@ -3248,39 +3305,73 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
   }
   function keydown(e){
     if(navigateGroup(e))return;
-    if(!$('overlay').hidden){if(e.key==='Escape'){e.preventDefault();closeDialog();}if(e.key==='Tab'){const a=[...$('dialog').querySelectorAll('button,input,select,textarea,summary')].filter(el=>!el.disabled&&!el.closest('[hidden]')&&(el.getAttribute('type')!=='radio'||el.checked));if(a.length){const i=a.indexOf(document.activeElement),next=e.shiftKey?(i<=0?a.length-1:i-1):(i+1)%a.length;e.preventDefault();a[next].focus();}}return;}
+    if(!dom.overlay.hidden){if(e.key==='Escape'){e.preventDefault();closeDialog();}if(e.key==='Tab'){const a=[...dom.dialog.querySelectorAll('button,input,select,textarea,summary')].filter(el=>!el.disabled&&!el.closest('[hidden]')&&(el.getAttribute('type')!=='radio'||el.checked));if(a.length){const i=a.indexOf(document.activeElement),next=e.shiftKey?(i<=0?a.length-1:i-1):(i+1)%a.length;e.preventDefault();a[next].focus();}}return;}
     if(e.key==='Escape'&&toolGroup){e.preventDefault();closeTools(true);return;}
-    if(e.key==='Escape'&&!$('offset-plan').hidden){e.preventDefault();closeInlinePlan();schedulePoll();return;}
+    if(e.key==='Escape'&&!dom.offsetPlan.hidden){e.preventDefault();closeInlinePlan();schedulePoll();return;}
     if(e.ctrlKey||e.metaKey||e.altKey||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(e.key.toLowerCase()==='r'){e.preventDefault();refresh();}else if(e.key==='?'){e.preventDefault();showHelp();}
+  }
+  function cacheDom(){
+    const ids={app:'app',statusIcon:'status-icon',status:'status',frames:'frames',frameSlider:'frame-slider',scope:'scope',mode:'mode',previewPlan:'preview-plan',refresh:'refresh',frameMinus:'frame-minus',framePlus:'frame-plus',halfSecond:'half-second',oneSecond:'one-second',connection:'connection',compName:'comp-name',offsetContext:'offset-context',emptyText:'empty-text',overlay:'overlay',dialog:'dialog',dialogTitle:'dialog-title',dialogBody:'dialog-body',dialogFooter:'dialog-footer',settingsNav:'settings-nav',offsetPlan:'offset-plan',commandTools:'command-tools',presets:'presets',demo:'demo',importFile:'import-file'};
+    for(const [k,id] of Object.entries(ids))dom[k]=$(id);
+    i18nTextNodes=[...document.querySelectorAll('[data-en]')];
+    i18nLabelNodes=[...document.querySelectorAll('[data-label-en]')];
+    scopeButtons=[...dom.scope.querySelectorAll('[data-scope]')];
+    modeButtons=[...dom.mode.querySelectorAll('[data-mode]')];
+  }
+  function cacheCommandControls(){
+    shiftControls=shiftCommands.map(c=>{const button=$(c.id);return {command:c,button,step:button.querySelector('.step-value')};});
+    toolbarControls=toolbarCommands.map(c=>({command:c,button:$(c.id)}));
+    groupControls=commandGroups.map(g=>{
+      const actionsNode=$(g.element+'-actions'),actionMap=new Map();
+      for(const el of actionsNode.querySelectorAll('[data-choice]'))actionMap.set(el.getAttribute('data-choice'),el);
+      return {group:g,button:$(g.element),actionsNode,actionMap};
+    });
   }
   function setup(){
     try{preferenceStore=M.storage(localStorage);const loaded=preferenceStore.load();prefs=M.startup(loaded.value);if(loaded.error)saveError=loaded.error;}catch(e){prefs=M.validate(M.defaults);saveError=t('Storage unavailable. Settings apply to this session.','Хранилище недоступно. Настройки действуют в этой сессии.');preferenceStore={save(){throw Error(saveError);}};}
-    setupCommandSurfaces();$('frames').value=prefs.frames;applyAppearance();renderPresets();
-    if(false){bridge=FFBridge.createCEP(window.__adobe_cep__,{language:()=>prefs.language});refresh();}else{bridge=FFBridge.create(()=>{throw Error(t('Open FrameFlow via Window → Extensions in After Effects.','Откройте FrameFlow через Window → Extensions в After Effects.'));});$('demo').hidden=false;status(t('Open the panel in After Effects','Откройте панель в After Effects'));render();}
-    listenKBar();
-    $('demo').onclick=()=>{bridge.dispose();bridge=FFDemo.create();isDemo=true;connectionFailed=false;readFailures=0;$('demo').hidden=true;refresh();};if(true)$('demo').click();
-    $('offset-context').onclick=showOffsetOptions;
-    $('refresh').onclick=()=>refresh();$('open-settings').onclick=()=>showSettings();$('open-help').onclick=showHelp;$('open-report').onclick=()=>showReport(true);
-    for(const key of ['scope','mode'])$(key).querySelectorAll('[data-'+key+']').forEach(b=>b.onclick=()=>change(key,b.dataset[key]));
-    const frameInput=$('frames');
+    cacheDom();setupCommandSurfaces();cacheCommandControls();dom.frames.value=prefs.frames;applyAppearance();renderPresets();
+    if(false){bridge=FFBridge.createCEP(window.__adobe_cep__,{language:()=>prefs.language});refresh();}else{bridge=FFBridge.create(()=>{throw Error(t('Open FrameFlow via Window → Extensions in After Effects.','Откройте FrameFlow через Window → Extensions в After Effects.'));});dom.demo.hidden=false;status(t('Open the panel in After Effects','Откройте панель в After Effects'));render();}
+    const unlistenKBar=listenKBar();
+    dom.demo.onclick=()=>{bridge.dispose();bridge=FFDemo.create();isDemo=true;connectionFailed=false;readFailures=0;dom.demo.hidden=true;refresh();};if(true)dom.demo.click();
+    dom.offsetContext.onclick=showOffsetOptions;
+    dom.refresh.onclick=()=>refresh();$('open-settings').onclick=()=>showSettings();$('open-help').onclick=showHelp;$('open-report').onclick=()=>showReport(true);
+    scopeButtons.forEach(b=>b.onclick=()=>change('scope',b.dataset.scope));
+    modeButtons.forEach(b=>b.onclick=()=>change('mode',b.dataset.mode));
+    const frameInput=dom.frames;
     frameInput.oninput=()=>{
       const plain=validFrames();frameDraft=!plain;
-      if(plain){frameInput.setAttribute('aria-invalid','false');change('frames',readFrames());return;}
+      if(plain){U.attribute(frameInput,'aria-invalid',false);change('frames',readFrames());return;}
       let computable=false;try{M.parseFrameStep(frameInput.value);computable=true;}catch(ignored){}
-      frameInput.setAttribute('aria-invalid',String(!computable));
+      U.attribute(frameInput,'aria-invalid',!computable);
       status(computable?t('Press Enter to use the calculated step.','Нажмите Enter, чтобы задать рассчитанный шаг.'):t('Enter 1–1000000 whole frames or a calculation.','Введите от 1 до 1000000 целых кадров или выражение.'),!computable);render();
     };
     frameInput.addEventListener('keydown',e=>{
-      if(e.key==='Escape'&&frameDraft){e.preventDefault();frameDraft=false;frameInput.value=String(prefs.frames);frameInput.setAttribute('aria-invalid','false');status(prefs.frames+' '+frameWord(prefs.frames));render();return;}
-      if(e.key!=='Enter')return;e.preventDefault();try{const value=M.parseFrameStep(frameInput.value);setFrames(value);status(value+' '+frameWord(value));}catch(error){frameInput.setAttribute('aria-invalid','true');status(t('The calculation must give 1–1000000 whole frames.','Результат должен быть целым числом от 1 до 1000000 кадров.'),true);}
+      if(e.key==='Escape'&&frameDraft){e.preventDefault();frameDraft=false;frameInput.value=String(prefs.frames);U.attribute(frameInput,'aria-invalid',false);status(prefs.frames+' '+frameWord(prefs.frames));render();return;}
+      if(e.key!=='Enter')return;e.preventDefault();try{const value=M.parseFrameStep(frameInput.value);setFrames(value);status(value+' '+frameWord(value));}catch(error){U.attribute(frameInput,'aria-invalid',true);status(t('The calculation must give 1–1000000 whole frames.','Результат должен быть целым числом от 1 до 1000000 кадров.'),true);}
     });
-    $('frame-minus').onclick=e=>setFrames(prefs.frames-(e.shiftKey?10:1));$('frame-plus').onclick=e=>setFrames(prefs.frames+(e.shiftKey?10:1));$('frame-slider').oninput=e=>setFrames(Number(e.target.value));$('frames').addEventListener('wheel',e=>{if(document.activeElement!==$('frames')||busy)return;e.preventDefault();setFrames(prefs.frames+(e.deltaY<0?1:-1)*(e.shiftKey?10:1));},{passive:false});$('half-second').onclick=()=>setFrames(Math.max(1,Math.round(.5/state.frameDuration)));$('one-second').onclick=()=>setFrames(Math.max(1,Math.round(1/state.frameDuration)));
-    $('preview-plan').onclick=()=>{
+    dom.frameMinus.onclick=e=>setFrames(prefs.frames-(e.shiftKey?10:1));dom.framePlus.onclick=e=>setFrames(prefs.frames+(e.shiftKey?10:1));dom.frameSlider.oninput=e=>setFrames(Number(e.target.value));frameInput.addEventListener('wheel',e=>{if(document.activeElement!==frameInput||busy)return;e.preventDefault();setFrames(prefs.frames+(e.deltaY<0?1:-1)*(e.shiftKey?10:1));},{passive:false});dom.halfSecond.onclick=()=>setFrames(Math.max(1,Math.round(.5/state.frameDuration)));dom.oneSecond.onclick=()=>setFrames(Math.max(1,Math.round(1/state.frameDuration)));
+    dom.previewPlan.onclick=()=>{
       previewArmed=!previewArmed;closeInlinePlan(false);render();schedulePoll();
     };
-    $('close-dialog').onclick=closeDialog;$('overlay').onclick=e=>{if(e.target===$('overlay'))closeDialog();};$('import-file').onchange=importSettings;
-    document.addEventListener('keydown',safe(keydown));window.addEventListener('focus',()=>{if(!busy&&$('overlay').hidden&&$('offset-plan').hidden)refresh(true);});document.addEventListener('visibilitychange',schedulePoll);
-    window.addEventListener('beforeunload',()=>{disposed=true;clearTimeout(pollTimer);clearTimeout(saveTimer);try{preferenceStore.save(prefs);}catch(e){}bridge.dispose();});render();schedulePoll();if(saveError)status(saveError,true);
+    $('close-dialog').onclick=closeDialog;dom.overlay.onclick=e=>{if(e.target===dom.overlay)closeDialog();};dom.importFile.onchange=importSettings;
+    const onKeydown=safe(keydown);
+    const onFocus=()=>{
+      const now=Date.now();
+      if(now-lastFocusRefresh<FOCUS_COOLDOWN_MS)return;
+      if(!busy&&dom.overlay.hidden&&dom.offsetPlan.hidden){lastFocusRefresh=now;refresh(true);}
+    };
+    const onUnload=()=>{
+      disposed=true;clearTimeout(pollTimer);clearTimeout(saveTimer);
+      for(const [timer,url] of revokeTimers){clearTimeout(timer);URL.revokeObjectURL(url);}
+      revokeTimers.clear();
+      if(typeof unlistenKBar==='function')unlistenKBar();
+      if(typeof document.removeEventListener==='function'){document.removeEventListener('keydown',onKeydown);document.removeEventListener('visibilitychange',schedulePoll);}
+      if(typeof window.removeEventListener==='function'){window.removeEventListener('focus',onFocus);window.removeEventListener('beforeunload',onUnload);}
+      try{preferenceStore.save(prefs);}catch(e){}
+      bridge.dispose();
+    };
+    document.addEventListener('keydown',onKeydown);window.addEventListener('focus',onFocus);document.addEventListener('visibilitychange',schedulePoll);
+    window.addEventListener('beforeunload',onUnload);render();schedulePoll();if(saveError)status(saveError,true);
   }
   setup();
 }());
