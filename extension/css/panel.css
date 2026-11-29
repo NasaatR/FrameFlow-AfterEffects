@@ -263,6 +263,7 @@ input[type=range] {
   background: transparent;
   cursor: pointer;
   accent-color: var(--accent);
+  touch-action: manipulation;
 }
 
 input[type=range]:focus-visible {
@@ -329,6 +330,7 @@ input[type=range]:disabled {
   min-height: 24px;
   padding: 4px;
   flex: none;
+  touch-action: manipulation;
 }
 
 .compact-reset svg {
@@ -464,6 +466,7 @@ input[type=number]::-webkit-inner-spin-button {
 .topbar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   min-height: 36px;
   padding: 3px 9px;
@@ -475,7 +478,9 @@ input[type=number]::-webkit-inner-spin-button {
 .brand {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 7px;
+  min-width: 0;
   white-space: nowrap;
 }
 
@@ -560,6 +565,7 @@ input[type=number]::-webkit-inner-spin-button {
 .composition {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   min-width: 0;
   margin-bottom: 5px;
@@ -576,8 +582,8 @@ input[type=number]::-webkit-inner-spin-button {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--small);
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 80px;
+  min-width: 60px;
   font-weight: 550;
 }
 
@@ -632,6 +638,7 @@ input[type=number]::-webkit-inner-spin-button {
 .modes {
   display: grid;
   grid-template-columns: 1.5fr 1fr 1fr 1fr 1.3fr;
+  gap: min(var(--gap), 14px);
 }
 
 .modes button {
@@ -639,7 +646,10 @@ input[type=number]::-webkit-inner-spin-button {
 }
 
 #scope {
-  flex: none;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: min(var(--gap), 10px);
 }
 
 .offset-context {
@@ -671,6 +681,7 @@ input[type=number]::-webkit-inner-spin-button {
 .step-editor {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -704,6 +715,7 @@ input[type=number]::-webkit-inner-spin-button {
   border-radius: var(--radius);
   background: var(--surface);
   flex: none;
+  max-width: 100%;
   overflow: hidden;
   transition: border-color var(--dur) ease, box-shadow var(--dur) ease;
 }
@@ -740,7 +752,8 @@ input[type=number]::-webkit-inner-spin-button {
 }
 
 .number-stepper input {
-  width: calc(var(--font-size) * 5.6);
+  width: min(calc(var(--font-size) * 5.6), 110px);
+  max-width: 100%;
   text-align: center;
   font-size: calc(var(--font-size) + 4px);
   font-weight: 650;
@@ -768,7 +781,7 @@ input[type=number]::-webkit-inner-spin-button {
   min-width: 30px;
   height: 16px;
   margin: 0;
-  flex: 1;
+  flex: 1 1 48px;
 }
 
 .quick-steps {
@@ -859,7 +872,7 @@ input[type=number]::-webkit-inner-spin-button {
 .action-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: min(var(--gap), 24px);
 }
 
 .shift-button {
@@ -1446,6 +1459,8 @@ label.setting-row:hover {
   border-color: var(--border);
   font-size: var(--small);
   min-height: 28px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   flex: 1;
 }
 
@@ -1525,6 +1540,28 @@ label.setting-row:hover {
   max-width: 45%;
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+.arrange-step-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 58%;
+}
+
+.arrange-step-wrap .arrange-number {
+  width: 88px;
+  max-width: 100%;
+}
+
+.arrange-presets {
+  margin: 2px 0 6px;
+}
+
+.arrange-presets button {
+  min-height: 22px;
+  padding: 2px 5px;
 }
 
 .label-grid {
@@ -1677,6 +1714,11 @@ label.setting-row:hover {
   min-height: 22px;
 }
 
+.setting-slider-head label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .setting-slider-meta {
   display: inline-flex;
   align-items: center;
@@ -1701,6 +1743,8 @@ label.setting-row:hover {
   color: var(--text);
   border-color: var(--accent);
   background: var(--selected);
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .setting-error {
@@ -1723,7 +1767,7 @@ label.setting-row:hover {
 }
 
 .setting-slider .range-wrap input[type=number] {
-  width: calc(var(--font-size) * 4.6 + 16px);
+  width: min(calc(var(--font-size) * 4.6 + 16px), 44%);
   min-width: 58px;
   padding: 4px 5px;
   text-align: right;
@@ -1739,6 +1783,7 @@ label.setting-row:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 0 0 4px;
 }
@@ -1781,9 +1826,10 @@ label.setting-row:hover {
 }
 
 .setting-slider .range-wrap input.accent-input {
-  width: calc(var(--font-size) * 5.2 + 16px);
-  min-width: 72px;
-  flex: none;
+  width: min(calc(var(--font-size) * 5.8 + 20px), 54%);
+  min-width: 82px;
+  max-width: 155px;
+  flex: 0 1 auto;
   padding: 4px 6px;
   font-size: var(--small);
   font-variant-numeric: tabular-nums;
@@ -1796,6 +1842,7 @@ label.setting-row:hover {
   top: calc(100% + 4px);
   z-index: 60;
   width: min(250px, calc(100vw - 28px));
+  max-width: 100%;
   padding: 9px;
   background: var(--raised);
   border: 1px solid var(--border);
@@ -1803,6 +1850,16 @@ label.setting-row:hover {
   box-shadow: 0 12px 32px rgba(0, 0, 0, .46);
   display: grid;
   gap: 7px;
+}
+
+.accent-formats {
+  margin-top: 0;
+}
+
+.accent-formats button {
+  min-height: 22px;
+  padding: 2px 4px;
+  font-size: var(--tiny);
 }
 
 .popover-picker.flip-up {
@@ -2167,9 +2224,6 @@ label.setting-row:hover {
   .step-editor {
     gap: 4px;
   }
-  .number-stepper input {
-    width: calc(var(--font-size) * 5.6);
-  }
   .shift-value {
     font-size: calc(var(--font-size) + 3px);
   }
@@ -2198,6 +2252,15 @@ label.setting-row:hover {
 }
 
 @media (max-height: 310px) {
+  .dialog-body {
+    padding-block: 7px;
+  }
+  .dialog-body .setting-label {
+    margin: 7px 0 4px;
+  }
+  .dialog-body .plan-context {
+    margin-bottom: 5px;
+  }
   .content {
     padding-block: 4px;
   }

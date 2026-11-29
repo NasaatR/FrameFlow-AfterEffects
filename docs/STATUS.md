@@ -1,5 +1,9 @@
 # FrameFlow status
 
+## 2.5.4
+
+Adds **Align Center to Cursor** (`alignCenter`) in Arrange, upgrades Stagger/Sequence and Shift-prompt inputs with comp-FPS smart unit/math parsing (`1m`, `0.5s`, `250ms`, `12/2`) + quick-step chips + live seconds readout, adds **HEX / RGB / HSL / Tone** format switching and non-gray monochrome hints in the accent popover, adds keyboard workflow accelerators (`1–8`, `[`/`]`, `M`, `S`), syncs custom defaults immediately on `#save-defaults`, reverts invalid input drafts on `Escape` without closing dialogs, commits valid main frame expressions on `blur`, and hardens `320×280` layout against extreme physical settings (`48 px` font, `64 px` spacing). Automated checks cover 323 unit/host/DOM tests, strict ES3, and 29 Chromium checks; real native AE 25–27, Undo/Redo, actual clipboard, and OS installer runs remain open.
+
 ## 2.5.3
 
 Upgrades UI controls, settings lifecycle, and workflow shortcuts while preserving strict `R=G=B` monochrome (CEP 12 / Chromium 99 safe) and all existing AE host contracts. Adds race-protected double-click slider resets + accessible reset buttons across every slider, unbounded beyond-rail physical numeric inputs with dynamic rail extension, `role="switch"` instant switches vs multi-select checkboxes, a compact neutral accent swatch + hex/tone input + themed monochrome popover picker, Density `Custom` and active preset indicators, live CEP `ThemeColorChanged` sync, Chromium 99 `.is-selected` pick-list styling, full Copy/Paste/Promote-to-Defaults + scoped Workflow/Quick Steps resets, smart time expressions (`0.5s`, `250ms`, timecode) with live `#step-duration`, and panel shortcuts (`P`, `G`, `T`, `A`, `,`). Automated checks cover 320 unit/host/DOM tests, strict ES3, and 28 Chromium checks; real native AE 25–27, Undo/Redo, actual clipboard, and OS installer runs remain open.

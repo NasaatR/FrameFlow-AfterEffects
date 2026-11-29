@@ -9,7 +9,14 @@ test('frame-step calculator uses bounded arithmetic and time expressions',()=>{
   assert.equal(parseFrameStep('18fr',1/24),18);
   assert.equal(parseFrameStep('00:00:01:06',1/24),30);
   assert.equal(parseFrameStep('1,5с',1/30),45);
-  for(const input of ['','1/0','1/2','1e2','1;2','app.quit()','3**2','6 7','0','(2+4','1000001','9007199254740992-9007199254740990','1'.repeat(97),'0s','00:00:01:25'])assert.throws(()=>parseFrameStep(input,1/24),undefined,input);
+  assert.equal(parseFrameStep('1m',1/24),1440);
+  assert.equal(parseFrameStep('0.5min',1/30),900);
+  assert.equal(parseFrameStep('0.5мин',1/24),720);
+  assert.equal(parseFrameStep('0',1/24,{min:0}),0);
+  assert.equal(parseFrameStep('0s',1/24,{min:0}),0);
+  assert.equal(parseFrameStep('12 - 12',1/24,{min:0}),0);
+  for(const input of ['','1/0','1/2','1e2','1;2','app.quit()','3**2','6 7','0','(2+4','1000001','9007199254740992-9007199254740990','1'.repeat(97),'0s','0m','00:00:01:25'])assert.throws(()=>parseFrameStep(input,1/24),undefined,input);
+  assert.throws(()=>parseFrameStep('-1',1/24,{min:0}));
 });
 test('measurement separates layer extent from gap/overlap, selected keys override layer bounds',()=>{
   const f=fixture(),[a,b]=f.comp.items,call=()=>f.call({op:'measureTime',token:f.state().token}).data.measurement;

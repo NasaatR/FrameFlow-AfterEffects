@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.4
+
+- Add **Align Center to Cursor** (`alignCenter`) in `Arrange` (`src/core.jsxinc` + `extension/js/commands.js`) to center whole layers and all native keys on the AE CTI inside the same preview-required Undo contract.
+- Upgrade **Stagger** and **Sequence** (`showArrange`) with smart time/math input (`0.5s`, `250ms`, `1m`, `12/2`, `0` for Sequence), live seconds readout, quick-step preset chips, `ArrowUp`/`ArrowDown` stepping, and blur/Enter commit; also pass the active composition FPS (`compFd()`) to `Shift`-click one-shot step prompts and support `m`/`min`/`мин` minutes in `FFModel.parseFrameStep`.
+- Add **HEX / RGB / HSL / Tone** format switching and non-gray monochrome cue inside the Accent popover picker (`#accent-popover`), supporting `#RGB`, `#RRGGBB`, `rgb(...)`, `hsl(...)`, `%`, and `118–255` tones while preserving partial typing and invalid `Escape` recovery.
+- Add panel keyboard workflow accelerators (`1–8` Quick Step slots, `[` / `]` step `±1` / `Shift ±10`, `M` cycle Shift Mode, `S` cycle Layer Scope) and swatch-grid arrow navigation.
+- Harden Settings & responsive edge cases: protect `320×280` layouts against extreme physical values (`fontSize: 48`, `rowHeight: 160`, `spacing: 64`, `radius: 48`), revert invalid drafts on `Escape` without dismissing open dialogs, keep per-slider Reset buttons usable on invalid input, auto-commit valid main frame expressions on `blur`, propagate custom defaults immediately on `#save-defaults`, and add `touch-action: manipulation` on sliders.
+
 ## 2.5.3
 
 - Add race-protected **double-click slider reset** (`dblclick` on track/thumb without hijacking numeric text selection) plus accessible single-parameter Reset buttons across all sliders (`#frame-slider`, `#zone-slider`, `fontSize`, `rowHeight`, `spacing`, `radius`, `poll`, `accent`, and accent popover slider).

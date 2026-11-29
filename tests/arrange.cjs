@@ -12,9 +12,9 @@ test('arrangement preview is read-only, ordered, and includes individual deltas'
   assert.deepEqual(p.data.preview.targets.map(t=>[t.layerId,t.position,t.delta]),[[101,1,4],[102,2,2.5]]);assert.equal(p.data.preview.arrangement.total,2);
   assert.deepEqual(f.comp.items.map(shape),before);assert.equal(f.groups(),0);assert.equal(f.writes(),0);
 });
-for(const action of ['alignIn','alignOut'])test(action+' uses native layer translation and preserves duration, keys and selection',()=>{
+for(const action of ['alignIn','alignCenter','alignOut'])test(action+' uses native layer translation and preserves duration, keys and selection',()=>{
   const f=fixture(),before=f.comp.items.map(shape),p=preview(f,{action}),r=apply(f,p);assert.equal(r.data.result.ok,true);
-  f.comp.items.forEach((l,i)=>{const delta=4-before[i][action==='alignIn'?'inPoint':'outPoint'];near(l.inPoint,before[i].inPoint+delta);near(l.outPoint,before[i].outPoint+delta);near(l.startTime,before[i].start+delta);assert.deepEqual(l.keys,before[i].keys.map(k=>({...k,time:k.time+delta})));assert.equal(l.selected,before[i].selected);});
+  f.comp.items.forEach((l,i)=>{const delta=4-(action==='alignIn'?before[i].inPoint:action==='alignCenter'?(before[i].inPoint+before[i].outPoint)/2:before[i].outPoint);near(l.inPoint,before[i].inPoint+delta);near(l.outPoint,before[i].outPoint+delta);near(l.startTime,before[i].start+delta);assert.deepEqual(l.keys,before[i].keys.map(k=>({...k,time:k.time+delta})));assert.equal(l.selected,before[i].selected);});
   assert.equal(f.groups(),1);assert.equal(f.undo(),0);
 });
 for(const order of ['top','bottom','time'])test('sequence with zero gap and '+order+' order preserves lengths',()=>{
@@ -70,7 +70,7 @@ test('whole-layer arrangements move native media, audio and Time Remap without e
   const p=preview(f);assert.equal(p.data.preview.blocked,false);assert.equal(apply(f,p).data.result.ok,true);
 });
 test('unknown fields, action, order, anchor, invalid frame counts and missing preview fail closed',()=>{
-  const f=fixture();for(const extra of [{preview:false},{preview:undefined},{action:'delete'},{order:'clickOrder'},{anchor:'unknown'},{scope:'unknown'},{frames:0},{frames:-1},{frames:1.5},{frames:1000001},{frames:'12'},{unexpected:true},{action:'alignOut',anchor:'first'}])assert.equal(preview(f,extra).ok,false,JSON.stringify(extra));assert.equal(f.writes(),0);
+  const f=fixture();for(const extra of [{preview:false},{preview:undefined},{action:'delete'},{order:'clickOrder'},{anchor:'unknown'},{scope:'unknown'},{frames:0},{frames:-1},{frames:1.5},{frames:1000001},{frames:'12'},{unexpected:true},{action:'alignOut',anchor:'first'},{action:'alignCenter',anchor:'first'}])assert.equal(preview(f,extra).ok,false,JSON.stringify(extra));assert.equal(f.writes(),0);
 });
 test('one-layer Stagger/Sequence and AE range overflow are rejected without writes',()=>{
   const f=fixture();f.comp.items[1].selected=false;for(const action of ['stagger','sequence'])assert.equal(preview(f,{action}).ok,false);

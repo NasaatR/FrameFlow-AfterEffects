@@ -91,7 +91,9 @@ var FFText = (function () {
         ["More than 50000 keys: narrow the selection.","Более 50000 ключей: сузьте выделение."],
         ["More than 50000 keys: narrow the scope.","Более 50000 ключей: сузьте область."],
         ["Enter a whole result from 1 to 1000000 frames.","Введите целое число от 1 до 1000000 кадров."],
+        ["Enter a whole result from 0 to 1000000 frames.","Введите целое число от 0 до 1000000 кадров."],
         ["Enter a gray tone 118–255 or #RRGGBB.","Введите тон серого 118–255 или #RRGGBB."],
+        ["Enter gray 118–255, #RRGGBB, rgb(...), or hsl(...).","Введите серый 118–255, #RRGGBB, rgb(...) или hsl(...)."],
         ["Unsupported appearance file.","Неподдерживаемый файл внешнего вида."],
         ["Invalid settings format.","Неверный формат настроек."]
     );
@@ -146,10 +148,10 @@ var FFCore = (function () {
     /* Pure whole-layer layout. Order is explicit and never depends on selection click order. */
     function arrangement(models, c, r) {
         var ordered = models.slice(0), slots = [], seen = {}, i, m, at, delta, step;
-        if (r.action !== "alignIn" && r.action !== "alignOut" && r.action !== "stagger" && r.action !== "sequence") throw new Error("Choose a supported arrangement.");
+        if (r.action !== "alignIn" && r.action !== "alignCenter" && r.action !== "alignOut" && r.action !== "stagger" && r.action !== "sequence") throw new Error("Choose a supported arrangement.");
         if (r.order !== "top" && r.order !== "bottom" && r.order !== "time") throw new Error("Choose a layer order.");
         if (r.anchor !== "cursor" && r.anchor !== "first") throw new Error("Choose a layout anchor.");
-        if ((r.action === "alignIn" || r.action === "alignOut") && r.anchor !== "cursor") throw new Error("Align uses the AE cursor.");
+        if ((r.action === "alignIn" || r.action === "alignCenter" || r.action === "alignOut") && r.anchor !== "cursor") throw new Error("Align uses the AE cursor.");
         if (typeof r.frames !== "number" || !isFinite(r.frames) || Math.floor(r.frames) !== r.frames || r.frames < (r.action === "sequence" ? 0 : 1) || r.frames > 1000000) throw new Error("Invalid arrangement frame count.");
         if (!isFinite(c.cti) || !isFinite(c.frameDuration) || c.frameDuration <= 0) throw new Error("Invalid composition timing.");
         if (!ordered.length || ordered.length > 2000) throw new Error("Choose a scope with 1 to 2000 layers.");
@@ -162,7 +164,7 @@ var FFCore = (function () {
         ordered.sort(function (a,b) { return r.order === "time" ? a.inPoint-b.inPoint || a.index-b.index : r.order === "bottom" ? b.index-a.index : a.index-b.index; });
         at = r.anchor === "cursor" ? c.cti : ordered[0].inPoint; step = r.frames*c.frameDuration;
         for (i = 0; i < ordered.length; i++) {
-            m = ordered[i]; delta = r.action === "alignOut" ? c.cti-m.outPoint : r.action === "alignIn" ? c.cti-m.inPoint : at-m.inPoint;
+            m = ordered[i]; delta = r.action === "alignOut" ? c.cti-m.outPoint : r.action === "alignCenter" ? c.cti-(m.inPoint+m.outPoint)/2 : r.action === "alignIn" ? c.cti-m.inPoint : at-m.inPoint;
             if (!isFinite(delta) || Math.abs(delta) > 10800 || Math.abs(m.start+delta) > 10800 || Math.abs(m.inPoint+delta) > 10800 || Math.abs(m.outPoint+delta) > 10800) throw new Error("Arrangement exceeds AE time limits.");
             slots.push({id:m.id,delta:delta});
             if (r.action === "sequence") at += m.outPoint-m.inPoint+step;
@@ -359,9 +361,9 @@ var FFCore = (function () {
         parseFavorites:favorites, defaults:defaults, parseSettings:parseSettings, encodeSettings:encodeSettings};
 }());
 
-/* FrameFlow AE 2.5.3. AE adapter; native values never pass through JSON. */
+/* FrameFlow AE 2.5.4. AE adapter; native values never pass through JSON. */
 var FFHost = (function () {
-    var VERSION = "2.5.3";
+    var VERSION = "2.5.4";
     var LIMITS = {properties:20000, keys:50000, reportLines:300, textCharacters:2000};
     var ROOTS = ["ADBE Transform Group", "ADBE Mask Parade", "ADBE Effect Parade", "ADBE MTrackers",
         "ADBE Audio Group", "ADBE Text Properties", "ADBE Root Vectors Group", "ADBE Layer Styles",
@@ -2090,7 +2092,7 @@ var FFTimeTools = (function () {
 
 /* FrameFlow CEP host. Data-only RPC; no eval, command IDs, network or file writes. */
 var FFCEP = (function () {
-    var VERSION = "2.5.3", serial = 0, session = String(new Date().getTime()) + "-" + String(Math.random());
+    var VERSION = "2.5.4", serial = 0, session = String(new Date().getTime()) + "-" + String(Math.random());
     var saved = null, recent = [], busy = false, prepared = null, planSerial = 0;
     function fail(message) { throw new Error(message); }
     function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }

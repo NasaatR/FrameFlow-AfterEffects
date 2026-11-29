@@ -259,6 +259,85 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
       }
       await page.locator('#close-dialog').click();
     });
+    await check('Wave 2 Align Center, Arrange smart units, color formats, shortcuts, and extreme 320px stress test work in Chromium',async()=>{
+      await page.setViewportSize({width:360,height:290});
+      await tool('arrange-menu','alignCenter');
+      await page.waitForSelector('#arrange-preview');
+      await page.locator('#arrange-preview').click();
+      await page.waitForSelector('#apply-preview');
+      assert.match(await page.locator('#dialog-body').textContent(),/Align Center/);
+      await page.locator('#close-dialog').click();
+
+      await tool('arrange-menu','stagger');
+      await page.locator('#arrange-frames').fill('0.5s');
+      assert.match(await page.locator('#arrange-duration').textContent(),/0\.50 s/);
+      await page.locator('[data-arrange-step="24"]').click();
+      assert.equal(await page.locator('#arrange-frames').inputValue(),'24');
+      await page.locator('#close-dialog').click();
+
+      await page.evaluate(()=>document.activeElement&&document.activeElement.blur());
+      await page.keyboard.press('6');
+      assert.equal(await page.locator('#frames').inputValue(),'24');
+      await page.keyboard.press(']');
+      assert.equal(await page.locator('#frames').inputValue(),'25');
+      await page.keyboard.press('Shift+[');
+      assert.equal(await page.locator('#frames').inputValue(),'15');
+      await page.keyboard.press('m');
+      assert.equal(await page.locator('[data-mode="edges"]').getAttribute('aria-pressed'),'true');
+      await page.keyboard.press('m');await page.keyboard.press('m');await page.keyboard.press('m');await page.keyboard.press('m');
+      assert.equal(await page.locator('[data-mode="offset"]').getAttribute('aria-pressed'),'true');
+
+      await page.locator('#open-settings').click();
+      await tab('appearance');
+      await page.locator('#accent-swatch-btn').click();
+      await page.locator('[data-accent-format="rgb"]').click();
+      assert.equal(await page.locator('#value-accent').inputValue(),'rgb(215, 215, 215)');
+      await page.locator('[data-accent-format="hsl"]').click();
+      assert.equal(await page.locator('#value-accent').inputValue(),'hsl(0, 0%, 84%)');
+      await page.locator('[data-accent-format="tone"]').click();
+      assert.equal(await page.locator('#value-accent').inputValue(),'215');
+      await page.locator('[data-accent-format="hex"]').click();
+      await page.locator('#value-accent').fill('#a7c7ff');
+      assert.equal(await page.locator('#hint-accent').isVisible(),true);
+      await page.locator('#value-accent').fill('bad-color');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#overlay').isVisible(),true);
+      assert.equal(await page.locator('#value-accent').getAttribute('aria-invalid'),'false');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#accent-popover').isHidden(),true);
+      await page.locator('#reset-accent').click();
+
+      await page.setViewportSize({width:320,height:280});
+      await page.locator('#value-fontSize').fill('48');
+      await page.locator('#value-rowHeight').fill('160');
+      await page.locator('#value-spacing').fill('64');
+      await page.locator('#value-radius').fill('48');
+      assert.equal(await page.evaluate(()=>document.getElementById('dialog-body').scrollWidth<=document.getElementById('dialog-body').clientWidth+1),true);
+      await page.locator('#close-dialog').click();
+      await page.locator('#frames').fill('1000000');
+      await page.locator('#frames').dispatchEvent('input');
+      assert.equal(await fits(),true);
+
+      await page.locator('#open-settings').click();
+      await tab('appearance');
+      await page.locator('#value-spacing').fill('0');
+      const motionSwitch=page.locator('[data-toggle="motion"]');
+      if(await motionSwitch.isChecked())await motionSwitch.click();
+      await tab('data');
+      await page.locator('#save-defaults').click();
+      await page.locator('#close-dialog').click();
+      await page.reload();
+      await page.waitForFunction(()=>document.getElementById('connection').textContent==='AE');
+      assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--gap').trim()),'0px');
+      assert.equal(await page.evaluate(()=>document.body.classList.contains('motion')),false);
+
+      await page.locator('#open-settings').click();
+      await tab('data');
+      await page.locator('#restore-factory-defaults').click();
+      assert.equal(await page.locator('#frames').inputValue(),'12');
+      await page.locator('#close-dialog').click();
+      await page.setViewportSize({width:360,height:290});
+    });
     await check('no unhandled browser errors',async()=>assert.deepEqual(pageErrors,[]));await context.close();
   }finally{await browser.close();}
   results.status=errors.length?'fail':'pass';results.passed=results.checks.filter(x=>x.status==='pass').length;results.failed=errors.length;

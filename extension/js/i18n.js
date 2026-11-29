@@ -90,7 +90,9 @@ var FFText = (function () {
         ["More than 50000 keys: narrow the selection.","Более 50000 ключей: сузьте выделение."],
         ["More than 50000 keys: narrow the scope.","Более 50000 ключей: сузьте область."],
         ["Enter a whole result from 1 to 1000000 frames.","Введите целое число от 1 до 1000000 кадров."],
+        ["Enter a whole result from 0 to 1000000 frames.","Введите целое число от 0 до 1000000 кадров."],
         ["Enter a gray tone 118–255 or #RRGGBB.","Введите тон серого 118–255 или #RRGGBB."],
+        ["Enter gray 118–255, #RRGGBB, rgb(...), or hsl(...).","Введите серый 118–255, #RRGGBB, rgb(...) или hsl(...)."],
         ["Unsupported appearance file.","Неподдерживаемый файл внешнего вида."],
         ["Invalid settings format.","Неверный формат настроек."]
     );

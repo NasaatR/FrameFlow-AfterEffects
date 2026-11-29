@@ -3,8 +3,9 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const root=path.resolve(__dirname,'..'),context={scope:'auto',mode:'offset',frames:12,compMarkers:false,mediaPolicy:'skip'};
 function command(extra={}){return {id:'alignTailButton',op:'alignTail',surface:'toolbar',form:'none',title:['Align tail','Конец к курсору'],args:{},context:['scope'],parameters:[],preview:'required',...extra};}
 test('catalogue retains every timing command and builds identical scoped payloads',()=>{
-  assert.equal(C.all().length,11);assert.deepEqual(C.build('after-plus',context),{op:'offset',...context,region:'after',direction:1,preview:false});
+  assert.equal(C.all().length,12);assert.deepEqual(C.build('after-plus',context),{op:'offset',...context,region:'after',direction:1,preview:false});
   assert.deepEqual(C.build('gap',context,{},true),{op:'gap',scope:'auto',compMarkers:false,preview:true});
+  assert.deepEqual(C.build('alignCenter',context,{order:'top',anchor:'cursor',frames:1}),{op:'arrange',scope:'auto',action:'alignCenter',order:'top',anchor:'cursor',frames:1,preview:true});
   assert.deepEqual(C.build('sequence',context,{order:'bottom',anchor:'first',frames:0}),{op:'arrange',scope:'auto',action:'sequence',order:'bottom',anchor:'first',frames:0,preview:true});
   assert.equal(C.title(C.get('insertTime'),'ru'),'Вставить время');
 });

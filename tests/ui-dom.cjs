@@ -44,7 +44,7 @@ test('Preview keeps frame-independent actions available while invalid drafts dis
 });
 test('Arrange routes four operations through read-only plans and reports each layer delta',async()=>{
   const f=hostScene(),h=harness(f,{fresh:true});await h.settle();
-  for(const action of ['alignIn','alignOut','stagger','sequence']){
+  for(const action of ['alignIn','alignCenter','alignOut','stagger','sequence']){
     tool(h,'arrange-menu',action);assert.ok(h.$('arrange-preview'));assert.equal(f.groups(),0);
     h.$('arrange-preview').click();await h.settle();assert.ok(h.$('apply-preview'));assert.equal(f.groups(),0);assert.match(h.$('dialog-body').textContent,/Whole layer/);
     assert.equal(h.$('dialog-body').scrollTop,0);assert.equal(h.$('apply-preview').parentElement.parentElement,h.$('dialog-footer'));h.$('dialog-body').scrollTop=300;
@@ -636,5 +636,117 @@ test('time expressions, ArrowUp/Down in frames, panel shortcuts, and picker sele
     assert.equal(h.$('command-tools').hidden,false);
     h.key('Escape');
     assert.equal(h.$('command-tools').hidden,true);
+  }finally{h.dispose();}
+});
+
+test('Align Center, Arrange smart units/chips, Shift-prompt comp FPS, and blur commit work',async()=>{
+  const f=hostScene();f.comp.frameDuration=1/30;f.comp.time=4;
+  const h=harness(f,{fresh:true});
+  try{
+    await h.settle();
+    tool(h,'arrange-menu','alignCenter');
+    assert.ok(h.$('arrange-preview'));
+    h.$('arrange-preview').click();await h.settle();
+    assert.equal(f.groups(),0);
+    h.$('apply-preview').click();await h.settle();
+    assert.equal(f.groups(),1);
+    assert.equal((f.comp.items[0].inPoint+f.comp.items[0].outPoint)/2,4);
+    assert.equal((f.comp.items[1].inPoint+f.comp.items[1].outPoint)/2,4);
+
+    tool(h,'arrange-menu','stagger');
+    const arrField=h.$('arrange-frames');
+    arrField.value='0.5s';arrField.dispatch('input');
+    assert.match(h.$('arrange-duration').textContent,/0\.50 s/);
+    arrField.dispatch('blur');
+    assert.equal(arrField.value,'15'); // 30 fps -> 0.5s = 15 frames
+    h.$('dialog-body').querySelector('[data-arrange-step="12"]').click();
+    assert.equal(arrField.value,'12');
+    h.$('close-dialog').click();
+
+    h.$('after-plus').dispatch('click',{shiftKey:true});
+    const shiftField=h.$('shift-step');
+    shiftField.value='0.5s';shiftField.dispatch('input');
+    assert.equal(h.$('shift-step-go').disabled,false);
+    h.$('shift-step-go').click();await h.settle();
+    assert.match(h.$('offset-plan').textContent,/15 frames/);
+    h.$('close-offset-plan').click();
+
+    const frames=h.$('frames');
+    frames.focus();frames.value='1m';frames.dispatch('input');
+    frames.dispatch('blur');
+    assert.equal(frames.value,'1800'); // 30 fps * 60s = 1800
+    h.key('t');
+    assert.equal(h.$('command-tools').hidden,false);
+    frames.focus();frames.value='bad';frames.dispatch('input');
+    let stopped=false;
+    frames.dispatch('keydown',{key:'Escape',preventDefault(){},stopPropagation(){stopped=true;}});
+    assert.equal(stopped,true);
+    assert.equal(frames.value,'1800');
+    assert.equal(h.$('command-tools').hidden,false);
+    h.key('Escape');
+    assert.equal(h.$('command-tools').hidden,true);
+  }finally{h.dispose();}
+});
+
+test('Wave 2 color formats, extreme settings Escape recovery, save-defaults sync, and keyboard accelerators work',async()=>{
+  const f=hostScene(),h=harness(f,{fresh:true});
+  try{
+    await h.settle();
+    h.key('5');assert.equal(h.$('frames').value,'12');
+    h.key('6');assert.equal(h.$('frames').value,'24');
+    h.key(']');assert.equal(h.$('frames').value,'25');
+    h.key('[',{shiftKey:true});assert.equal(h.$('frames').value,'15');
+    h.key('m');assert.equal(selectedOption(h,'mode','mode'),'edges');
+    h.key('s');assert.equal(selectedOption(h,'scope','scope'),'selected');
+    h.key('s');assert.equal(selectedOption(h,'scope','scope'),'all');
+    h.key('s');assert.equal(selectedOption(h,'scope','scope'),'auto');
+    h.key('m');h.key('m');h.key('m');h.key('m');
+    assert.equal(selectedOption(h,'mode','mode'),'offset');
+
+    h.$('open-settings').click();
+    h.$('accent-swatch-btn').click();
+    h.$('dialog-body').querySelector('[data-accent-format="rgb"]').click();
+    assert.equal(h.$('value-accent').value,'rgb(215, 215, 215)');
+    h.$('dialog-body').querySelector('[data-accent-format="hsl"]').click();
+    assert.equal(h.$('value-accent').value,'hsl(0, 0%, 84%)');
+    h.$('dialog-body').querySelector('[data-accent-format="tone"]').click();
+    assert.equal(h.$('value-accent').value,'215');
+    h.$('dialog-body').querySelector('[data-accent-format="hex"]').click();
+    assert.equal(h.$('value-accent').value,'#d7d7d7');
+
+    const acc=h.$('value-accent');
+    acc.focus();acc.value='#a7c7ff';acc.dispatch('input');
+    assert.equal(acc.getAttribute('aria-invalid'),'false');
+    assert.equal(h.$('hint-accent').hidden,false);
+    acc.value='rgb(10,';acc.dispatch('input');
+    assert.equal(acc.getAttribute('aria-invalid'),'true');
+    assert.equal(h.$('reset-accent').disabled,false);
+    acc.dispatch('keydown',{key:'Escape',preventDefault(){},stopPropagation(){}});
+    assert.equal(acc.getAttribute('aria-invalid'),'false');
+    assert.equal(acc.value,'#c4c4c4');
+    h.$('reset-accent').click();
+    assert.equal(h.$('hint-accent').hidden,true);
+
+    const fontField=h.$('value-fontSize');
+    fontField.value='48';fontField.dispatch('input');
+    assert.equal(h.document.documentElement.style['--font-size'],'48px');
+    fontField.value='999';fontField.dispatch('input');
+    assert.equal(fontField.getAttribute('aria-invalid'),'true');
+    assert.equal(h.$('reset-fontSize').disabled,false);
+    fontField.dispatch('keydown',{key:'Escape',preventDefault(){},stopPropagation(){}});
+    assert.equal(fontField.getAttribute('aria-invalid'),'false');
+    assert.equal(fontField.value,'48');
+
+    h.$('value-spacing').value='0';h.$('value-spacing').dispatch('input');
+    settingsTab(h,'data');
+    h.$('save-defaults').click();
+    assert.equal(h.$('frame-reset').disabled,true);
+    settingsTab(h,'appearance');
+    assert.equal(h.$('reset-fontSize').disabled,true);
+    assert.equal(h.$('reset-spacing').disabled,true);
+    settingsTab(h,'data');
+    h.$('restore-factory-defaults').click();
+    assert.equal(h.$('frames').value,'12');
+    assert.equal(h.document.documentElement.style['--font-size'],'12px');
   }finally{h.dispose();}
 });

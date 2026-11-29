@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  const VERSION = '2.5.3';
+  const VERSION = '2.5.4';
   const defaults = {version:4, language:'en', theme:'dark', font:'system', fontSize:12, rowHeight:32, spacing:3, labelWidth:226, radius:6, accent:'#d7d7d7', motion:false, snap:true, autoRefresh:true, poll:1800, frames:12, mode:'offset', scope:'auto', compMarkers:false, mediaPolicy:'skip', depth:0, labelFilter:'off', labelIds:[], skipLocked:false, skipDisabled:false, skipUnsupported:false, skipProtected:false, rememberContext:false, units:'timecode', showKinds:true, contrast:'normal', quickSteps:[1,2,5,10,12,24,48]};
   const sliderRanges = {depth:[0,10], fontSize:[11,16], rowHeight:[30,58], spacing:[0,12], labelWidth:[150,340], radius:[0,12], poll:[1000,5000], frames:[1,120]};
   const ranges = {depth:[-1,1000],fontSize:[8,48], rowHeight:[20,160], spacing:[0,64], labelWidth:[100,800], radius:[0,48], poll:[250,60000], frames:[1,1000000]};
@@ -24,20 +24,58 @@
     }
     return out;
   }
+  function isNeutralHex(hex) {
+    const clean=String(hex||'').trim().toLowerCase();
+    return /^#[0-9a-f]{6}$/.test(clean)&&clean.slice(1,3)===clean.slice(3,5)&&clean.slice(3,5)===clean.slice(5,7);
+  }
+  function formatAccent(hex, format) {
+    const tone=accentTone(hex), normalized=gray(tone);
+    if (format==='rgb') return 'rgb('+tone+', '+tone+', '+tone+')';
+    if (format==='hsl') return 'hsl(0, 0%, '+Math.round(tone*100/255)+'%)';
+    if (format==='tone') return String(tone);
+    return normalized;
+  }
   function parseAccentInput(raw) {
     const text=String(raw).trim();
+    const invalid=()=>{throw Error('Enter gray 118–255, #RRGGBB, rgb(...), or hsl(...).');};
+    let hex='';
     if (/^\d{1,3}$/.test(text)) {
       const tone=Number(text);
-      if (tone < 0 || tone > 255) throw Error('Enter a gray tone 118–255 or #RRGGBB.');
-      const hex=gray(tone);
-      if (contrast(hex,'#151515') < 4.5) throw Error('Choose a lighter accent color.');
-      return hex;
+      if (tone < 0 || tone > 255) invalid();
+      hex=gray(tone);
+    } else if (/^(?:\d+(?:\.\d+)?|\.\d+)\s*%$/.test(text)) {
+      const pct=Number(text.replace('%','').trim());
+      if (!Number.isFinite(pct) || pct < 0 || pct > 100) invalid();
+      hex=gray(Math.round(pct*255/100));
+    } else {
+      const rgbMatch=text.match(/^rgb\(\s*([^,\s)]+)\s*(?:,|\s)\s*([^,\s)]+)\s*(?:,|\s)\s*([^,\s)]+)\s*\)$/i);
+      const hslMatch=text.match(/^hsl\(\s*(-?\d+(?:\.\d+)?)\s*(?:deg)?\s*(?:,|\s)\s*(\d+(?:\.\d+)?)%\s*(?:,|\s)\s*(\d+(?:\.\d+)?)%\s*\)$/i);
+      if (rgbMatch) {
+        const channels=[rgbMatch[1],rgbMatch[2],rgbMatch[3]].map(part=>{
+          if (part.endsWith('%')) {
+            const p=Number(part.slice(0,-1));
+            if (!/^(?:\d+(?:\.\d+)?|\.\d+)%$/.test(part) || p < 0 || p > 100) invalid();
+            return Math.round(p*255/100);
+          }
+          if (!/^\d{1,3}$/.test(part)) invalid();
+          const n=Number(part);
+          if (n < 0 || n > 255) invalid();
+          return n;
+        });
+        hex='#'+channels.map(n=>n.toString(16).padStart(2,'0')).join('');
+      } else if (hslMatch) {
+        const h=((Number(hslMatch[1])%360)+360)%360, s=Number(hslMatch[2])/100, l=Number(hslMatch[3])/100;
+        if (!Number.isFinite(h) || s < 0 || s > 1 || l < 0 || l > 1) invalid();
+        const c=(1-Math.abs(2*l-1))*s, x=c*(1-Math.abs((h/60)%2-1)), m=l-c/2;
+        const [r1,g1,b1]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+        hex='#'+[r1,g1,b1].map(v=>Math.max(0,Math.min(255,Math.round((v+m)*255))).toString(16).padStart(2,'0')).join('');
+      } else {
+        const clean=text.startsWith('#')?text.slice(1):text;
+        if (/^[0-9a-f]{3}$/i.test(clean)) hex='#'+clean.split('').map(c=>c+c).join('').toLowerCase();
+        else if (/^[0-9a-f]{6}$/i.test(clean)) hex='#'+clean.toLowerCase();
+        else invalid();
+      }
     }
-    const clean=text.startsWith('#')?text.slice(1):text;
-    let hex='';
-    if (/^[0-9a-f]{3}$/i.test(clean)) hex='#'+clean.split('').map(c=>c+c).join('').toLowerCase();
-    else if (/^[0-9a-f]{6}$/i.test(clean)) hex='#'+clean.toLowerCase();
-    else throw Error('Enter a gray tone 118–255 or #RRGGBB.');
     if (contrast(hex,'#151515') < 4.5) throw Error('Choose a lighter accent color.');
     return hex;
   }
@@ -64,10 +102,11 @@
     out.version=4; return out;
   }
   function startup(value) {const out=validate(value);if(!out.rememberContext){out.scope='auto';out.mode='offset';}return out;}
-  function parseFrameStep(raw, frameDuration) {
+  function parseFrameStep(raw, frameDuration, options) {
+    const opts=options||{}, minVal=opts.min===0?0:1, maxVal=typeof opts.max==='number'?opts.max:1000000;
     const text = String(raw).trim().replace(/−/g, '-');
     let at = 0;
-    function invalid() { throw Error('Enter a whole result from 1 to 1000000 frames.'); }
+    function invalid() { throw Error(minVal===0?'Enter a whole result from 0 to 1000000 frames.':'Enter a whole result from 1 to 1000000 frames.'); }
     if (!text || text.length > 96) invalid();
     const fd = typeof frameDuration === 'number' && Number.isFinite(frameDuration) && frameDuration > 0 ? frameDuration : 1 / 24;
     const fps = Math.max(1, Math.round(1 / fd));
@@ -76,20 +115,22 @@
       const h = Number(tcMatch[1] || 0), m = Number(tcMatch[2]), s = Number(tcMatch[3]), f = Number(tcMatch[4]);
       if (m > 59 || s > 59 || f >= fps) invalid();
       const total = ((h * 3600 + m * 60 + s) * fps + f);
-      if (total < 1 || total > 1000000) invalid();
+      if (total < minVal || total > maxVal) invalid();
       return total;
     }
-    const unitMatch = text.match(/^(\d+(?:[.,]\d+)?|\.\d+)\s*(ms|мс|s|с|fr|f|к|кадр(?:а|ов)?)$/i);
+    const unitMatch = text.match(/^(\d+(?:[.,]\d+)?|\.\d+)\s*(ms|мс|s|с|min|мин|m|fr|f|к|кадр(?:а|ов)?)$/i);
     if (unitMatch) {
       const num = Number(unitMatch[1].replace(',', '.')), unit = unitMatch[2].toLowerCase();
-      if (!Number.isFinite(num) || num <= 0) invalid();
+      if (!Number.isFinite(num) || num < 0 || (num === 0 && minVal > 0)) invalid();
       const converted = (unit === 'ms' || unit === 'мс')
         ? Math.round((num / 1000) / fd)
         : (unit === 's' || unit === 'с')
           ? Math.round(num / fd)
-          : Math.round(num);
-      if (unit !== 'ms' && unit !== 'мс' && unit !== 's' && unit !== 'с' && Math.abs(num - converted) > Number.EPSILON * Math.max(1, Math.abs(num)) * 2) invalid();
-      if (converted < 1 || converted > 1000000) invalid();
+          : (unit === 'm' || unit === 'min' || unit === 'мин')
+            ? Math.round((num * 60) / fd)
+            : Math.round(num);
+      if (unit !== 'ms' && unit !== 'мс' && unit !== 's' && unit !== 'с' && unit !== 'm' && unit !== 'min' && unit !== 'мин' && Math.abs(num - converted) > Number.EPSILON * Math.max(1, Math.abs(num)) * 2) invalid();
+      if (converted < minVal || converted > maxVal) invalid();
       return converted;
     }
     function space() { while (at < text.length && /\s/.test(text[at])) at++; }
@@ -122,7 +163,7 @@
       return value;
     }
     const value = sum(), rounded = Math.round(value);
-    if (at !== text.length || Math.abs(value-rounded) > Number.EPSILON * Math.max(1,Math.abs(value)) * 2 || rounded < 1 || rounded > 1000000) invalid();
+    if (at !== text.length || Math.abs(value-rounded) > Number.EPSILON * Math.max(1,Math.abs(value)) * 2 || rounded < minVal || rounded > maxVal) invalid();
     return rounded;
   }
   function parseSteps(value) {
@@ -237,7 +278,7 @@
     else if(l.sourceDuration!==null&&!l.still) {lower=Math.max(lower,Math.min(l.inPoint,l.start));upper=Math.min(upper,Math.max(l.outPoint,l.start+l.sourceDuration*l.stretch/100));}
     return Math.max(lower,Math.min(upper,value));
   }
-  const api={VERSION,contrast,gray,accentTone,accentFor,parseAccentInput,defaults,ranges,sliderRanges,choices,appearanceKeys,workflowKeys,units,validate,startup,storage,defaultsStorage,snapshotAppearance,snapshotSettings,exportDefaultsConfig,parseImportedSettings,parseFrameStep,parseSteps,effectiveScope,selected,frame,timecode,parseTime,snapDelta,trimLimit};
+  const api={VERSION,contrast,gray,accentTone,accentFor,isNeutralHex,formatAccent,parseAccentInput,defaults,ranges,sliderRanges,choices,appearanceKeys,workflowKeys,units,validate,startup,storage,defaultsStorage,snapshotAppearance,snapshotSettings,exportDefaultsConfig,parseImportedSettings,parseFrameStep,parseSteps,effectiveScope,selected,frame,timecode,parseTime,snapDelta,trimLimit};
   if(typeof module==='object'&&module.exports) module.exports=api; else root.FFModel=api;
 }(typeof window==='object'?window:this));
 
