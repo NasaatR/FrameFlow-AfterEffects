@@ -1,7 +1,7 @@
 {
   "product": "FrameFlow AE",
   "version": "2.5.4",
-  "checkedAt": "2026-11-29T23:20:44.239573+00:00",
+  "checkedAt": "2026-11-29T23:23:24.800375+00:00",
   "sourceRef": "local working tree before publication",
   "target": "After Effects 25.x–27.x / CEP 12 / Windows and macOS",
   "checks": {
@@ -351,7 +351,7 @@
       ],
       "sourceHashes": {
         "extension/index.html": "e92e9954d29ac3d47100fb9bd48bfe163a4f7fac7ed1fa00722315682eb36135",
-        "extension/css/panel.css": "c7f4792317c040a1d94e4037a83506bfde5faafa215d03a97609da88e9ca3195",
+        "extension/css/panel.css": "543b927029cf1e5695d6b27528133edbf63d95599fcc0ebc6abcada5eca7c9a2",
         "extension/js/bridge.js": "f3b3d641048859567adae143fa1c74be8d1c3e4402f82c036bd3fc6af423dd76",
         "extension/js/commands.js": "a8cbbc9a7e83fb45b2bd128091fe28da0fbcd7a0b2ef3ffd36f3c817eb7d797f",
         "extension/js/demo.js": "7e182e205738f45de741dd4a6eca56e30033aa8a2337633a0d0ffe6d8078ccbd",
@@ -374,7 +374,7 @@
         "tools/command-modules.cjs": "e06aacc6a1db2f1056368004a7b38e62523479659cb16ae0a28a6a9f43404793",
         "tools/build.cjs": "9d1b4d3f0ab033855fdd3546528414d20d5fd3b4d67e0db59f73e321f720ab1e",
         "tests/host-fixture.cjs": "34a50248d267e634e87ee688199b62ff89135ac39455c9e0a5595d92eb3ee0ef",
-        "tools/browser-check.cjs": "8bd7eff52a9ed5b2bf4302ce5168e5ae04139db358fd536ad10246fbe9d109ec"
+        "tools/browser-check.cjs": "12784683edfb617f417d5e7c1ab9a3ea163585faf47ba67e67e33037e4d091c0"
       },
       "browserVersion": "151.0.7922.34",
       "status": "pass",
@@ -395,8 +395,8 @@
     "docs/SOURCES.md": "026cce717e03521c1a4a77b295cd443b8607efce15e3a201d11ccd63246770c1",
     "docs/STATUS.md": "7bff88bebd938d77de76df856ed3b7813aa212093fc27da1a41ee19a82492e76",
     "docs/TIME_OFFSET_COMPARISON.md": "d6eb23793010b639b51b9c88ebddb4432e32a5908427f4f63d3b813892358db3",
-    "docs/verification.log": "716ad10ce77ded9e2bb8c281db41fd02212cdc58f3a1b8ee852f4aabcdda73b4",
-    "extension/css/panel.css": "c7f4792317c040a1d94e4037a83506bfde5faafa215d03a97609da88e9ca3195",
+    "docs/verification.log": "77e6d6856d14da22e2f033d22f3bdfae99230f9c7b0fc3200608a3fbdfea7ec4",
+    "extension/css/panel.css": "543b927029cf1e5695d6b27528133edbf63d95599fcc0ebc6abcada5eca7c9a2",
     "extension/CSXS/manifest.xml": "38b9dfdd0108e474413016a6bde51c01aca78f106effc66f019afe3a2e1b5fef",
     "extension/index.html": "e92e9954d29ac3d47100fb9bd48bfe163a4f7fac7ed1fa00722315682eb36135",
     "extension/js/bridge.js": "f3b3d641048859567adae143fa1c74be8d1c3e4402f82c036bd3fc6af423dd76",
@@ -415,7 +415,7 @@
     "install/Restore-Windows.ps1": "a6ba65c5107c22d1ccc9c28e9de5b119bd0a8c3588d74e50ad0d5105d2188bcb",
     "install/RESTORE_MACOS_RU.md": "5d0298b9a09083b50388771751aae7564a827dfef32c18e7d20d32615d604554",
     "package.json": "f0636d88fe7881a348566550807615dcc391f0110f094e821b1932353409ef5a",
-    "PREVIEW.html": "b24fc3c5a78e3aa0aeff8858b3979f35dadb65d54ed8b67205d8e65149f1c925",
+    "PREVIEW.html": "7a10d4e820ba65dc4bb3c131fd31fd7efdb2188b5a70a93a1da3d8a8f063c06c",
     "README.md": "1238f924c56cd50e95a03602593c83769e5214331316e0dc7ecc904f6d73fd9a",
     "README_RU.md": "255cdd9500cb8d8466707c50cc2b735f999606fd7aa17fe8fd6e30db077ef433",
     "ROADMAP_RU.md": "4432038f2bcac8410ab8fa856f8c6ae2670cffca7683aff8cdaf9a0c545b7e51",
@@ -444,7 +444,7 @@
     "tests/time-tools.cjs": "d9a92f32ef621ffca584c9e3f9f91c48084d55f77bcbff38fc5931d3927421a5",
     "tests/timing.cjs": "eb73e9a2ad4533a0c30af830ecc2646901cd139748b5a7c016d17b47132f8cae",
     "tests/ui-dom.cjs": "bc3749645cc585a896bdf7ed6ead2b8795fba6b2e2940878812a2d45991dc96a",
-    "tools/browser-check.cjs": "8bd7eff52a9ed5b2bf4302ce5168e5ae04139db358fd536ad10246fbe9d109ec",
+    "tools/browser-check.cjs": "12784683edfb617f417d5e7c1ab9a3ea163585faf47ba67e67e33037e4d091c0",
     "tools/build.cjs": "9d1b4d3f0ab033855fdd3546528414d20d5fd3b4d67e0db59f73e321f720ab1e",
     "tools/check.cjs": "d9c571b9e0b36e4467d4bac7a280d09c7caf6b05c2f78a9f27398e13a3ece550",
     "tools/command-modules.cjs": "e06aacc6a1db2f1056368004a7b38e62523479659cb16ae0a28a6a9f43404793",

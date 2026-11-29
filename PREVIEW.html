@@ -837,7 +837,9 @@ input[type=number]::-webkit-inner-spin-button {
 
 .time-presets {
   display: flex;
-  gap: var(--gap);
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: min(var(--gap), 16px);
   padding-left: 6px;
   border-left: 1px solid var(--border);
 }
@@ -872,6 +874,7 @@ input[type=number]::-webkit-inner-spin-button {
   color: var(--muted);
   margin: 0 0 4px;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .action-pair {
@@ -885,6 +888,7 @@ input[type=number]::-webkit-inner-spin-button {
   flex-direction: row;
   gap: 3px;
   min-width: 0;
+  overflow: hidden;
   min-height: var(--row);
   padding: 5px 3px;
   background: var(--raised);
@@ -897,7 +901,9 @@ input[type=number]::-webkit-inner-spin-button {
   align-items: center;
   justify-content: center;
   gap: 5px;
+  min-width: 0;
   max-width: 100%;
+  overflow: hidden;
   font-size: calc(var(--font-size) + 5px);
   font-weight: 650;
   line-height: 1.1;
@@ -963,6 +969,8 @@ input[type=number]::-webkit-inner-spin-button {
 .utility-row > button {
   font-size: var(--small);
   min-height: 29px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .utility-row .hint {
@@ -981,6 +989,8 @@ input[type=number]::-webkit-inner-spin-button {
 .command-actions > button {
   font-size: var(--small);
   min-height: 29px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .command-groups {
@@ -1403,14 +1413,21 @@ input[type=number]::-webkit-inner-spin-button {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   min-height: 30px;
   font-size: var(--small);
+}
+
+.setting-row > span,
+.setting-row > label {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 label.setting-row {
   cursor: pointer;
   padding: 2px 5px;
-  margin: 0 -5px;
+  margin: 0;
   border-radius: calc(var(--radius) - 2px);
   transition: background-color var(--dur) ease, color var(--dur) ease;
 }
@@ -1677,6 +1694,7 @@ label.setting-row:hover {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   font-size: var(--small);
+  overflow-wrap: anywhere;
   transition: border-color var(--dur) ease;
 }
 

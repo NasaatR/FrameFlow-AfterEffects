@@ -312,11 +312,13 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
       await page.locator('#value-rowHeight').fill('160');
       await page.locator('#value-spacing').fill('64');
       await page.locator('#value-radius').fill('48');
-      assert.equal(await page.evaluate(()=>document.getElementById('dialog-body').scrollWidth<=document.getElementById('dialog-body').clientWidth+1),true);
+      const dlgOverflow=await page.evaluate(()=>{const b=document.getElementById('dialog-body');return {sw:b.scrollWidth,cw:b.clientWidth};});
+      assert.ok(dlgOverflow.sw<=dlgOverflow.cw+1,'dialog overflow '+JSON.stringify(dlgOverflow));
       await page.locator('#close-dialog').click();
       await page.locator('#frames').fill('1000000');
       await page.locator('#frames').dispatchEvent('input');
-      assert.equal(await fits(),true);
+      const mainOverflow=await page.evaluate(()=>({docSw:document.documentElement.scrollWidth,iw:innerWidth,cSw:document.querySelector('.content').scrollWidth,cCw:document.querySelector('.content').clientWidth}));
+      assert.ok(await fits(),'main overflow '+JSON.stringify(mainOverflow));
 
       await page.locator('#open-settings').click();
       await tab('appearance');
