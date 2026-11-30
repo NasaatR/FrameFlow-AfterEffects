@@ -246,9 +246,9 @@ var FFCore = (function () {
         parseFavorites:favorites, defaults:defaults, parseSettings:parseSettings, encodeSettings:encodeSettings};
 }());
 
-/* FrameFlow AE 2.5.5. AE adapter; native values never pass through JSON. */
+/* FrameFlow AE 2.5.6. AE adapter; native values never pass through JSON. */
 var FFHost = (function () {
-    var VERSION = "2.5.5";
+    var VERSION = "2.5.6";
     var LIMITS = {properties:20000, keys:50000, reportLines:300, textCharacters:2000};
     var ROOTS = ["ADBE Transform Group", "ADBE Mask Parade", "ADBE Effect Parade", "ADBE MTrackers",
         "ADBE Audio Group", "ADBE Text Properties", "ADBE Root Vectors Group", "ADBE Layer Styles",

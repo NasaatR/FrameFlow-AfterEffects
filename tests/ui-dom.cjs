@@ -819,3 +819,101 @@ test('Wave 3 listener lifecycle, hidden-tab poll suppression, and WCAG 2.2 AA AR
     assert.equal((h.listeners.get('visibilitychange')||[]).length,0);
   }
 });
+
+test('Wave 4 RU-layout physical shortcuts, Quick Command Palette, Paste Merge/Diff, and enriched Report work',async()=>{
+  const f=hostScene(),h=harness(f,{fresh:true});
+  try{
+    await h.settle();
+    // Physical KeyboardEvent.code works when RU layout sends Cyrillic chars
+    assert.equal(h.$('refresh').getAttribute('aria-keyshortcuts'),'R');
+    assert.equal(h.$('gap').getAttribute('aria-keyshortcuts'),'G');
+    h.key('ь',{code:'KeyM'});
+    assert.equal(selectedOption(h,'mode','mode'),'edges');
+    h.key('ы',{code:'KeyS'});
+    assert.equal(selectedOption(h,'scope','scope'),'selected');
+    h.key('ъ',{code:'BracketRight'});
+    assert.equal(h.$('frames').value,'13');
+    h.key(',',{code:'Slash',shiftKey:true});
+    assert.equal(h.$('dialog-title').textContent,'How FrameFlow Works');
+    assert.match(h.$('dialog-body').textContent,/Ctrl\/Cmd\+K/);
+    h.key('Escape');
+    assert.equal(h.$('overlay').hidden,true);
+    // Restore default context for palette checks
+    h.key('ы',{code:'KeyS'});h.key('ы',{code:'KeyS'});
+    h.key('ь',{code:'KeyM'});h.key('ь',{code:'KeyM'});h.key('ь',{code:'KeyM'});h.key('ь',{code:'KeyM'});
+    assert.equal(selectedOption(h,'scope','scope'),'auto');
+    assert.equal(selectedOption(h,'mode','mode'),'offset');
+
+    // Quick Command Palette: Ctrl+K toggle, bilingual fuzzy search, Shift+Enter preview, Escape focus restore
+    h.$('open-settings').focus();
+    h.key('л',{code:'KeyK',ctrlKey:true});
+    assert.equal(h.$('overlay').hidden,false);
+    assert.equal(h.$('dialog').classList.contains('palette-screen'),true);
+    assert.equal(h.document.activeElement,h.$('palette-search'));
+    assert.equal(h.$('palette-search').getAttribute('role'),'combobox');
+
+    // Bilingual search in EN mode using Russian query
+    h.$('palette-search').value='лесен';
+    h.$('palette-search').dispatch('input');
+    const staggerOpt=h.$('palette-list').querySelector('[role="option"]');
+    assert.ok(staggerOpt);
+    assert.match(staggerOpt.textContent,/Stagger/);
+
+    // Arrow navigation + Shift+Enter preview on After cursor without mutating AE
+    h.$('palette-search').value='after cursor +';
+    h.$('palette-search').dispatch('input');
+    h.$('palette-search').dispatch('keydown',{key:'ArrowDown',preventDefault(){}});
+    h.$('palette-search').dispatch('keydown',{key:'ArrowUp',preventDefault(){}});
+    h.$('palette-search').dispatch('keydown',{key:'Enter',shiftKey:true,preventDefault(){}});
+    await h.settle();
+    assert.equal(f.groups(),0);
+    assert.equal(h.$('offset-plan').hidden,false);
+    h.$('close-offset-plan').click();
+
+    // Open via '/' physical Slash key even with RU '.' char, toggle closed via Ctrl+K, verify focus restore
+    h.$('open-help').focus();
+    h.key('.',{code:'Slash',target:h.document.body});
+    assert.equal(h.$('overlay').hidden,false);
+    h.key('Escape');
+    assert.equal(h.$('overlay').hidden,true);
+    assert.equal(h.document.activeElement,h.$('open-help'));
+
+    // Settings -> Data: live pre-flight diff preview, Merge partial JSON, Escape invalid JSON, modified reset counts
+    h.$('open-settings').click();
+    settingsTab(h,'appearance');
+    h.$('dialog-body').querySelectorAll('[data-pref]').find(b=>b.dataset.pref==='theme'&&b.dataset.value==='light').click();
+    assert.match(h.$('reset-appearance').textContent,/\(1\)/);
+
+    settingsTab(h,'data');
+    h.$('paste-settings').click();
+    assert.equal(h.$('paste-settings-mode').hidden,false);
+    h.$('settings-json').value='{bad';
+    h.$('settings-json').dispatch('input');
+    assert.equal(h.$('settings-json').getAttribute('aria-invalid'),'true');
+    let stopped=false;
+    h.$('settings-json').dispatch('keydown',{key:'Escape',preventDefault(){},stopPropagation(){stopped=true;}});
+    assert.equal(stopped,true);
+    assert.equal(h.$('overlay').hidden,false);
+    assert.equal(h.$('settings-json').getAttribute('aria-invalid'),'false');
+
+    h.$('settings-json').value=JSON.stringify({frames:24,spacing:0});
+    h.$('settings-json').dispatch('input');
+    assert.equal(h.$('settings-paste-preview').hidden,false);
+    assert.match(h.$('settings-paste-preview').textContent,/Merge/);
+    assert.match(h.$('settings-paste-preview').textContent,/2 changes/);
+    h.$('apply-settings-json').click();
+    assert.equal(h.$('frames').value,'24');
+    assert.equal(h.document.body.classList.contains('light'),true);
+    assert.match(h.$('copy-settings-status').textContent,/2 changes/);
+    h.$('close-dialog').click();
+
+    // Enriched English report stays Cyrillic-free
+    h.$('open-report').click();
+    assert.match(h.$('report-text').value,/Layers: 2 \(2 selected\)/);
+    assert.match(h.$('report-text').value,/Defaults: factory/);
+    assert.doesNotMatch(h.$('report-text').value,/[А-Яа-яЁё]/);
+    h.$('close-dialog').click();
+  }finally{
+    h.dispose();
+  }
+});

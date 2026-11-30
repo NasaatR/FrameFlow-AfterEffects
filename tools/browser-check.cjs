@@ -398,6 +398,58 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
       await page.locator('#close-dialog').click();
       await page.setViewportSize({width:360,height:290});
     });
+    await check('Wave 4 RU-layout shortcuts, Command Palette (320px 48px), and live Paste Merge/Diff work in Chromium',async()=>{
+      await page.setViewportSize({width:360,height:290});
+      await page.evaluate(()=>{
+        document.activeElement&&document.activeElement.blur();
+        document.dispatchEvent(new KeyboardEvent('keydown',{key:'ь',code:'KeyM',bubbles:true}));
+      });
+      assert.equal(await page.locator('[data-mode="edges"]').getAttribute('aria-pressed'),'true');
+      await page.evaluate(()=>{
+        for(let i=0;i<4;i++)document.dispatchEvent(new KeyboardEvent('keydown',{key:'ь',code:'KeyM',bubbles:true}));
+      });
+      assert.equal(await page.locator('[data-mode="offset"]').getAttribute('aria-pressed'),'true');
+
+      // Open Command Palette via Ctrl+K, search in Russian for Stagger, verify Escape focus restore
+      await page.locator('#open-settings').focus();
+      await page.keyboard.press('Control+k');
+      await page.waitForSelector('#palette-search');
+      assert.equal(await page.evaluate(()=>document.activeElement===document.getElementById('palette-search')),true);
+      await page.locator('#palette-search').fill('лесен');
+      assert.match(await page.locator('#palette-list').textContent(),/Stagger/);
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#overlay').isHidden(),true);
+      assert.equal(await page.evaluate(()=>document.activeElement===document.getElementById('open-settings')),true);
+
+      // Verify Command Palette 320x280 reflow under extreme 48px font size
+      await page.locator('#open-settings').click();
+      await tab('appearance');
+      await page.locator('#value-fontSize').fill('48');
+      await page.locator('#close-dialog').click();
+      await page.setViewportSize({width:320,height:280});
+      await page.keyboard.press('Control+k');
+      await page.waitForSelector('#palette-search');
+      const palOverflow=await page.evaluate(()=>{const b=document.getElementById('dialog-body');return {sw:b.scrollWidth,cw:b.clientWidth};});
+      assert.ok(palOverflow.sw<=palOverflow.cw+1,'palette overflow '+JSON.stringify(palOverflow));
+      await page.keyboard.press('Escape');
+
+      // Settings -> Data: live pre-flight diff preview & Merge partial JSON preserving Light theme
+      await page.locator('#open-settings').click();
+      await tab('appearance');
+      await page.locator('#reset-appearance').click();
+      await page.locator('[data-pref="theme"][data-value="light"]').click();
+      await tab('data');
+      await page.locator('#paste-settings').click();
+      await page.locator('#settings-json').fill(JSON.stringify({frames:24,spacing:0}));
+      assert.equal(await page.locator('#settings-paste-preview').isVisible(),true);
+      assert.match(await page.locator('#settings-paste-preview').textContent(),/2 changes/);
+      await page.locator('#apply-settings-json').click();
+      assert.equal(await page.locator('#frames').inputValue(),'24');
+      assert.equal(await page.evaluate(()=>document.body.classList.contains('light')),true);
+      await page.locator('#restore-factory-defaults').click();
+      await page.locator('#close-dialog').click();
+      await page.setViewportSize({width:360,height:290});
+    });
     await check('no unhandled browser errors',async()=>assert.deepEqual(pageErrors,[]));await context.close();
   }finally{await browser.close();}
   results.status=errors.length?'fail':'pass';results.passed=results.checks.filter(x=>x.status==='pass').length;results.failed=errors.length;

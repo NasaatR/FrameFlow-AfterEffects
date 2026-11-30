@@ -72,3 +72,38 @@ test('model supports unbounded beyond-rail appearance sizes, accent input parsin
   assert.equal(ds.load().value,null);
 });
 
+test('diffSettings and parseImportedSettings support partial merge, replace, v2 migration, and strict rejections',()=>{
+  const base={...M.defaults,theme:'light',language:'ru',frames:12,spacing:3,motion:false};
+  const diffs=M.diffSettings(base,{...base,frames:24,spacing:0,accent:'#FFFFFF'});
+  assert.equal(diffs.length,3);
+  assert.deepEqual(diffs.map(d=>[d.key,d.unit]),[['spacing','px'],['accent',''],['frames','frames']]);
+  assert.equal(M.diffSettings({...base,accent:'#d7d7d7'},{...base,accent:'#D7D7D7'}).length,0);
+
+  const partialWrapped=M.parseImportedSettings({type:'FrameFlow settings',version:4,values:{frames:24,spacing:0}},{base});
+  assert.equal(partialWrapped.mode,'merge');
+  assert.equal(partialWrapped.partial,true);
+  assert.equal(partialWrapped.prefs.frames,24);
+  assert.equal(partialWrapped.prefs.spacing,0);
+  assert.equal(partialWrapped.prefs.theme,'light');
+  assert.equal(partialWrapped.prefs.language,'ru');
+
+  const partialBare=M.parseImportedSettings({frames:18,snap:false},{base});
+  assert.equal(partialBare.mode,'merge');
+  assert.equal(partialBare.prefs.frames,18);
+  assert.equal(partialBare.prefs.snap,false);
+  assert.equal(partialBare.prefs.theme,'light');
+
+  const forcedReplace=M.parseImportedSettings({frames:18},{base,mode:'replace'});
+  assert.equal(forcedReplace.mode,'replace');
+  assert.equal(forcedReplace.prefs.theme,'dark');
+  assert.equal(forcedReplace.prefs.language,'en');
+
+  const v2Wrapped=M.parseImportedSettings({type:'FrameFlow settings',version:2,values:{rowHeight:38,spacing:4,frames:15}},{base});
+  assert.equal(v2Wrapped.migratedFrom,2);
+  assert.equal(v2Wrapped.prefs.rowHeight,32);
+  assert.equal(v2Wrapped.prefs.spacing,3);
+  assert.equal(v2Wrapped.prefs.frames,15);
+
+  for(const bad of [{},{version:5},{unknown:1}])assert.throws(()=>M.parseImportedSettings(bad,{base}));
+});
+

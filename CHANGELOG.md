@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.5.6
+
+- **Quick Command Palette (`Ctrl/Cmd+K` or `/`) & Layout-Independent Shortcuts (`extension/js/panel.js`, `extension/css/panel.css`, `extension/index.html`):**
+  - Bind all panel shortcuts (`R`, `P`, `G`, `T`, `A`, `M`, `S`, `[`, `]`, `1–8`, `,`, `?`) via physical `KeyboardEvent.code` (with `e.key` fallback), keeping every hotkey functional under both English and Russian keyboard layouts, and expose `aria-keyshortcuts` on primary controls.
+  - Add an in-dialog **Quick Command Palette** (`Ctrl/Cmd+K` or `/`) indexing all `FFCommands` actions (including catalogue extensions), Time tools, Quick Steps, `½ s` / `1 s`, Mode/Scope cyclers, Offset Options, Settings tabs, Refresh, Report, and Help with bilingual (`EN` + `RU`) out-of-order fuzzy matching, session frecency ranking, `Shift+Enter` previewing for shifts/gap, full ARIA combobox/listbox navigation, clean focus restoration, and `320×280` reflow safety at `48 px` text.
+- **Snapshot Pre-Flight Diff (`Merge` / `Replace`), Modified Tracking & Enriched Report (`extension/js/model.js`, `extension/js/panel.js`):**
+  - Add `FFModel.diffSettings()` and upgrade `FFModel.parseImportedSettings()` to accept partial settings snapshots and `v1–v4` payloads with explicit **`Merge changed` / `Replace all`** mode selection (auto-selecting `Merge` for partial overrides without clobbering unrelated preferences).
+  - Add live pre-flight diff previews (`#appearance-paste-preview`, `#settings-paste-preview`) with schema-migration notices, `Escape` invalid-JSON draft recovery without closing Settings, live modified-override counts on section Reset buttons and `#defaults-status`, and layer/defaults/filter context in the English/Russian **Report**.
+- **Tests & Docs:** Expand automated tests to `326` unit/DOM/host checks (`node tools/check.cjs`) and `31` Chromium checks (`tools/browser-check.cjs`), and refresh `README.md`, `README_RU.md`, `HANDOFF.md`, `ROADMAP_RU.md`, and `docs/STATUS.md`.
+
 ## 2.5.5
 
 - **Performance & Listener Lifecycle (`extension/js/panel.js`):** Fix a DOM `pointerdown` listener leak when reopening Settings or switching languages by moving outside-click popover dismissal to one lifecycle-managed document listener, stop polling wakeups when `document.hidden` is true (`visibilitychange` restarts polling on resume), and replace `M.selected(state).length` array allocations in `render()`/`available()` with a zero-allocation `countSelected()` helper.

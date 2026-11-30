@@ -2026,6 +2026,115 @@ label.setting-row:hover {
   font: var(--tiny)/1.4 var(--font);
 }
 
+.paste-mode {
+  margin-top: 6px;
+}
+
+.paste-preview {
+  margin: 6px 0 2px;
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 1px);
+  background: var(--bg);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* Command palette */
+.palette-screen {
+  width: 440px;
+  max-height: calc(100vh - 16px);
+}
+
+.palette-search-wrap {
+  margin-bottom: 6px;
+}
+
+.palette-search {
+  display: block;
+  width: 100%;
+  min-height: 30px;
+  font-size: var(--small);
+}
+
+.palette-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: min(48vh, 250px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-width: 0;
+}
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  padding: 5px 8px;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) - 1px);
+  background: var(--raised);
+  color: var(--text);
+  font-size: var(--small);
+}
+
+.palette-item:not(:disabled):hover {
+  background: var(--hover);
+  border-color: var(--control-border);
+}
+
+.palette-item.is-active,
+.palette-item[aria-selected=true] {
+  background: var(--selected);
+  border-color: var(--accent);
+}
+
+.palette-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.palette-item-main strong {
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.palette-item-main small {
+  font-size: var(--tiny);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.palette-kbd {
+  flex: none;
+  font: var(--tiny)/1.2 var(--font);
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--control-border);
+  border-radius: calc(var(--radius) - 2px);
+  padding: 2px 5px;
+  white-space: nowrap;
+}
+
+.palette-empty {
+  margin: 8px 2px;
+}
+
+.palette-hint {
+  margin: 7px 0 0;
+  font-size: var(--tiny);
+  overflow-wrap: anywhere;
+}
+
 /* Precomp hierarchy issues & pick lists */
 .issue-list {
   display: flex;

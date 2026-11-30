@@ -16,28 +16,32 @@ FrameFlow keeps the native After Effects timeline as the single source of truth 
 - **Nested Analysis & Key Labels:** Read-only hierarchy inspector (`Inspect precomps`) detects shared sources, external uses, FPS mismatches, Stretch, Time Remap, active proxies, locked layers, and protected regions across depths (`0`, `1`, `−1`). Label filters protect or target AE label IDs `0–16`.
 - **Smart Step Input:** Accepts integers (`1–1000000`), arithmetic (`(24 + 6) / 2`), units (`0.5s`, `250ms`, `1m`, `18fr`), or timecode (`00:00:01:06`), commits valid expressions on `Enter` or `blur`, displays live seconds, and pairs `½ s` / `1 s` buttons, Quick Steps, and a `1–120` slider.
 - **Neutral Monochrome & WCAG 2.2 AA:** Pure `R=G=B` palette across Dark, Light, and live **Follow AE** (`ThemeColorChanged`), with `≥ 3:1` control-border contrast, `≥ 4.5:1` text contrast, `≥ 24 px` targets, `role="switch"` toggles, unbounded sizing inputs, a themed accent popover (**HEX / RGB / HSL / Tone**), WAI-ARIA tabs, keyboard-scrollable Help/Plan dialogs, and `320×280` reflow safety.
+- **Quick Command Palette & Bilingual Shortcuts:** `Ctrl/Cmd+K` or `/` opens a live bilingual (`EN` + `RU`) command palette with fuzzy matching, session frecency, shortcut badges, and `Shift+Enter` previewing; physical `KeyboardEvent.code` bindings keep shortcuts working under both English and Russian keyboard layouts.
 
 ## Settings Snapshot & Defaults (`Settings → Data`)
 
 | Action | Scope | What it does |
 | --- | --- | --- |
-| **Copy / Paste appearance** | `v1` appearance only | Shares neutral theme, font, sizing, accent, motion, and contrast JSON without changing timing settings |
-| **Copy / Paste settings** | Full `v4` settings | Copies or pastes a self-contained snapshot with explicit units (`px`, `ms`, `frames`), save status, and zero paths/secrets |
-| **Export / Import JSON** | Full `v4` / `v1` | Saves or loads a `.json` snapshot file (`≤ 20 KB`) |
-| **Save current / pasted as defaults** | Local baseline | Stores custom local defaults (`frameflow.customDefaults.v1`); slider double-click and tab resets immediately adopt them |
+| **Copy / Paste appearance** | `v1` appearance only | Shares neutral theme, font, sizing, accent, motion, and contrast JSON with live pre-flight diff preview and zero timing changes |
+| **Copy / Paste settings** | Full or partial `v4` / `v1–v3` | Copies or pastes versioned snapshots with explicit units (`px`, `ms`, `frames`), live pre-flight diff (`Merge changed` / `Replace all`), schema migration (`v1–v3 → v4`), and zero paths/secrets |
+| **Export / Import JSON** | Full / partial `v4` / `v1–v3` | Saves or loads a `.json` snapshot file (`≤ 20 KB`) with exact change count feedback |
+| **Save current / pasted as defaults** | Local baseline | Stores custom local defaults (`frameflow.customDefaults.v1`); slider double-click, tab resets (with modified counters), and `Factory defaults` immediately reflect them |
 | **Export / Factory defaults** | Baseline backup / reset | Exports active defaults JSON or restores built-in factory values |
 
 ## Shortcuts & Controls
 
+*(Action shortcuts bind physical keys and work identically in both English and Russian keyboard layouts.)*
+
 | Input | Action |
 | --- | --- |
+| `Ctrl/Cmd+K` or `/` | Open Quick Command Palette (`Enter` runs · `Shift+Enter` previews shift/gap) |
 | `1–8` | Select Quick Step slot |
 | `[` / `]` · `Shift` | Decrease / increase frame step by `1` (`Shift`: `10`) |
 | `M` / `S` | Cycle Shift Mode / Layer Scope |
 | `P` / `G` / `T` / `A` | Toggle Preview / Close Gap / Time / Arrange |
 | `R` / `,` / `?` | Refresh AE / Open Settings / Open Help |
 | `ArrowLeft` / `Right` / `Home` / `End` | Navigate segments, Quick Steps, swatches, and Settings tabs |
-| `Esc` | Revert invalid draft, then close popover, dialog, inline tools, or plan |
+| `Esc` | Revert invalid draft/JSON, then close popover, dialog, palette, inline tools, or plan |
 | **Step / Arrange fields** | `Enter` or `blur` evaluates math/units · `↑`/`↓` or wheel steps `±1` (`Shift`: `±10`) |
 | **Any slider** | Double-click track/thumb (or click Reset button) to restore default; numeric inputs preserve text selection |
 | **`Shift`-click arrow button** | One-time previewed shift (evaluated at active comp FPS) without changing saved step |
@@ -45,21 +49,21 @@ FrameFlow keeps the native After Effects timeline as the single source of truth 
 ## Install & Build
 
 **Install in After Effects:**
-1. Quit After Effects and extract the full `FrameFlow_AE_2.5.5.zip` archive.
+1. Quit After Effects and extract the full `FrameFlow_AE_2.5.6.zip` archive.
 2. Run `install/Install-Windows.cmd` or `install/Install-macOS.command` (backs up prior versions and enables CEP 12 unsigned panels for the current account).
-3. Launch AE and open **Window → Extensions (Legacy) → FrameFlow 2.5**. Verify panel `2.5.5`, kernel `2.5.5`, and `ready` in **Report**.
+3. Launch AE and open **Window → Extensions (Legacy) → FrameFlow 2.5**. Verify panel `2.5.6`, kernel `2.5.6`, and `ready` in **Report**.
 
 **Local Maintainer Commands (Node ≥ 20, Python 3):**
 ```sh
 node tools/build.cjs                             # Compile ES3 host (extension/jsx/host.jsx)
-node tools/check.cjs                             # Run Acorn ES3 gate + 324 unit/host/DOM tests
+node tools/check.cjs                             # Run Acorn ES3 gate + 326 unit/host/DOM tests
 node tools/preview.cjs                           # Rebuild standalone demo PREVIEW.html
 python3 tools/package.py --output-dir artifacts  # Verify & package release ZIP + checksums
 ```
 
 ## Verified Checks
 
-- **Automated source & simulated runtime (`node tools/check.cjs`):** Strict Acorn ES3 + reserved-identifier check on `extension/jsx/host.jsx`, `src/*.jsxinc`, and `src/commands/*.jsxinc`; pure timing math, host/nested/label/interval/arrange simulations, listener lifecycle, and simulated DOM (`324` tests).
-- **Browser UI & accessibility (`tools/browser-check.cjs`):** Headless Chromium checks (`30` checks) against simulated AE/CEP transport across `320×280`, `360×290`, `650×290`, and `820×560` viewports, EN/RU localization, `R=G=B` contrast (`≥ 4.5:1` text, `≥ 3:1` control borders), `≥ 24 px` targets, WAI-ARIA tabs, popover focus, keyboard-scrollable Help, extreme sizing (`48 px` font / `64 px` spacing at `320×280`), and snapshot promote/restore flows.
+- **Automated source & simulated runtime (`node tools/check.cjs`):** Strict Acorn ES3 + reserved-identifier check on `extension/jsx/host.jsx`, `src/*.jsxinc`, and `src/commands/*.jsxinc`; pure timing math, host/nested/label/interval/arrange simulations, listener lifecycle, snapshot diff/merge, physical shortcuts, and simulated DOM (`326` tests).
+- **Browser UI & accessibility (`tools/browser-check.cjs`):** Headless Chromium checks (`31` checks) against simulated AE/CEP transport across `320×280`, `360×290`, `650×290`, and `820×560` viewports, EN/RU localization, RU-layout shortcuts, Command Palette (`320×280` at `48 px` font), live Paste Merge/Diff, `R=G=B` contrast (`≥ 4.5:1` text, `≥ 3:1` control borders), `≥ 24 px` targets, WAI-ARIA tabs, popover focus, keyboard-scrollable Help, and snapshot promote/restore flows.
 - **Packaging (`tools/package.py`):** Manifest version/range (`AEFT [25.0,27.99.99]`, `CSXS 12.0`), checksum integrity (`CHECKSUMS.sha256`), and installable ZIP round-trip check. See [VERIFICATION.json](VERIFICATION.json).
 - **Open native host checks:** Live execution inside After Effects 25–27 on Windows/macOS, native Undo/Redo, OS clipboard integration, and OS installers require manual host verification via [docs/AE_SMOKE_TEST_RU.md](docs/AE_SMOKE_TEST_RU.md).

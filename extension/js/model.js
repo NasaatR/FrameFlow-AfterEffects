@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  const VERSION = '2.5.5';
+  const VERSION = '2.5.6';
   const defaults = {version:4, language:'en', theme:'dark', font:'system', fontSize:12, rowHeight:32, spacing:3, labelWidth:226, radius:6, accent:'#d7d7d7', motion:false, snap:true, autoRefresh:true, poll:1800, frames:12, mode:'offset', scope:'auto', compMarkers:false, mediaPolicy:'skip', depth:0, labelFilter:'off', labelIds:[], skipLocked:false, skipDisabled:false, skipUnsupported:false, skipProtected:false, rememberContext:false, units:'timecode', showKinds:true, contrast:'normal', quickSteps:[1,2,5,10,12,24,48]};
   const sliderRanges = {depth:[0,10], fontSize:[11,16], rowHeight:[30,58], spacing:[0,12], labelWidth:[150,340], radius:[0,12], poll:[1000,5000], frames:[1,120]};
   const ranges = {depth:[-1,1000],fontSize:[8,48], rowHeight:[20,160], spacing:[0,64], labelWidth:[100,800], radius:[0,48], poll:[250,60000], frames:[1,1000000]};
@@ -230,6 +230,30 @@
   function exportDefaultsConfig(effective) {
     return {type:'FrameFlow defaults',version:4,appVersion:VERSION,units:Object.assign({},units),values:validate(effective||defaults)};
   }
+  function sameValue(a, b, key) {
+    if (Array.isArray(a) || Array.isArray(b)) {
+      return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => v === b[i]);
+    }
+    if (key === 'accent') return String(a || '').toLowerCase() === String(b || '').toLowerCase();
+    return a === b;
+  }
+  function diffSettings(current, next, keys) {
+    const cur = current || defaults, nxt = next || defaults;
+    const list = Array.isArray(keys) ? keys : Object.keys(defaults).filter(k => k !== 'version');
+    const out = [];
+    list.forEach(k => {
+      if (!Object.prototype.hasOwnProperty.call(defaults, k) || k === 'version') return;
+      if (!sameValue(cur[k], nxt[k], k)) {
+        out.push({
+          key: k,
+          from: Array.isArray(cur[k]) ? cur[k].slice() : cur[k],
+          to: Array.isArray(nxt[k]) ? nxt[k].slice() : nxt[k],
+          unit: units[k] || ''
+        });
+      }
+    });
+    return out;
+  }
   function parseImportedSettings(data, options) {
     const opts=options||{}, appearanceOnly=!!opts.appearanceOnly, base=opts.base||defaults;
     if (!data||typeof data!=='object'||Array.isArray(data)) throw Error(appearanceOnly?'Неподдерживаемый файл внешнего вида.':'Неверный формат настроек.');
@@ -238,15 +262,34 @@
       if (data.version!==1||!values||Array.isArray(values)||typeof values!=='object'||Object.keys(values).some(k=>k==='language'||!appearanceKeys.includes(k))) {
         throw Error('Неподдерживаемый файл внешнего вида.');
       }
-      return {kind:'appearance',prefs:validate(Object.assign({},base,values))};
+      const keys=Object.keys(values);
+      return {kind:'appearance',mode:'merge',partial:true,sourceVersion:1,migratedFrom:null,keys,prefs:validate(Object.assign({},base,values))};
     }
     if (appearanceOnly) throw Error('Неподдерживаемый файл внешнего вида.');
-    if (data.type==='FrameFlow settings'||data.type==='FrameFlow defaults') {
-      if (data.version!==4||!data.values||Array.isArray(data.values)||typeof data.values!=='object') throw Error('Версия настроек не поддерживается. Исходные данные сохранены.');
-      const payload=data.values.version===undefined?Object.assign({version:4},data.values):data.values;
-      return {kind:data.type==='FrameFlow defaults'?'defaults':'settings',prefs:validate(payload)};
+    const validKeys=Object.keys(defaults).filter(k=>k!=='version');
+    function resolveSettingsObject(rawObj, wrapperVersion) {
+      const inputKeys=Object.keys(rawObj).filter(k=>k!=='version');
+      const rawVer=rawObj.version===undefined?wrapperVersion:rawObj.version;
+      const inferredPartial=wrapperVersion===undefined&&rawVer===undefined&&inputKeys.length>0&&inputKeys.every(k=>Object.prototype.hasOwnProperty.call(defaults,k));
+      const versionToValidate=inferredPartial?4:rawVer;
+      if (![1,2,3,4].includes(versionToValidate)) throw Error('Версия настроек не поддерживается. Исходные данные сохранены.');
+      const payload=rawObj.version===undefined?Object.assign({version:versionToValidate},rawObj):rawObj;
+      const validated=validate(payload);
+      const partial=inferredPartial||inputKeys.length<validKeys.length;
+      const mode=opts.mode==='merge'||opts.mode==='replace'?opts.mode:(partial?'merge':'replace');
+      const migratedFrom=versionToValidate<4?versionToValidate:null;
+      if (mode==='merge') {
+        const patch={};
+        inputKeys.forEach(k=>{ patch[k]=Array.isArray(validated[k])?validated[k].slice():validated[k]; });
+        return {prefs:validate(Object.assign({},base,patch)),mode:'merge',partial,sourceVersion:versionToValidate,migratedFrom,keys:inputKeys};
+      }
+      return {prefs:validated,mode:'replace',partial,sourceVersion:versionToValidate,migratedFrom,keys:inputKeys};
     }
-    return {kind:'settings',prefs:validate(data)};
+    if (data.type==='FrameFlow settings'||data.type==='FrameFlow defaults') {
+      if (![1,2,3,4].includes(data.version)||!data.values||Array.isArray(data.values)||typeof data.values!=='object') throw Error('Версия настроек не поддерживается. Исходные данные сохранены.');
+      return Object.assign({kind:data.type==='FrameFlow defaults'?'defaults':'settings'},resolveSettingsObject(data.values,data.version));
+    }
+    return Object.assign({kind:'settings'},resolveSettingsObject(data,undefined));
   }
   function selected(s) { return s ? s.layers.filter(l=>l.selected) : []; }
   function frame(time,fd) { return Math.round(time/fd); }
@@ -278,7 +321,7 @@
     else if(l.sourceDuration!==null&&!l.still) {lower=Math.max(lower,Math.min(l.inPoint,l.start));upper=Math.min(upper,Math.max(l.outPoint,l.start+l.sourceDuration*l.stretch/100));}
     return Math.max(lower,Math.min(upper,value));
   }
-  const api={VERSION,contrast,gray,accentTone,accentFor,isNeutralHex,formatAccent,parseAccentInput,defaults,ranges,sliderRanges,choices,appearanceKeys,workflowKeys,units,validate,startup,storage,defaultsStorage,snapshotAppearance,snapshotSettings,exportDefaultsConfig,parseImportedSettings,parseFrameStep,parseSteps,effectiveScope,selected,frame,timecode,parseTime,snapDelta,trimLimit};
+  const api={VERSION,contrast,gray,accentTone,accentFor,isNeutralHex,formatAccent,parseAccentInput,defaults,ranges,sliderRanges,choices,appearanceKeys,workflowKeys,units,validate,startup,storage,defaultsStorage,snapshotAppearance,snapshotSettings,exportDefaultsConfig,diffSettings,parseImportedSettings,parseFrameStep,parseSteps,effectiveScope,selected,frame,timecode,parseTime,snapDelta,trimLimit};
   if(typeof module==='object'&&module.exports) module.exports=api; else root.FFModel=api;
 }(typeof window==='object'?window:this));
 
