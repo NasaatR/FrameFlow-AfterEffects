@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  const VERSION = '2.5.6';
+  const VERSION = '2.5.7';
   const defaults = {version:4, language:'en', theme:'dark', font:'system', fontSize:12, rowHeight:32, spacing:3, labelWidth:226, radius:6, accent:'#d7d7d7', motion:false, snap:true, autoRefresh:true, poll:1800, frames:12, mode:'offset', scope:'auto', compMarkers:false, mediaPolicy:'skip', depth:0, labelFilter:'off', labelIds:[], skipLocked:false, skipDisabled:false, skipUnsupported:false, skipProtected:false, rememberContext:false, units:'timecode', showKinds:true, contrast:'normal', quickSteps:[1,2,5,10,12,24,48]};
   const sliderRanges = {depth:[0,10], fontSize:[11,16], rowHeight:[30,58], spacing:[0,12], labelWidth:[150,340], radius:[0,12], poll:[1000,5000], frames:[1,120]};
   const ranges = {depth:[-1,1000],fontSize:[8,48], rowHeight:[20,160], spacing:[0,64], labelWidth:[100,800], radius:[0,48], poll:[250,60000], frames:[1,1000000]};

@@ -15,6 +15,7 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
   try{
     const context=await browser.newContext({viewport:{width:360,height:290},reducedMotion:'reduce'}),page=await context.newPage(),pageErrors=[];
     page.on('pageerror',e=>pageErrors.push(e.message));
+    page.on('console',m=>{if(m.type()==='error')pageErrors.push('console: '+m.text());});
     const host=fixture();host.comp.name='Edit · long composition title';host.comp.items[0].name='Title / animation';host.comp.items[1].name='Scene 02 · animation';host.comp.items[0].inPoint=0;host.comp.items[0].outPoint=2;host.comp.items[1].inPoint=6;host.comp.items[1].outPoint=8;
     let heldPreview=null,holdPreviews=false;await page.exposeFunction('__ffHostEval',script=>{if(holdPreviews&&script.includes(encodeURIComponent('"preview":true')))return new Promise(resolve=>{heldPreview=()=>resolve(vm.runInContext(script,host.ctx));});return vm.runInContext(script,host.ctx);});
     await page.addInitScript(()=>{window.__adobe_cep__={getSystemPath:()=>'/test/FrameFlow',evalScript(script,cb){window.__ffHostEval(script).then(cb);},getHostEnvironment:()=>JSON.stringify({appSkinInfo:{panelBackgroundColor:{color:{red:24,green:24,blue:26}}}})};});

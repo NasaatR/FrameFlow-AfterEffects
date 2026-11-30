@@ -2,7 +2,7 @@
 
 Компактная CEP 12 панель команд времени для Adobe After Effects 25.x–27.x.
 
-**[English documentation](README.md)** · [Changelog](CHANGELOG.md) · [Навигация и архитектура](HANDOFF.md) · [План развития](ROADMAP_RU.md)
+**[English documentation](README.md)** · **[Интерактивное демо (PREVIEW.html)](PREVIEW.html)** · [Changelog](CHANGELOG.md) · [Навигация и архитектура](HANDOFF.md) · [План развития](ROADMAP_RU.md)
 
 ## Назначение
 
@@ -49,21 +49,21 @@ FrameFlow оставляет нативный таймлайн After Effects е�
 ## Установка и сборка
 
 **Установка в After Effects:**
-1. Закройте After Effects и распакуйте весь архив `FrameFlow_AE_2.5.6.zip`.
+1. Закройте After Effects и распакуйте весь архив `FrameFlow_AE_2.5.7.zip`.
 2. Запустите `install/Install-Windows.cmd` или `install/Install-macOS.command` (делает бэкап предыдущей версии и включает неподписанные CEP 12 панели для текущего пользователя).
-3. Откройте **Window → Extensions (Legacy) → FrameFlow 2.5** и проверьте в **Report**: версия `2.5.6`, загрузчик `ready`, ядро `2.5.6`.
+3. Откройте **Window → Extensions (Legacy) → FrameFlow 2.5** и проверьте в **Report**: версия `2.5.7`, загрузчик `ready`, ядро `2.5.7`.
 
 **Команды разработки (Node ≥ 20, Python 3):**
 ```sh
 node tools/build.cjs                             # Собрать ES3-хост (extension/jsx/host.jsx)
-node tools/check.cjs                             # Проверить ES3 + 326 юнит/host/DOM тестов
+node tools/check.cjs                             # Проверить ES3 + 327 юнит/host/DOM тестов
 node tools/preview.cjs                           # Пересобрать автономное демо PREVIEW.html
 python3 tools/package.py --output-dir artifacts  # Проверить и собрать релизный ZIP + хэши
 ```
 
 ## Проверенные проверки
 
-- **Автотесты и ES3 (`node tools/check.cjs`):** строгая проверка Acorn ES3 для `extension/jsx/host.jsx` и `src/**/*.jsxinc`, юнит/host/DOM симуляции, diff/merge снимков, раскладо-независимые клавиши и жизненный цикл слушателей (`326` тестов).
+- **Автотесты и ES3 (`node tools/check.cjs`):** строгая проверка Acorn ES3 для `extension/jsx/host.jsx` и `src/**/*.jsxinc`, юнит/host/DOM симуляции, diff/merge снимков, перевод ошибок EN/RU, раскладо-независимые клавиши и жизненный цикл слушателей (`327` тестов).
 - **Chromium и доступность (`tools/browser-check.cjs`):** `31` проверка в headless Chromium с имитацией AE на `320×280`, `360×290`, `650×290`, `820×560`, включая русскую раскладку, палитру команд (`48 px` при `320×280`), живой предпросмотр Paste Merge/Diff, контраст `R=G=B` (`≥ 4.5:1` текст, `≥ 3:1` границы контролов), цели `≥ 24 px`, вкладки WAI-ARIA, фокус поповера и прокрутку Справки.
 - **Сборка пакета (`tools/package.py`):** проверка манифеста (`AEFT [25.0,27.99.99]`, `CSXS 12.0`), хэшей `CHECKSUMS.sha256` и целостности ZIP (`VERIFICATION.json`).
 - **Открытая проверка в реальном AE:** живая работа в AE 25–27 на Windows/macOS, нативный Undo/Redo, реальный буфер обмена и установщики проверяются отдельно по [чеклисту приёмки](docs/AE_SMOKE_TEST_RU.md).

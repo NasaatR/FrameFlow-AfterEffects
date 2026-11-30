@@ -1,12 +1,22 @@
 # FrameFlow AE 2.5
 
-Compact CEP 12 timeline command panel for Adobe After Effects 25.x–27.x.
+[![Validate and package FrameFlow](https://github.com/NasaatR/FrameFlow-AfterEffects/actions/workflows/validate.yml/badge.svg)](https://github.com/NasaatR/FrameFlow-AfterEffects/actions/workflows/validate.yml)
+![Version](https://img.shields.io/badge/version-2.5.7-171717)
+![Target](https://img.shields.io/badge/After%20Effects-25.x%E2%80%9327.x%20%C2%B7%20CEP%2012-292929)
+![UI](https://img.shields.io/badge/UI-Monochrome%20R%3DG%3DB%20%C2%B7%20WCAG%202.2%20AA-292929)
 
-**[Инструкция на русском](README_RU.md)** · [Changelog](CHANGELOG.md) · [Handoff & Architecture](HANDOFF.md) · [KBar Setup](docs/KBAR.md)
+Compact CEP 12 timeline command panel for Adobe After Effects 25.x–27.x (menu title **FrameFlow 2.5**, current release **2.5.7**).
+
+**[Инструкция на русском](README_RU.md)** · **[Interactive Browser Demo](PREVIEW.html)** · [Changelog](CHANGELOG.md) · [Handoff & Architecture](HANDOFF.md) · [KBar Setup](docs/KBAR.md)
 
 ## Overview
 
 FrameFlow keeps the native After Effects timeline as the single source of truth while giving motion designers one-click directional shifts, gap closing, interval edits, arrangement layouts, and precomp conflict inspection around the AE playhead (`CTI`). No duplicate timeline, layer list, network calls, or runtime dependencies are installed on the artist workstation.
+
+## Interactive Preview & Visual Verification
+
+- **[PREVIEW.html](PREVIEW.html):** Self-contained single-file browser demo of the real panel UI (`2.5.7`, no After Effects required) for testing Dark/Light monochrome themes, `Ctrl/Cmd+K` Command Palette, smart step expressions, and Settings snapshot diffing offline.
+- **Headless Chromium Captures (`tools/browser-check.cjs`):** Runs `31` automated layout, focus, and contrast checks across `320×280`, `360×290`, `650×290`, and `820×560` viewports (including `48 px` font stress tests and Russian localization) and writes `11` verification screenshots (`main-dark.png`, `main-russian.png`, `plan-dark.png`, `arrange-policy.png`, `arrange-plan.png`, `arrange-russian.png`, `hierarchy-conflicts.png`, `settings-light.png`, `settings-wide-dark.png`, `accent-popover-dark.png`, `custom-commands-russian.png`) into `artifacts/` (also uploaded by CI).
 
 ## Features
 
@@ -28,9 +38,11 @@ FrameFlow keeps the native After Effects timeline as the single source of truth 
 | **Save current / pasted as defaults** | Local baseline | Stores custom local defaults (`frameflow.customDefaults.v1`); slider double-click, tab resets (with modified counters), and `Factory defaults` immediately reflect them |
 | **Export / Factory defaults** | Baseline backup / reset | Exports active defaults JSON or restores built-in factory values |
 
+**Copy / Paste workflow:** Pasting a full snapshot or a partial JSON snippet (such as `{"frames": 24, "spacing": 0}`) opens a live pre-flight diff summary before applying. Partial payloads automatically default to **Merge changed** (leaving unrelated preferences intact), while full snapshots or explicit **Replace all** apply the entire schema cleanly; pressing `Esc` on invalid JSON clears the bad draft without closing Settings.
+
 ## Shortcuts & Controls
 
-*(Action shortcuts bind physical keys and work identically in both English and Russian keyboard layouts.)*
+*(Action shortcuts bind physical `KeyboardEvent.code` keys and work identically in both English and Russian keyboard layouts.)*
 
 | Input | Action |
 | --- | --- |
@@ -49,21 +61,24 @@ FrameFlow keeps the native After Effects timeline as the single source of truth 
 ## Install & Build
 
 **Install in After Effects:**
-1. Quit After Effects and extract the full `FrameFlow_AE_2.5.6.zip` archive.
+1. Quit After Effects and extract the full `FrameFlow_AE_2.5.7.zip` archive.
 2. Run `install/Install-Windows.cmd` or `install/Install-macOS.command` (backs up prior versions and enables CEP 12 unsigned panels for the current account).
-3. Launch AE and open **Window → Extensions (Legacy) → FrameFlow 2.5**. Verify panel `2.5.6`, kernel `2.5.6`, and `ready` in **Report**.
+3. Launch AE and open **Window → Extensions (Legacy) → FrameFlow 2.5**. Verify panel `2.5.7`, kernel `2.5.7`, and `ready` in **Report**.
 
 **Local Maintainer Commands (Node ≥ 20, Python 3):**
 ```sh
 node tools/build.cjs                             # Compile ES3 host (extension/jsx/host.jsx)
-node tools/check.cjs                             # Run Acorn ES3 gate + 326 unit/host/DOM tests
+node tools/check.cjs                             # Run Acorn ES3 gate + 327 unit/host/DOM tests
 node tools/preview.cjs                           # Rebuild standalone demo PREVIEW.html
+node tools/browser-check.cjs                     # Run 31 Chromium UI/a11y checks + screenshots
 python3 tools/package.py --output-dir artifacts  # Verify & package release ZIP + checksums
 ```
 
 ## Verified Checks
 
-- **Automated source & simulated runtime (`node tools/check.cjs`):** Strict Acorn ES3 + reserved-identifier check on `extension/jsx/host.jsx`, `src/*.jsxinc`, and `src/commands/*.jsxinc`; pure timing math, host/nested/label/interval/arrange simulations, listener lifecycle, snapshot diff/merge, physical shortcuts, and simulated DOM (`326` tests).
-- **Browser UI & accessibility (`tools/browser-check.cjs`):** Headless Chromium checks (`31` checks) against simulated AE/CEP transport across `320×280`, `360×290`, `650×290`, and `820×560` viewports, EN/RU localization, RU-layout shortcuts, Command Palette (`320×280` at `48 px` font), live Paste Merge/Diff, `R=G=B` contrast (`≥ 4.5:1` text, `≥ 3:1` control borders), `≥ 24 px` targets, WAI-ARIA tabs, popover focus, keyboard-scrollable Help, and snapshot promote/restore flows.
-- **Packaging (`tools/package.py`):** Manifest version/range (`AEFT [25.0,27.99.99]`, `CSXS 12.0`), checksum integrity (`CHECKSUMS.sha256`), and installable ZIP round-trip check. See [VERIFICATION.json](VERIFICATION.json).
-- **Open native host checks:** Live execution inside After Effects 25–27 on Windows/macOS, native Undo/Redo, OS clipboard integration, and OS installers require manual host verification via [docs/AE_SMOKE_TEST_RU.md](docs/AE_SMOKE_TEST_RU.md).
+| Layer | Command | Scope & Status |
+| --- | --- | --- |
+| **Source, ES3 & Runtime** | `node tools/check.cjs` | Strict Acorn ES3 + reserved-identifier check (`extension/jsx/host.jsx`, `src/**/*.jsxinc`), pure timing math, host/nested/label/interval/arrange simulations, listener lifecycle, snapshot diff/merge, i18n parity, and simulated DOM (`327` passed, `0` failed) |
+| **Chromium UI & WCAG 2.2 AA** | `node tools/browser-check.cjs` | Headless Chromium (`31` passed, `0` failed, `0` console/page errors) across `320×280`, `360×290`, `650×290`, `820×560`, EN/RU, RU-layout shortcuts, Command Palette (`320×280` at `48 px` font), Paste Merge/Diff, `R=G=B` contrast (`≥ 4.5:1` text, `≥ 3:1` borders), `≥ 24 px` targets, WAI-ARIA tabs, popover focus, and Help scroll |
+| **Package & Checksums** | `python3 tools/package.py --output-dir artifacts` | Manifest version/range (`AEFT [25.0,27.99.99]`, `CSXS 12.0`), checksum integrity ([CHECKSUMS.sha256](CHECKSUMS.sha256)), installable ZIP round-trip, and tracked report ([VERIFICATION.json](VERIFICATION.json)) |
+| **Native After Effects** | Manual host check | Live execution inside AE 25–27 on Windows/macOS, native Undo/Redo, OS clipboard, and OS installers are verified separately via [docs/AE_SMOKE_TEST_RU.md](docs/AE_SMOKE_TEST_RU.md) |

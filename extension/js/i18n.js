@@ -94,7 +94,10 @@ var FFText = (function () {
         ["Enter a gray tone 118–255 or #RRGGBB.","Введите тон серого 118–255 или #RRGGBB."],
         ["Enter gray 118–255, #RRGGBB, rgb(...), or hsl(...).","Введите серый 118–255, #RRGGBB, rgb(...) или hsl(...)."],
         ["Unsupported appearance file.","Неподдерживаемый файл внешнего вида."],
-        ["Invalid settings format.","Неверный формат настроек."]
+        ["Invalid settings format.","Неверный формат настроек."],
+        ["Key labels: choose unique numbers from 0 to 16.","Метки ключей: выберите уникальные номера от 0 до 16."],
+        ["Interval operations require a preview before applying.","Для операций с интервалом требуется предпросмотр перед применением."],
+        ["Key labels updated.","Метки ключей обновлены."]
     );
     function message(value, language) {
         var text = String(value), code = language === "ru" ? "ru" : "en";

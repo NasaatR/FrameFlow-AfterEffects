@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.7
+
+- **I18n Parity & Diagnostics (`extension/js/i18n.js`):** Add missing EN/RU translations for `Key labels: choose unique numbers from 0 to 16.` (preventing partial-Cyrillic text in English mode), `Interval operations require a preview before applying.`, and `Key labels updated.`.
+- **Test Determinism & Browser Error Gating (`tests/ui-dom.cjs`, `tests/frontend.cjs`, `tools/browser-check.cjs`):** Replace fixed `250–300 ms` `setTimeout` waits racing the `220 ms` `persist()` debounce with deterministic `h.until(...)` checks, capture `console.error` alongside `pageerror` in headless Chromium, and add EN/RU i18n parity regression coverage (`327` unit/DOM/host tests + `31` Chromium checks).
+- **Documentation & Release Lock:** Final polish across `README.md` (badges, `PREVIEW.html` interactive demo notes, Settings snapshot copy/paste workflow, and Verified Checks table), `README_RU.md`, `HANDOFF.md`, `ROADMAP_RU.md`, `docs/STATUS.md`, and `docs/AE_SMOKE_TEST_RU.md`, packaged as verified `FrameFlow_AE_2.5.7.zip`.
+
 ## 2.5.6
 
 - **Quick Command Palette (`Ctrl/Cmd+K` or `/`) & Layout-Independent Shortcuts (`extension/js/panel.js`, `extension/css/panel.css`, `extension/index.html`):**

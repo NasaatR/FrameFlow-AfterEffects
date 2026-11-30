@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
-  <title>FrameFlow 2.5.6 — Demo without AE</title><style>:root {
+  <title>FrameFlow 2.5.7 — Demo without AE</title><style>:root {
   color-scheme: dark;
   --bg: #171717;
   --surface: #212121;
@@ -2470,7 +2470,7 @@ label.setting-row:hover {
   <symbol id="i-comp" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/></symbol>
 </defs></svg>
 <main id="app">
-<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><h1 class="brand-title">FrameFlow</h1><span class="version">2.5.6</span></div><span id="connection" class="connection">No AE</span><div class="header-actions">
+<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><h1 class="brand-title">FrameFlow</h1><span class="version">2.5.7</span></div><span id="connection" class="connection">No AE</span><div class="header-actions">
 <button id="refresh" type="button" class="icon-button" aria-keyshortcuts="R" aria-label="Refresh from AE · R" data-label-en="Refresh from AE · R" data-label-ru="Обновить из AE · R"><svg aria-hidden="true"><use href="#i-refresh"/></svg></button><button id="open-settings" type="button" class="icon-button" aria-keyshortcuts="," aria-label="Settings" data-label-en="Settings" data-label-ru="Настройки"><svg aria-hidden="true"><use href="#i-settings"/></svg></button><button id="open-help" type="button" class="icon-button" aria-keyshortcuts="?" aria-label="Help" data-label-en="Help" data-label-ru="Справка"><svg aria-hidden="true"><use href="#i-help"/></svg></button></div></header>
 <div class="content">
 <div class="composition"><strong id="comp-name">No composition</strong>
@@ -2588,7 +2588,10 @@ var FFText = (function () {
         ["Enter a gray tone 118–255 or #RRGGBB.","Введите тон серого 118–255 или #RRGGBB."],
         ["Enter gray 118–255, #RRGGBB, rgb(...), or hsl(...).","Введите серый 118–255, #RRGGBB, rgb(...) или hsl(...)."],
         ["Unsupported appearance file.","Неподдерживаемый файл внешнего вида."],
-        ["Invalid settings format.","Неверный формат настроек."]
+        ["Invalid settings format.","Неверный формат настроек."],
+        ["Key labels: choose unique numbers from 0 to 16.","Метки ключей: выберите уникальные номера от 0 до 16."],
+        ["Interval operations require a preview before applying.","Для операций с интервалом требуется предпросмотр перед применением."],
+        ["Key labels updated.","Метки ключей обновлены."]
     );
     function message(value, language) {
         var text = String(value), code = language === "ru" ? "ru" : "en";
@@ -2607,7 +2610,7 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
 
 </script><script>(function (root) {
   'use strict';
-  const VERSION = '2.5.6';
+  const VERSION = '2.5.7';
   const defaults = {version:4, language:'en', theme:'dark', font:'system', fontSize:12, rowHeight:32, spacing:3, labelWidth:226, radius:6, accent:'#d7d7d7', motion:false, snap:true, autoRefresh:true, poll:1800, frames:12, mode:'offset', scope:'auto', compMarkers:false, mediaPolicy:'skip', depth:0, labelFilter:'off', labelIds:[], skipLocked:false, skipDisabled:false, skipUnsupported:false, skipProtected:false, rememberContext:false, units:'timecode', showKinds:true, contrast:'normal', quickSteps:[1,2,5,10,12,24,48]};
   const sliderRanges = {depth:[0,10], fontSize:[11,16], rowHeight:[30,58], spacing:[0,12], labelWidth:[150,340], radius:[0,12], poll:[1000,5000], frames:[1,120]};
   const ranges = {depth:[-1,1000],fontSize:[8,48], rowHeight:[20,160], spacing:[0,64], labelWidth:[100,800], radius:[0,48], poll:[250,60000], frames:[1,1000000]};
@@ -2934,7 +2937,7 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
 
 </script><script>(function(root) {
   'use strict';
-  const VERSION='2.5.6';
+  const VERSION='2.5.7';
   function uri(value) {return encodeURIComponent(value).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());}
   function encode(request) {return '$.global.FrameFlowCEP.dispatch("'+uri(JSON.stringify(request))+'")';}
   function problem(message,code,stage,op) {const e=Error(message);e.code=code;e.stage=stage;e.operation=op;return e;}
@@ -3075,7 +3078,7 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
 (function(root){
   'use strict';
   function create(){
-    const version=root.FFModel&&root.FFModel.VERSION||'2.5.6';
+    const version=root.FFModel&&root.FFModel.VERSION||'2.5.7';
     const s={version,token:'demo:1',compId:1,name:'Пример композиции',duration:12,frameDuration:1/24,displayStart:0,time:4,workStart:0,workDuration:12,environment:{ae:'Демо — AE не подключён',build:'—',os:'Browser'},layers:[{id:101,name:'Пример слоя',start:0,inPoint:0,outPoint:2,stretch:100,selected:false},{id:102,name:'Пример слоя 2',start:0,inPoint:6,outPoint:10,stretch:100,selected:false}]};
     function state(){return JSON.parse(JSON.stringify(s));}
     return {get busy(){return false;},get uncertain(){return false;},dispose(){},async call(r){

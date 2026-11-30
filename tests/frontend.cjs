@@ -107,3 +107,15 @@ test('diffSettings and parseImportedSettings support partial merge, replace, v2 
   for(const bad of [{},{version:5},{unknown:1}])assert.throws(()=>M.parseImportedSettings(bad,{base}));
 });
 
+test('i18n translates key-label validation, interval preview guard, and label fallback cleanly in both EN and RU',()=>{
+  const T=require('../extension/js/i18n.js');
+  let labelErr='';
+  try{M.validate({...M.defaults,labelIds:[1,1]});}catch(e){labelErr=e.message;}
+  assert.doesNotMatch(T.message(labelErr,'en'),/[А-Яа-яЁё]/);
+  assert.equal(T.message(labelErr,'en'),'Key labels: choose unique numbers from 0 to 16.');
+  assert.equal(T.message(labelErr,'ru'),'Метки ключей: выберите уникальные номера от 0 до 16.');
+  const intervalRu=T.message('Interval operations require a preview before applying.','ru');
+  assert.doesNotMatch(intervalRu,/[A-Za-z]/);
+  assert.equal(T.message('Key labels updated.','ru'),'Метки ключей обновлены.');
+});
+
