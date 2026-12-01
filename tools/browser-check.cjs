@@ -17,7 +17,7 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
     page.on('pageerror',e=>pageErrors.push(e.message));
     page.on('console',m=>{if(m.type()==='error')pageErrors.push('console: '+m.text());});
     const host=fixture();host.comp.name='Edit · long composition title';host.comp.items[0].name='Title / animation';host.comp.items[1].name='Scene 02 · animation';host.comp.items[0].inPoint=0;host.comp.items[0].outPoint=2;host.comp.items[1].inPoint=6;host.comp.items[1].outPoint=8;
-    let heldPreview=null,holdPreviews=false;await page.exposeFunction('__ffHostEval',script=>{if(holdPreviews&&script.includes(encodeURIComponent('"preview":true')))return new Promise(resolve=>{heldPreview=()=>resolve(vm.runInContext(script,host.ctx));});return vm.runInContext(script,host.ctx);});
+    let heldPreview=null,holdPreviews=false,heldRead=null,holdReads=false;await page.exposeFunction('__ffHostEval',script=>{if(holdPreviews&&script.includes(encodeURIComponent('"preview":true')))return new Promise(resolve=>{heldPreview=()=>resolve(vm.runInContext(script,host.ctx));});if(holdReads&&script.includes(encodeURIComponent('"op":"read"')))return new Promise(resolve=>{heldRead=()=>resolve(vm.runInContext(script,host.ctx));});return vm.runInContext(script,host.ctx);});
     await page.addInitScript(()=>{window.__adobe_cep__={getSystemPath:()=>'/test/FrameFlow',evalScript(script,cb){window.__ffHostEval(script).then(cb);},getHostEnvironment:()=>JSON.stringify({appSkinInfo:{panelBackgroundColor:{color:{red:24,green:24,blue:26}}}})};});
     await page.goto('file://'+path.join(root,'extension/index.html'));await page.waitForFunction(()=>document.getElementById('connection').textContent==='AE');
     const tool=async(owner,value)=>{
@@ -450,6 +450,29 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
       await page.locator('#restore-factory-defaults').click();
       await page.locator('#close-dialog').click();
       await page.setViewportSize({width:360,height:290});
+    });
+    await check('background focus sync produces zero DOM mutations or disabled-control flicker',async()=>{
+      await page.waitForTimeout(260);
+      await page.evaluate(()=>{
+        window.__ffSyncMutations=0;
+        window.__ffSyncObserver=new MutationObserver(records=>{window.__ffSyncMutations+=records.length;});
+        window.__ffSyncObserver.observe(document.documentElement,{attributes:true,childList:true,characterData:true,subtree:true});
+      });
+      holdReads=true;
+      await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+      const deadline=Date.now()+5000;
+      while(!heldRead){if(Date.now()>deadline)throw Error('No pending background read');await new Promise(resolve=>setTimeout(resolve,10));}
+      const midState=await page.evaluate(()=>({
+        ariaBusy:document.getElementById('app').getAttribute('aria-busy'),
+        dotBusy:document.getElementById('status-icon').classList.contains('busy'),
+        shiftDisabled:document.getElementById('after-plus').disabled,
+        mutations:window.__ffSyncMutations
+      }));
+      heldRead();heldRead=null;holdReads=false;
+      await page.waitForTimeout(50);
+      const afterMutations=await page.evaluate(()=>{window.__ffSyncObserver.disconnect();return window.__ffSyncMutations;});
+      assert.deepEqual(midState,{ariaBusy:'false',dotBusy:false,shiftDisabled:false,mutations:0});
+      assert.equal(afterMutations,0);
     });
     await check('no unhandled browser errors',async()=>assert.deepEqual(pageErrors,[]));await context.close();
   }finally{await browser.close();}

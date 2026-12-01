@@ -229,6 +229,41 @@
     dom.emptyText.hidden=!!state;
     syncStatusText();
   }
+  function normalizeError(cause){return cause&&cause.message?cause:new Error(typeof cause==='string'&&cause!=='undefined'?cause:t('AE returned no error description.','AE не передал описание ошибки.'));}
+  function recordRequestError(op,cause,readCompleted){
+    const e=normalizeError(cause);
+    connectionFailed=!!(bridge.needsReconnect||bridge.uncertain);
+    if(!readCompleted){readFailures++;state=null;}
+    U.text(dom.emptyText,D(e.message));
+    status(e.message,true);
+    log(op,(e.code?e.code+' / '+e.stage+' · ':'')+e.message);
+    lastReport=D(e.message)+(e.code?'\nCode: '+e.code+'\nStage: '+e.stage+'\nRequest: '+op:'')+(e.host?'\n'+JSON.stringify(e.host,null,2):'');
+  }
+  function backgroundRead(){
+    if(disposed||busy||connectionFailed)return Promise.resolve(null);
+    if(bgRefresh)return bgRefresh;
+    clearTimeout(pollTimer);
+    const hadState=!!state,hadError=dom.statusIcon.classList.contains('error');
+    const reading=(async()=>{
+      try{
+        const fresh=await bridge.call({op:'read'});
+        if(disposed)return null;
+        accept(fresh.state);
+        connectionFailed=false;readFailures=0;
+        if(!hadState||hadError)status(isDemo?t('Demo · AE disconnected','Демо · AE не подключён'):t('Synced with AE','Синхронизировано с AE'));
+        return fresh;
+      }catch(cause){
+        if(disposed)return null;
+        recordRequestError('read',cause,false);
+        return null;
+      }finally{
+        if(bgRefresh===reading)bgRefresh=null;
+        if(!disposed&&!busy){render();schedulePoll();}
+      }
+    })();
+    bgRefresh=reading;
+    return reading;
+  }
   async function request(data,quiet=false,expectedComp=null,expectedToken=null){
     if(disposed||busy)return null;
     if(data.op!=='read'&&!ready()){status(t('Click Refresh to connect to AE.','Нажмите «Обновить» для подключения к AE.'),true);return null;}
@@ -236,6 +271,16 @@
     const previewRevision=dialogRevision;if(data.op!=='read')closeTools();busy=true;clearTimeout(pollTimer);render();if(!quiet)status(data.op==='read'?t('Reading AE…','Читаем AE…'):t('Checking AE…','Проверяем AE…'));
     let readCompleted=false;
     try{
+      const inflight=bgRefresh;
+      if(inflight){
+        await inflight;
+        if(disposed)return null;
+        if(data.op!=='read'&&(!state||connectionFailed||bridge.uncertain)){
+          if(!statusRaw)status(t('Click Refresh to connect to AE.','Нажмите «Обновить» для подключения к AE.'),true);
+          return null;
+        }
+        if(expectedComp!==null&&state&&state.compId!==expectedComp)throw Error(t('Composition changed. Reopen this action in the intended composition.','Композиция сменилась. Откройте действие заново в нужной композиции.'));
+      }
       const live=!isDemo&&data.op==='offset'&&expectedToken===null&&expectedComp===null;
       const direct=live||!isDemo&&expectedToken!==null;
       let result;
@@ -267,14 +312,21 @@
         showPreview(result,retry);
       }
       return result;
-    }catch(cause){if(disposed)return null;const e=cause&&cause.message?cause:new Error(typeof cause==='string'&&cause!=='undefined'?cause:t('AE returned no error description.','AE не передал описание ошибки.'));connectionFailed=!!(bridge.needsReconnect||bridge.uncertain);if(!readCompleted){readFailures++;state=null;}U.text(dom.emptyText,D(e.message));status(e.message,true);log(data.op,(e.code?e.code+' / '+e.stage+' · ':'')+e.message);lastReport=D(e.message)+(e.code?'\nCode: '+e.code+'\nStage: '+e.stage+'\nRequest: '+data.op:'')+(e.host?'\n'+JSON.stringify(e.host,null,2):'');return null;}
+    }catch(cause){if(disposed)return null;recordRequestError(data.op,cause,readCompleted);return null;}
     finally{busy=false;if(!disposed){render();schedulePoll();}}
   }
-  let activeRefresh=null;
+  let activeRefresh=null,bgRefresh=null;
   function refresh(quiet=false){
-    if(quiet&&connectionFailed)return Promise.resolve(null);
+    if(quiet){
+      if(connectionFailed||busy)return activeRefresh||Promise.resolve(null);
+      if(bgRefresh)return bgRefresh;
+      const reading=backgroundRead();
+      activeRefresh=reading;
+      reading.finally(()=>{if(activeRefresh===reading)activeRefresh=null;});
+      return reading;
+    }
     if(busy)return activeRefresh||Promise.resolve(null);
-    const reading=request({op:'read'},quiet);
+    const reading=request({op:'read'},false);
     activeRefresh=reading;
     reading.finally(()=>{if(activeRefresh===reading)activeRefresh=null;});
     return reading;
@@ -331,7 +383,7 @@
       const match=typeof event.data==='string'&&/^Offset(Next|Before)(Plus|Moins)(Comp)?(\?)?$/.exec(event.data.trim());
       if(!match){status(t('Unknown FrameFlow KBar argument.','Неизвестный аргумент KBar для FrameFlow.'),true);return;}
       if(waiting)return;
-      if(busy&&activeRefresh&&state){
+      if((busy||bgRefresh)&&activeRefresh&&state){
         // Opening an already-loaded CEP panel can trigger a focus refresh.
         // Only wait for a read. Never queue a command behind an edit.
         const compId=state.compId;
@@ -387,7 +439,7 @@
     }
     return actions;
   }
-  function schedulePoll(){clearTimeout(pollTimer);if(disposed||document.hidden||connectionFailed||isDemo||!prefs.autoRefresh||!window.__adobe_cep__||!dom.offsetPlan.hidden)return;const delay=Math.min(30000,prefs.poll*Math.pow(2,Math.min(readFailures,5)));pollTimer=setTimeout(()=>{if(!busy&&!document.hidden&&dom.overlay.hidden&&!document.querySelector('input:focus'))refresh(true);else schedulePoll();},document.hasFocus()?delay:Math.max(3000,delay));}
+  function schedulePoll(){clearTimeout(pollTimer);if(disposed||busy||bgRefresh||document.hidden||connectionFailed||isDemo||!prefs.autoRefresh||!window.__adobe_cep__||!dom.offsetPlan.hidden)return;const delay=Math.min(30000,prefs.poll*Math.pow(2,Math.min(readFailures,5)));pollTimer=setTimeout(()=>{if(!busy&&!bgRefresh&&!document.hidden&&dom.overlay.hidden&&!document.querySelector('input:focus'))refresh(true);else schedulePoll();},document.hasFocus()?delay:Math.max(3000,delay));}
   function safe(fn){return (...args)=>{try{return Promise.resolve(fn(...args)).catch(e=>status(e.message,true));}catch(e){status(e.message,true);}};}
   function closeTools(restoreFocus=false){
     if(!toolGroup)return;
@@ -1706,7 +1758,7 @@
     const onFocus=()=>{
       const now=Date.now();
       if(now-lastFocusRefresh<FOCUS_COOLDOWN_MS)return;
-      if(!busy&&dom.overlay.hidden&&dom.offsetPlan.hidden){lastFocusRefresh=now;refresh(true);}
+      if(!busy&&!bgRefresh&&dom.overlay.hidden&&dom.offsetPlan.hidden){lastFocusRefresh=now;refresh(true);}
     };
     const onUnload=()=>{
       disposed=true;clearTimeout(pollTimer);clearTimeout(saveTimer);

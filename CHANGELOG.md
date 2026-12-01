@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.5.9
+
+- **Dock UI Hierarchy & Visual Polish (`extension/css/panel.css`):**
+  - Replace individual heavy-bordered Scope and Mode boxes with calm recessed segmented tracks; keep all 5 shift modes (`Layers + Keys`, `In/Out`, `Layers`, `Keys`, `Sel. Keys`) on one crisp line down to `320 px` without two-line wrapping.
+  - Slim the frame stepper (`− [N] +`), slider rail, and topbar icons, and restyle Quick Step / time preset chips without inactive box outlines.
+  - Frame `Before cursor` / `After cursor` shift buttons as the clear primary focal deck, calm the bottom utility row (`Close Gap`, `Preview`, `Time`, `Arrange`) into a low-profile ghost toolbar, and add responsive breathing room (`@media (min-height: 360px)`) for taller docked panels while preserving zero-scroll fit at `360×290` and `320×280`.
+
+## 2.5.8
+
+- **Flicker-Free Background Sync (`extension/js/panel.js`):** Separate silent background polling and `focus` refreshes (`backgroundRead()`) from foreground `busy` state so periodic AE sync no longer toggles `aria-busy`, pulses `#status-icon`, or disables all controls (`opacity: 0.38`) every 1.8–3 s.
+- **Click-During-Sync Handoff & Error Recovery (`extension/js/panel.js`):** Foreground actions clicked while a background read is in flight now wait seamlessly for the in-flight single-flight read instead of being swallowed on focus or colliding in RPC, and silent sync clears stale error status automatically once a composition becomes active again.
+- **Regression Coverage (`tests/ui-dom.cjs`, `tools/browser-check.cjs`):** Add automated DOM/RPC tests for flicker-free background sync, click-during-sync handoff, and error recovery, plus a Chromium `MutationObserver` check confirming zero DOM mutations during unchanged background sync.
+
 ## 2.5.7
 
 - **I18n Parity & Diagnostics (`extension/js/i18n.js`):** Add missing EN/RU translations for `Key labels: choose unique numbers from 0 to 16.` (preventing partial-Cyrillic text in English mode), `Interval operations require a preview before applying.`, and `Key labels updated.`.

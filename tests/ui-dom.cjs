@@ -917,3 +917,67 @@ test('Wave 4 RU-layout physical shortcuts, Quick Command Palette, Paste Merge/Di
     h.dispose();
   }
 });
+
+test('silent background sync avoids UI busy/disabled flicker and hands off cleanly to user clicks',async()=>{
+  const f=hostScene();
+  let holdReads=false,heldRead=null,readCalls=0,offsetCalls=0;
+  const h=harness(f,{
+    fresh:true,
+    transport(script,cb){
+      const isRead=script.includes(encodeURIComponent('"op":"read"'));
+      const isOffset=script.includes(encodeURIComponent('"op":"offset"'));
+      if(isRead)readCalls++;
+      if(isOffset)offsetCalls++;
+      const run=()=>vm.runInContext(script,f.ctx);
+      if(holdReads&&isRead){heldRead=()=>cb(run());return;}
+      setTimeout(()=>cb(run()),0);
+    }
+  });
+  try{
+    await h.settle();
+    const initialReads=readCalls;
+    holdReads=true;
+    h.focus();
+    await h.until(()=>!!heldRead);
+    assert.equal(readCalls,initialReads+1);
+    // While silent background sync is in flight, no busy state or control dimming occurs
+    assert.equal(h.$('app').getAttribute('aria-busy'),'false');
+    assert.equal(h.$('status-icon').classList.contains('busy'),false);
+    for(const id of ['after-plus','before-minus','gap','refresh','frames','frame-slider','preview-plan']){
+      assert.equal(h.$(id).disabled,false,id+' should stay enabled during background sync');
+    }
+    assert.equal(h.$('scope').querySelector('[data-scope="auto"]').disabled,false);
+    assert.equal(h.$('mode').querySelector('[data-mode="offset"]').disabled,false);
+    // Local controls remain responsive while background read is in flight
+    h.document.querySelector('[data-step="24"]').click();
+    assert.equal(h.$('frames').value,'24');
+    // Clicking an AE command during an in-flight background read queues cleanly without dropping or colliding
+    h.$('after-plus').click();
+    assert.equal(h.$('app').getAttribute('aria-busy'),'true');
+    assert.equal(offsetCalls,0);
+    // Second click while waiting is ignored (single-flight protection)
+    h.$('after-plus').click();
+    const release=heldRead;heldRead=null;holdReads=false;
+    release();
+    await h.settle();
+    assert.equal(offsetCalls,1);
+    assert.equal(f.groups(),1);
+    assert.match(h.$('status').textContent,/Done/);
+    assert.equal(h.$('app').getAttribute('aria-busy'),'false');
+    // Background sync recovers cleanly after a transient missing-comp error and clears the error dot
+    const comp=f.comp;
+    f.ctx.app.project.activeItem=null;
+    await new Promise(r=>setTimeout(r,260));
+    h.focus();
+    await h.until(()=>h.$('after-plus').disabled===true);
+    assert.equal(h.$('status-icon').classList.contains('error'),true);
+    f.ctx.app.project.activeItem=comp;
+    await new Promise(r=>setTimeout(r,260));
+    h.focus();
+    await h.until(()=>h.$('after-plus').disabled===false);
+    assert.equal(h.$('status-icon').classList.contains('error'),false);
+    assert.match(h.$('status').textContent,/Synced with AE/);
+  }finally{
+    h.dispose();
+  }
+});

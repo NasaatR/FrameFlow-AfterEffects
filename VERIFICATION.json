@@ -1,13 +1,13 @@
 {
   "product": "FrameFlow AE",
-  "version": "2.5.7",
-  "checkedAt": "2026-11-30T03:17:30.952488+00:00",
+  "version": "2.5.9",
+  "checkedAt": "2026-11-30T15:54:47.315190+00:00",
   "sourceRef": "local working tree before publication",
   "target": "After Effects 25.x–27.x / CEP 12 / Windows and macOS",
   "checks": {
     "tests": {
-      "tests": 327,
-      "pass": 327,
+      "tests": 328,
+      "pass": 328,
       "fail": 0,
       "skipped": 0,
       "cancelled": 0
@@ -16,7 +16,7 @@
     "hostSyntax": [
       {
         "file": "extension/jsx/host.jsx",
-        "sha256": "4be2cf37bb139646f40a03a78a2753be3e87626021fe085e94c7698798e9b7f4",
+        "sha256": "42b6d700b32ca910423d9ac4a3e3b5ef92080fe5947a5a01de57057e8ade52f1",
         "parser": "Acorn 8.19.0",
         "options": {
           "ecmaVersion": 3,
@@ -32,7 +32,7 @@
       },
       {
         "file": "src/commands/arrange.jsxinc",
-        "sha256": "4df4d5294160f952321f704790079f2d61f49023e2015e82ade1cbd205c8b787",
+        "sha256": "fc42a7dd1bb05286bd31530845a205f9d324459f75c6ed1e20e450c562c9640f",
         "parser": "Acorn 8.19.0",
         "options": {
           "ecmaVersion": 3,
@@ -48,7 +48,7 @@
       },
       {
         "file": "src/commands/gap.jsxinc",
-        "sha256": "6b67916688354d51c2789f17dc6a1d0e8282e3b9d123c2d362d86dea2950b9b9",
+        "sha256": "ebcb4686d943cb6fd32dac9751cea2d2e3556be618ca8de81352a09439c722e5",
         "parser": "Acorn 8.19.0",
         "options": {
           "ecmaVersion": 3,
@@ -64,7 +64,7 @@
       },
       {
         "file": "src/commands/interval.jsxinc",
-        "sha256": "045667cdc9afdc6b57b0751c1c071d120dd1be03cf2030bf89664c3135ce84a2",
+        "sha256": "a5537a1a6e56c7176ac5897e37f7fa4bb30d55ca2a529d691d4d8d62a172bd75",
         "parser": "Acorn 8.19.0",
         "options": {
           "ecmaVersion": 3,
@@ -80,7 +80,7 @@
       },
       {
         "file": "src/commands/move.jsxinc",
-        "sha256": "7cc690ce6d8a60427c2abc70b473785ccb747c625e6c243bb0b8ca2ee56c85aa",
+        "sha256": "fdad0a6b8bb825ab7ef25d2aa8d5b3fd29bd32520342cb7bc118824a6cef63a9",
         "parser": "Acorn 8.19.0",
         "options": {
           "ecmaVersion": 3,
@@ -96,7 +96,7 @@
       },
       {
         "file": "src/commands/offset.jsxinc",
-        "sha256": "bcde409ec6111e78d3ad36a2ee52f1d992a90438c32dcfec51ea2033d493e4e1",
+        "sha256": "e8dfa9890ff804eb11fd15129eeb2cfccd753118febd6d75257f3071689e1894",
         "parser": "Acorn 8.19.0",
         "options": {
           "ecmaVersion": 3,
@@ -112,7 +112,7 @@
       },
       {
         "file": "src/core.jsxinc",
-        "sha256": "89dfd63db865f6acbc600c6921f79af6ffbd38efdbf1f7132b221780aea3fd50",
+        "sha256": "ee9ba476920cf8f2a4d936c84908290ec30772714732779ba9174edfe4b08b9d",
         "parser": "Acorn 8.19.0",
         "options": {
           "ecmaVersion": 3,
@@ -128,7 +128,7 @@
       },
       {
         "file": "src/marker-reference.jsxinc",
-        "sha256": "511089dc23e10e58ef84b7322f301ec1f814dc04d0e8f807d6b22b0ce38db6b8",
+        "sha256": "0a9fd9c8aa73dfcb24e9a85cad987569fdf26c22f93d1590a81b4fa27b514ca5",
         "parser": "Acorn 8.19.0",
         "options": {
           "ecmaVersion": 3,
@@ -144,7 +144,7 @@
       },
       {
         "file": "src/nested-offset.jsxinc",
-        "sha256": "076be0d2106bf268c768f48efb3421e1776a09ded4def8065cdb1e9281a88718",
+        "sha256": "d47d2d2602ff8d8b3e0fe933fc485cecc29e530d764a5ca3e3372c31268163e6",
         "parser": "Acorn 8.19.0",
         "options": {
           "ecmaVersion": 3,
@@ -160,7 +160,7 @@
       },
       {
         "file": "src/panel-host.jsxinc",
-        "sha256": "8eb7ec7a5ec6172b7740a7098a8ae5d741e86f458114768d20afcb1cfa0434f6",
+        "sha256": "9e54ab2c17e24251b1df0011db12a63368a3c0eee542511307bc02202763c5ea",
         "parser": "Acorn 8.19.0",
         "options": {
           "ecmaVersion": 3,
@@ -176,7 +176,7 @@
       },
       {
         "file": "src/time-tools.jsxinc",
-        "sha256": "495da1d3a63b83d8683517be0f82dffb488e0096fd71d0677922d2358d6177c9",
+        "sha256": "6dfd77d560556e98c0a51fa371accf45fe94b4be250206e4cd427682801f9d61",
         "parser": "Acorn 8.19.0",
         "options": {
           "ecmaVersion": 3,
@@ -192,7 +192,7 @@
       },
       {
         "file": "tests/native/After-minus-five.jsx",
-        "sha256": "b30283caa6e83a8c1b24769905611d796e7d481fce34063063e091056b3b7a21",
+        "sha256": "e2915d106e4d581ec192e4449c09c24f174eff528eba2f156bac237a83a1794d",
         "parser": "Acorn 8.19.0",
         "options": {
           "ecmaVersion": 3,
@@ -213,208 +213,33 @@
     "actualAE_CEP": "not_run: no actual AE connection",
     "actualClipboard": "not_run: DOM/API simulations only",
     "actualWindowsMacOSInstallers": "not_run: source and shell syntax only",
-    "realBrowserLayout": {
-      "version": "2.5.7",
-      "sourceRef": "local",
-      "engine": "Chromium",
-      "host": "simulated AE/CEP fixture; no actual Adobe connection",
-      "checks": [
-        {
-          "name": "English default and reduced controls",
-          "status": "pass"
-        },
-        {
-          "name": "all main commands fit the default 360x290 panel",
-          "status": "pass"
-        },
-        {
-          "name": "no horizontal overflow at 320",
-          "status": "pass"
-        },
-        {
-          "name": "no horizontal overflow at 360",
-          "status": "pass"
-        },
-        {
-          "name": "no horizontal overflow at 650",
-          "status": "pass"
-        },
-        {
-          "name": "20 frame edits retain segmented button nodes and avoid global style/HTML mutations",
-          "status": "pass"
-        },
-        {
-          "name": "preview is read-only and Apply executes the captured plan once",
-          "status": "pass"
-        },
-        {
-          "name": "changed AE cursor rejects the captured plan without writing",
-          "status": "pass"
-        },
-        {
-          "name": "Time buttons open an explicit interval policy before read-only preview",
-          "status": "pass"
-        },
-        {
-          "name": "a dismissed slow preview never replaces a newer dialog or writes a scene",
-          "status": "pass"
-        },
-        {
-          "name": "Arrange policies preview without writing and show per-layer shifts",
-          "status": "pass"
-        },
-        {
-          "name": "Sequence zero gap validates its draft and applies in explicit reverse order",
-          "status": "pass"
-        },
-        {
-          "name": "language changes settings and main immediately and survives reopen",
-          "status": "pass"
-        },
-        {
-          "name": "large Russian text and settings fit 320x280 without horizontal overflow",
-          "status": "pass"
-        },
-        {
-          "name": "Russian Arrange dialog with large text fits 320x280 and keeps keyboard focus",
-          "status": "pass"
-        },
-        {
-          "name": "long mode labels and maximum frame step do not overflow",
-          "status": "pass"
-        },
-        {
-          "name": "compact scope and mode buttons fit and tool groups stay in-flow",
-          "status": "pass"
-        },
-        {
-          "name": "theme text contrast meets 4.5 to 1",
-          "status": "pass"
-        },
-        {
-          "name": "invalid frame drafts still allow a read-only gap preview",
-          "status": "pass"
-        },
-        {
-          "name": "offset hierarchy and label selection fit a narrow panel and leave AE unchanged",
-          "status": "pass"
-        },
-        {
-          "name": "favorites and In/Out + Keys stay reachable at 320 px",
-          "status": "pass"
-        },
-        {
-          "name": "key-order conflicts offer a checked skip at 320 px without editing the scene",
-          "status": "pass"
-        },
-        {
-          "name": "a catalogue-only toolbar command inherits theme and captured-plan application",
-          "status": "pass"
-        },
-        {
-          "name": "a catalogue-only button group localizes and stays usable at narrow widths",
-          "status": "pass"
-        },
-        {
-          "name": "settings show two columns on a wide panel, with neutral colors and exact values",
-          "status": "pass"
-        },
-        {
-          "name": "active buttons use full text color and dialog motion keyframes apply when enabled",
-          "status": "pass"
-        },
-        {
-          "name": "double-click slider reset, unbounded sizes, switches, accent popover and copy/paste/promote settings work in Chromium",
-          "status": "pass"
-        },
-        {
-          "name": "Wave 2 Align Center, Arrange smart units, color formats, shortcuts, and extreme 320px stress test work in Chromium",
-          "status": "pass"
-        },
-        {
-          "name": "Wave 3 WCAG 2.2 AA contrast, 24px targets, WAI-ARIA tabs, popover focus, Help scroll and 320px reflow pass",
-          "status": "pass"
-        },
-        {
-          "name": "Wave 4 RU-layout shortcuts, Command Palette (320px 48px), and live Paste Merge/Diff work in Chromium",
-          "status": "pass"
-        },
-        {
-          "name": "no unhandled browser errors",
-          "status": "pass"
-        }
-      ],
-      "screenshots": [
-        "main-dark.png",
-        "plan-dark.png",
-        "arrange-policy.png",
-        "arrange-plan.png",
-        "settings-light.png",
-        "main-russian.png",
-        "arrange-russian.png",
-        "hierarchy-conflicts.png",
-        "custom-commands-russian.png",
-        "settings-wide-dark.png",
-        "accent-popover-dark.png"
-      ],
-      "sourceHashes": {
-        "extension/index.html": "786b9ed2d737b53893594bb37f33f596defe3293de15572a6263d6c81fdbf6e5",
-        "extension/css/panel.css": "7aa197a2918f2eeb33b6343a1d3380161dbc540211d747fd014a534e515d1b2c",
-        "extension/js/bridge.js": "84d1b08993a62c278250028bc4c677d3e8fe26b0f2689a355a2164a3d262211c",
-        "extension/js/commands.js": "a8cbbc9a7e83fb45b2bd128091fe28da0fbcd7a0b2ef3ffd36f3c817eb7d797f",
-        "extension/js/demo.js": "6f31377dbd2c57b06bf11b8374d13811f28a99ede25ae281c79622e990c9329e",
-        "extension/js/i18n.js": "23d432463a8815a0ed46a2edcea04699fcc48d49f6836179434271f46e3ea5de",
-        "extension/js/model.js": "a1c52fc832f1db28b75af890c06174a9d2bc822718843a753bd2d2d65a2c0f16",
-        "extension/js/panel.js": "900c39bd47391ba6da1eeef326535744d860bc99b65135009ec68279d9b14b81",
-        "extension/js/ui.js": "0b8612c90391227cf77297b732fec273dd0bd677ed3602eca556165bde1583ff",
-        "extension/jsx/host.jsx": "4be2cf37bb139646f40a03a78a2753be3e87626021fe085e94c7698798e9b7f4",
-        "src/core.jsxinc": "89dfd63db865f6acbc600c6921f79af6ffbd38efdbf1f7132b221780aea3fd50",
-        "src/marker-reference.jsxinc": "511089dc23e10e58ef84b7322f301ec1f814dc04d0e8f807d6b22b0ce38db6b8",
-        "src/nested-offset.jsxinc": "076be0d2106bf268c768f48efb3421e1776a09ded4def8065cdb1e9281a88718",
-        "src/panel-host.jsxinc": "8eb7ec7a5ec6172b7740a7098a8ae5d741e86f458114768d20afcb1cfa0434f6",
-        "src/time-tools.jsxinc": "495da1d3a63b83d8683517be0f82dffb488e0096fd71d0677922d2358d6177c9",
-        "tools/runtime-sources.cjs": "16e0a40fe16da7be982a3a28b24456d52dcbea99ae66839429d5eadfb3f58eb2",
-        "src/commands/arrange.jsxinc": "4df4d5294160f952321f704790079f2d61f49023e2015e82ade1cbd205c8b787",
-        "src/commands/gap.jsxinc": "6b67916688354d51c2789f17dc6a1d0e8282e3b9d123c2d362d86dea2950b9b9",
-        "src/commands/interval.jsxinc": "045667cdc9afdc6b57b0751c1c071d120dd1be03cf2030bf89664c3135ce84a2",
-        "src/commands/move.jsxinc": "7cc690ce6d8a60427c2abc70b473785ccb747c625e6c243bb0b8ca2ee56c85aa",
-        "src/commands/offset.jsxinc": "bcde409ec6111e78d3ad36a2ee52f1d992a90438c32dcfec51ea2033d493e4e1",
-        "tools/command-modules.cjs": "e06aacc6a1db2f1056368004a7b38e62523479659cb16ae0a28a6a9f43404793",
-        "tools/build.cjs": "9d1b4d3f0ab033855fdd3546528414d20d5fd3b4d67e0db59f73e321f720ab1e",
-        "tests/host-fixture.cjs": "34a50248d267e634e87ee688199b62ff89135ac39455c9e0a5595d92eb3ee0ef",
-        "tools/browser-check.cjs": "5808e3a2abd7b8e53990186493c1533ccaacb6c8537b51685a511ac48bc43d92"
-      },
-      "browserVersion": "151.0.7922.34",
-      "status": "pass",
-      "passed": 31,
-      "failed": 0
-    },
+    "realBrowserLayout": "not_run for this build",
     "review": "self-review only"
   },
   "sourceFiles": {
-    ".gitattributes": "b79dad367b38dfeed5703fe8baf2eb9769fdd826a441f99c15d1e696cefbea88",
+    ".gitattributes": "9f2dc4c879da24b46ed1e08a11b76fb020b85f8dfbe3762be2e0540f4a25d484",
     ".github/workflows/validate.yml": "cad2ec552c2b0bf3cc4bdb92eaa8f848cae0e4438b3642e6bd6b2eef8c8dddde",
     ".gitignore": "da3c147bb98187a245e52c0cd5bda36de2ad6f4538152004592801441c5aead0",
     "AGENTS.md": "197b5dadee0e8560f5571035e70006aba97e51d0560e15b09c33a2dd1f05f6ef",
-    "CHANGELOG.md": "55cf881729037831505e3609db0a8be216627e361a97585c1d6da6af66b45112",
+    "CHANGELOG.md": "66b057bfd8a99e539fffa33ceb71f40a3f201d61b98e0e74870c407858f9f92f",
     "docs/AE_SMOKE_TEST_RU.md": "ef8751f0fff1fd6521a86395b45a3a97fe0c88b04ef3873684b8853d660f1beb",
     "docs/EXTENDING.md": "8f4353aea55f993c16ba29b185f26ab386683ca93cff29a6fb4542d6eb9becc4",
     "docs/KBAR.md": "6231a51acd54b0845a95738aa6a1f9b3c8eb87a8bbf5018bea1b8d9f8723d71c",
     "docs/SOURCES.md": "026cce717e03521c1a4a77b295cd443b8607efce15e3a201d11ccd63246770c1",
     "docs/STATUS.md": "6f3b6358493d0d264af0e93bbc220077c0ceb2b3466a30a53eb80a64f068d149",
     "docs/TIME_OFFSET_COMPARISON.md": "d6eb23793010b639b51b9c88ebddb4432e32a5908427f4f63d3b813892358db3",
-    "docs/verification.log": "e93d7251f2cc981fec6f5b60882e524e64ef96d2057e685394e66d0e0acb8fe1",
-    "extension/css/panel.css": "7aa197a2918f2eeb33b6343a1d3380161dbc540211d747fd014a534e515d1b2c",
-    "extension/CSXS/manifest.xml": "3e21eee53f2f06bc82ce5d66ba8fd47f1679cce646964e8525422528d044ed44",
-    "extension/index.html": "786b9ed2d737b53893594bb37f33f596defe3293de15572a6263d6c81fdbf6e5",
-    "extension/js/bridge.js": "84d1b08993a62c278250028bc4c677d3e8fe26b0f2689a355a2164a3d262211c",
+    "docs/verification.log": "d099a4e298b1946985def5bb7059539de1c5e38ad080f54489f99ba5754a4cff",
+    "extension/css/panel.css": "cf2fab9c7d945236df23df3afef25b1063b749965e5a2fd2a0d120dcc0802c03",
+    "extension/CSXS/manifest.xml": "558f0bd89199f9f78d1acbb9a85e497d3947969020e6805edb1af55bc05565e9",
+    "extension/index.html": "e5dfd8d2bd2fbe8a64983e4724dd65b43c880735af206944aff364ba38093f41",
+    "extension/js/bridge.js": "9226ded01e3db46d4450c14dd9d82f25268b18bebaa1f89590879a95771bfbdc",
     "extension/js/commands.js": "a8cbbc9a7e83fb45b2bd128091fe28da0fbcd7a0b2ef3ffd36f3c817eb7d797f",
-    "extension/js/demo.js": "6f31377dbd2c57b06bf11b8374d13811f28a99ede25ae281c79622e990c9329e",
+    "extension/js/demo.js": "ddd96b9f0c22e22a4ac00c9e90b804a8bd9ee31444608fae8b1a5456608f0630",
     "extension/js/i18n.js": "23d432463a8815a0ed46a2edcea04699fcc48d49f6836179434271f46e3ea5de",
-    "extension/js/model.js": "a1c52fc832f1db28b75af890c06174a9d2bc822718843a753bd2d2d65a2c0f16",
-    "extension/js/panel.js": "900c39bd47391ba6da1eeef326535744d860bc99b65135009ec68279d9b14b81",
+    "extension/js/model.js": "6100057b213b3095737175bb0f7b2485a245707d6bf45c702fa4dc20e85cac95",
+    "extension/js/panel.js": "fb1f140899e04258363c69fdc3caf08214149f2a14a53c255151da51b6103589",
     "extension/js/ui.js": "0b8612c90391227cf77297b732fec273dd0bd677ed3602eca556165bde1583ff",
-    "extension/jsx/host.jsx": "4be2cf37bb139646f40a03a78a2753be3e87626021fe085e94c7698798e9b7f4",
+    "extension/jsx/host.jsx": "42b6d700b32ca910423d9ac4a3e3b5ef92080fe5947a5a01de57057e8ade52f1",
     "HANDOFF.md": "87894d5565d3f81c12dbaea3fbb66d0e8252d547ecd0bce21b98c9628ee7d4c4",
     "install/Install-macOS.command": "49aea7ed201e2f5c12382b7995521231300ba2128037f8285a5c02d8fc397eaa",
     "install/Install-Windows.cmd": "b4185ea19511af838484809f00c04decebc5d4bf5a72f183373def76aa0c1913",
@@ -422,21 +247,21 @@
     "install/Restore-Windows.cmd": "a32d4885bf0a60ae4d08ad229a57b09f9342b177cb22776273b4f3c2faa5007d",
     "install/Restore-Windows.ps1": "a6ba65c5107c22d1ccc9c28e9de5b119bd0a8c3588d74e50ad0d5105d2188bcb",
     "install/RESTORE_MACOS_RU.md": "5d0298b9a09083b50388771751aae7564a827dfef32c18e7d20d32615d604554",
-    "package.json": "2158f36e949a7ad1d1f9d72121841997b7c44945c6ec1f072b167399a56bf197",
-    "PREVIEW.html": "7c0623dbdd79b5fea2a6209f3427dde31b3faa7f38125d23909aaf1f8bd5ccaa",
+    "package.json": "c20dbff0e92b8609523970f7ba99f563dc7dc1bbbf98fe0c6a4fc8e50364d9c8",
+    "PREVIEW.html": "a3e40d34149b509e347b20653d25c211a87bd444578269cb613d5a196bf02e3b",
     "README.md": "5fc4fc437d7c4eabf3db3f54e9009da2e985611603c9a460fea00fdd5ec352da",
     "README_RU.md": "243fc3af03bc9a9e80de5b4da6b6d94a0b6f99b27f8c894ee97d649c64b487a9",
     "ROADMAP_RU.md": "390bac935cc83b61704be49b2cef826b03a7214837b8bd37ba9f1a63686468c6",
-    "src/commands/arrange.jsxinc": "4df4d5294160f952321f704790079f2d61f49023e2015e82ade1cbd205c8b787",
-    "src/commands/gap.jsxinc": "6b67916688354d51c2789f17dc6a1d0e8282e3b9d123c2d362d86dea2950b9b9",
-    "src/commands/interval.jsxinc": "045667cdc9afdc6b57b0751c1c071d120dd1be03cf2030bf89664c3135ce84a2",
-    "src/commands/move.jsxinc": "7cc690ce6d8a60427c2abc70b473785ccb747c625e6c243bb0b8ca2ee56c85aa",
-    "src/commands/offset.jsxinc": "bcde409ec6111e78d3ad36a2ee52f1d992a90438c32dcfec51ea2033d493e4e1",
-    "src/core.jsxinc": "89dfd63db865f6acbc600c6921f79af6ffbd38efdbf1f7132b221780aea3fd50",
-    "src/marker-reference.jsxinc": "511089dc23e10e58ef84b7322f301ec1f814dc04d0e8f807d6b22b0ce38db6b8",
-    "src/nested-offset.jsxinc": "076be0d2106bf268c768f48efb3421e1776a09ded4def8065cdb1e9281a88718",
-    "src/panel-host.jsxinc": "8eb7ec7a5ec6172b7740a7098a8ae5d741e86f458114768d20afcb1cfa0434f6",
-    "src/time-tools.jsxinc": "495da1d3a63b83d8683517be0f82dffb488e0096fd71d0677922d2358d6177c9",
+    "src/commands/arrange.jsxinc": "fc42a7dd1bb05286bd31530845a205f9d324459f75c6ed1e20e450c562c9640f",
+    "src/commands/gap.jsxinc": "ebcb4686d943cb6fd32dac9751cea2d2e3556be618ca8de81352a09439c722e5",
+    "src/commands/interval.jsxinc": "a5537a1a6e56c7176ac5897e37f7fa4bb30d55ca2a529d691d4d8d62a172bd75",
+    "src/commands/move.jsxinc": "fdad0a6b8bb825ab7ef25d2aa8d5b3fd29bd32520342cb7bc118824a6cef63a9",
+    "src/commands/offset.jsxinc": "e8dfa9890ff804eb11fd15129eeb2cfccd753118febd6d75257f3071689e1894",
+    "src/core.jsxinc": "ee9ba476920cf8f2a4d936c84908290ec30772714732779ba9174edfe4b08b9d",
+    "src/marker-reference.jsxinc": "0a9fd9c8aa73dfcb24e9a85cad987569fdf26c22f93d1590a81b4fa27b514ca5",
+    "src/nested-offset.jsxinc": "d47d2d2602ff8d8b3e0fe933fc485cecc29e530d764a5ca3e3372c31268163e6",
+    "src/panel-host.jsxinc": "9e54ab2c17e24251b1df0011db12a63368a3c0eee542511307bc02202763c5ea",
+    "src/time-tools.jsxinc": "6dfd77d560556e98c0a51fa371accf45fe94b4be250206e4cd427682801f9d61",
     "tests/arrange.cjs": "6fb977a7cefaeec9ce74fd45357c96249c646430e023ca2645cfe3659d450f10",
     "tests/bootstrap.cjs": "3f2c2be66a355784856f41d3a3688b9cb926d8b3d2200f104bbfb8c184940aac",
     "tests/commands.cjs": "44ad1266566627b89399be3c70e377ae99b7fd8aa6945b5b6560ccbfef4de0db",
@@ -446,13 +271,13 @@
     "tests/host.cjs": "3612d0dc91c554308fdeaf5e6842021a13596e3a6b6dae71a947f00c2ced054e",
     "tests/labels.cjs": "0fa4559be724d3b45bcd3a15286175fa94976cfe560b556ac7a6d677828df26e",
     "tests/marker-reference.cjs": "3d49caf96ee62be785272244b63325da2cc067d3cc28334baea104f2db54dcf8",
-    "tests/native/After-minus-five.jsx": "b30283caa6e83a8c1b24769905611d796e7d481fce34063063e091056b3b7a21",
+    "tests/native/After-minus-five.jsx": "e2915d106e4d581ec192e4449c09c24f174eff528eba2f156bac237a83a1794d",
     "tests/nested.cjs": "6cc66804c1e91103ff43fb29fb5bcc55adb15d8f57cdeba96334292f7aff4b90",
     "tests/protected-trim.cjs": "00688843742c0046ad7d65c299ce1a34ab30015d64617a017ec41de28b16932a",
     "tests/time-tools.cjs": "d9a92f32ef621ffca584c9e3f9f91c48084d55f77bcbff38fc5931d3927421a5",
     "tests/timing.cjs": "eb73e9a2ad4533a0c30af830ecc2646901cd139748b5a7c016d17b47132f8cae",
-    "tests/ui-dom.cjs": "c91291eada8d6ed51a74020242a5637988ac9c79b8ce890b98381507c98aede7",
-    "tools/browser-check.cjs": "5808e3a2abd7b8e53990186493c1533ccaacb6c8537b51685a511ac48bc43d92",
+    "tests/ui-dom.cjs": "d5df7dc23e767887cc756a70c93854bec2c77412da4a5afa8f82a0d1447e29d6",
+    "tools/browser-check.cjs": "39e356bce0d80cfbee1cc0516f036048fa2ee102ac8b9df2470dbc154c59e3e1",
     "tools/build.cjs": "9d1b4d3f0ab033855fdd3546528414d20d5fd3b4d67e0db59f73e321f720ab1e",
     "tools/check.cjs": "d9c571b9e0b36e4467d4bac7a280d09c7caf6b05c2f78a9f27398e13a3ece550",
     "tools/command-modules.cjs": "e06aacc6a1db2f1056368004a7b38e62523479659cb16ae0a28a6a9f43404793",
