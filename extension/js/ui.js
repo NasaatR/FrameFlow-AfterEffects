@@ -7,6 +7,9 @@
   function html(node,value){if(htmlCache.get(node)!==value){node.innerHTML=value;htmlCache.set(node,value);}}
   function text(node,value){value=String(value);if(node.textContent!==value)node.textContent=value;}
   function attribute(node,key,value){value=String(value);if(node.getAttribute(key)!==value)node.setAttribute(key,value);}
+  function toggleClass(node,name,force){const on=Boolean(force);if(node.classList.contains(name)!==on)node.classList.toggle(name,on);}
+  function disabled(node,value){const on=Boolean(value);if(node.disabled!==on)node.disabled=on;}
+  function hidden(node,value){const on=Boolean(value);if(node.hidden!==on)node.hidden=on;}
   function icon(id){if(!/^[a-z][a-z0-9-]*$/.test(id))throw Error('Invalid icon.');return '<svg aria-hidden="true"><use href="#i-'+id+'"/></svg>';}
   function label(button,value){
     let span=labelNodes.get(button);
@@ -20,5 +23,5 @@
     const span=b.querySelector('[data-button-label]');if(span)labelNodes.set(b,span);
     b.onclick=onClick;return b;
   }
-  root.FFUI={escape,icon,html,text,attribute,label,actionButton};
+  root.FFUI={escape,icon,html,text,attribute,toggleClass,disabled,hidden,label,actionButton};
 }(window));

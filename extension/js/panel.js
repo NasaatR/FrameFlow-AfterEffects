@@ -32,7 +32,7 @@
     U.text(dom.status,localized);
     setTitle(dom.status,localized);
   }
-  function status(text,error,warning){statusRaw=text;syncStatusText();dom.statusIcon.classList.toggle('error',!!error);dom.statusIcon.classList.toggle('warning',!!warning&&!error);}
+  function status(text,error,warning){statusRaw=text;syncStatusText();U.toggleClass(dom.statusIcon,'error',!!error);U.toggleClass(dom.statusIcon,'warning',!!warning&&!error);}
   function log(op,detail){history.push(new Date().toISOString()+' '+op+' '+String(detail||'').slice(0,350));if(history.length>40)history.shift();}
   function reportText(){const d=bridge&&bridge.diagnostics,env=state?state.environment:d&&d.environment,selCount=countSelected(state);return 'FrameFlow '+M.VERSION+'\n'+(isDemo?t('DEMO · AE disconnected\n','ДЕМО · AE не подключён\n'):'')+(env?'AE '+env.ae+' / build '+env.build+'\nOS '+env.os+'\n'+(env.engine?'ExtendScript '+env.engine+'\n':''):t('AE: no confirmed connection\n','AE: нет подтверждённого соединения\n'))+(state?'Comp ID '+state.compId+' / FPS '+Number((1/state.frameDuration).toFixed(3))+' / CTI '+state.time+'\n'+t('Layers: ','Слоёв: ')+state.layers.length+' ('+selCount+' '+t('selected','выделено')+')\n':'')+t('Scope: ','Область: ')+prefs.scope+' / '+t('mode: ','режим: ')+prefs.mode+' / '+t('step: ','шаг: ')+prefs.frames+' / '+t('media: ','исходник: ')+prefs.mediaPolicy+'\n'+t('Defaults: ','Умолчания: ')+(customDefaults?t('custom','пользовательские'):t('factory','заводские'))+(prefs.depth?' / '+t('depth: ','глубина: ')+prefs.depth:'')+(prefs.labelFilter!=='off'?' / '+t('labels: ','метки: ')+prefs.labelFilter+' ['+prefs.labelIds.join(',')+']':'')+(state&&state.markerReference?' / '+t('markers: ','маркеры: ')+state.markerReference.name:'')+'\n'+(d?t('Loader: ','Загрузчик: ')+d.stage+t(' / core: ',' / ядро: ')+(d.hostVersion||t('unconfirmed','не подтверждено'))+'\n':'')+(saveError?t('Storage warning: ','Предупреждение хранилища: ')+D(saveError)+'\n':'')+(connectionFailed?t('Auto refresh paused until Refresh.\n','Автообновление приостановлено до «Обновить».\n'):'')+'\n'+D(lastReport)+'\n\n'+t('Recent events:\n','Последние события:\n')+D(history.join('\n'));}
   function preferenceError(message){saveError=message;status(message,true);const node=$('settings-status');if(node)node.textContent=D(message);}
@@ -122,7 +122,7 @@
   function render(){
     const r=ready(),selected=countSelected(state),any=!!state&&(prefs.scope!=='selected'?state.layers.length>0:selected>0),valid=validFrames(),eligibility={ready:r,any,valid};
     U.attribute(dom.app,'aria-busy',busy);
-    dom.statusIcon.classList.toggle('busy',busy);
+    U.toggleClass(dom.statusIcon,'busy',busy);
     if(renderedLanguage!==prefs.language){
       renderedLanguage=prefs.language;
       const isRu=prefs.language==='ru';
@@ -147,7 +147,7 @@
     U.attribute(dom.frameSlider,'data-extended',prefs.frames>120);
     setTitle(dom.frameSlider,t('Quick range: 1–120 frames · Double-click to reset (default ','Быстрый диапазон: 1–120 кадров · Двойной щелчок сбрасывает (по умолч. ')+defaultFrames+'). '+t('Current: ','Сейчас: ')+prefs.frames);
     if(dom.frameReset){
-      dom.frameReset.disabled=busy||prefs.frames===defaultFrames;
+      U.disabled(dom.frameReset,busy||prefs.frames===defaultFrames);
       const resetLabel=t('Reset step to default (','Сбросить шаг на ')+defaultFrames+(prefs.language==='ru'?'':' '+frameWord(defaultFrames))+')';
       setTitle(dom.frameReset,resetLabel);U.attribute(dom.frameReset,'aria-label',resetLabel);
     }
@@ -159,7 +159,7 @@
     }
     for(let i=0;i<presetButtons.length;i++){
       const b=presetButtons[i],active=Number(b.dataset.step)===prefs.frames;
-      b.classList.toggle('active',active);
+      U.toggleClass(b,'active',active);
       U.attribute(b,'aria-pressed',active);
     }
     const scopes=scopeNames();
@@ -169,53 +169,53 @@
         ?t('Selected layers, or all layers when none are selected.','Выделенные слои или все, если выделения нет.')
         :key==='selected'&&!selected?t('No selected layers in AE.','Нет выделенных слоёв в AE.'):scopes[key]);
       U.attribute(b,'aria-pressed',prefs.scope===key);
-      b.disabled=busy;
+      U.disabled(b,busy);
     }
     const notes=modeNotes(),names=modeNames();
     for(let i=0;i<modeButtons.length;i++){
       const b=modeButtons[i],key=b.dataset.mode;
-      setTitle(b,notes[key]);U.attribute(b,'aria-label',names[key]);U.attribute(b,'aria-pressed',prefs.mode===key);b.disabled=busy;
+      setTitle(b,notes[key]);U.attribute(b,'aria-label',names[key]);U.attribute(b,'aria-pressed',prefs.mode===key);U.disabled(b,busy);
     }
     const shiftEarlier=t('Move earlier','Сдвинуть раньше'),shiftLater=t('Move later','Сдвинуть позже'),shiftHint=t(' · Shift-click for a one-time step',' · Shift + щелчок для разового шага');
     for(let i=0;i<shiftControls.length;i++){
       const {command:c,button:b,step}=shiftControls[i];
-      b.disabled=!available(c,eligibility);
+      U.disabled(b,!available(c,eligibility));
       U.text(step,prefs.frames);
       const nextTitle=commandLabel(c)+' · '+(c.args.direction<0?shiftEarlier:shiftLater)+shiftHint;
       setTitle(b,nextTitle);U.attribute(b,'aria-label',nextTitle);
     }
     for(let i=0;i<toolbarControls.length;i++){
       const {command:c,button:b}=toolbarControls[i];
-      b.disabled=!available(c,eligibility);U.label(b,C.title(c,prefs.language));setTitle(b,commandLabel(c));
+      U.disabled(b,!available(c,eligibility));U.label(b,C.title(c,prefs.language));setTitle(b,commandLabel(c));
     }
     for(let i=0;i<groupControls.length;i++){
       const {group:g,button:b,actionsNode,actionMap}=groupControls[i],actions=groupActions(g,eligibility);
-      b.disabled=g.id==='time'?!r:actions.every(action=>action.disabled);
+      U.disabled(b,g.id==='time'?!r:actions.every(action=>action.disabled));
       U.label(b,C.title(g,prefs.language));
       U.attribute(b,'aria-expanded',toolGroup===g);
-      actionsNode.hidden=toolGroup!==g;
+      U.hidden(actionsNode,toolGroup!==g);
       for(let j=0;j<actions.length;j++){
         const action=actions[j],control=actionMap.get(action.id);
-        if(control){control.disabled=action.disabled;U.label(control,action.label);}
+        if(control){U.disabled(control,action.disabled);U.label(control,action.label);}
       }
     }
-    dom.previewPlan.disabled=!previewCommands.some(c=>available(c,eligibility));
+    U.disabled(dom.previewPlan,!previewCommands.some(c=>available(c,eligibility)));
     U.attribute(dom.previewPlan,'aria-pressed',previewArmed);
-    dom.refresh.disabled=busy;
+    U.disabled(dom.refresh,busy);
     if(!dom.overlay.hidden){
       const arrangeBtn=$('arrange-preview'),arrangeFrames=$('arrange-frames');
-      if(arrangeBtn)arrangeBtn.disabled=busy||!!(arrangeFrames&&arrangeFrames.getAttribute('aria-invalid')==='true');
-      const intervalBtn=$('interval-preview');if(intervalBtn)intervalBtn.disabled=busy;
-      const resetCounter=$('reset-counter');if(resetCounter)resetCounter.disabled=busy||!(state&&state.offsetCounter);
+      if(arrangeBtn)U.disabled(arrangeBtn,busy||!!(arrangeFrames&&arrangeFrames.getAttribute('aria-invalid')==='true'));
+      const intervalBtn=$('interval-preview');if(intervalBtn)U.disabled(intervalBtn,busy);
+      const resetCounter=$('reset-counter');if(resetCounter)U.disabled(resetCounter,busy||!(state&&state.offsetCounter));
       const applyZone=$('apply-zone'),zoneEnd=$('zone-end');
-      if(applyZone&&zoneEnd)applyZone.disabled=busy||zoneEnd.getAttribute('aria-invalid')==='true';
+      if(applyZone&&zoneEnd)U.disabled(applyZone,busy||zoneEnd.getAttribute('aria-invalid')==='true');
     }
     if(!dom.overlay.hidden||!dom.offsetPlan.hidden){
-      const skipBtn=$('preview-without-conflicts');if(skipBtn)skipBtn.disabled=!r;
-      const applyBtn=$('apply-preview');if(applyBtn)applyBtn.disabled=!r||isDemo||!activePreview||activePreview.blocked||activePreview.counts.changes===0;
+      const skipBtn=$('preview-without-conflicts');if(skipBtn)U.disabled(skipBtn,!r);
+      const applyBtn=$('apply-preview');if(applyBtn)U.disabled(applyBtn,!r||isDemo||!activePreview||activePreview.blocked||activePreview.counts.changes===0);
     }
-    dom.frameMinus.disabled=busy||prefs.frames<=1;dom.framePlus.disabled=busy||prefs.frames>=1000000;dom.frameSlider.disabled=busy;dom.frames.disabled=busy;
-    dom.halfSecond.disabled=!state||busy;dom.oneSecond.disabled=!state||busy;
+    U.disabled(dom.frameMinus,busy||prefs.frames<=1);U.disabled(dom.framePlus,busy||prefs.frames>=1000000);U.disabled(dom.frameSlider,busy);U.disabled(dom.frames,busy);
+    U.disabled(dom.halfSecond,!state||busy);U.disabled(dom.oneSecond,!state||busy);
     const live=!connectionFailed&&(!!state||bridge&&bridge.connected);
     U.text(dom.connection,isDemo?t('Demo','Демо'):connectionFailed?t('Offline','Сбой связи'):live?'AE':t('No AE','Нет AE'));
     const connClass='connection '+(isDemo?'demo':live?'live':'');
@@ -223,10 +223,10 @@
     U.text(dom.compName,state?state.name:t('No composition','Нет композиции'));
     setTitle(dom.compName,state?state.name+' · '+Number((1/state.frameDuration).toFixed(3))+' fps':'');
     const options=offsetContext();
-    dom.offsetContext.hidden=!options.length;
+    U.hidden(dom.offsetContext,!options.length);
     U.text(dom.offsetContext,options.join(' · '));
-    dom.offsetContext.disabled=busy;
-    dom.emptyText.hidden=!!state;
+    U.disabled(dom.offsetContext,busy);
+    U.hidden(dom.emptyText,!!state);
     syncStatusText();
   }
   function normalizeError(cause){return cause&&cause.message?cause:new Error(typeof cause==='string'&&cause!=='undefined'?cause:t('AE returned no error description.','AE не передал описание ошибки.'));}
