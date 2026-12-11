@@ -164,13 +164,13 @@ textarea {
   transition: border-color var(--dur) ease, box-shadow var(--dur) ease, background-color var(--dur) ease;
 }
 
-input:not([type=range]):not([type=checkbox]):not([type=radio]):not(:disabled):hover,
-textarea:not(:disabled):hover {
+input:not([type=range]):not([type=checkbox]):not([type=radio]):not(:disabled):not([aria-invalid=true]):hover,
+textarea:not(:disabled):not([aria-invalid=true]):hover {
   border-color: var(--muted);
 }
 
-input:not([type=range]):not([type=checkbox]):not([type=radio]):focus-visible,
-textarea:focus-visible {
+input:not([type=range]):not([type=checkbox]):not([type=radio]):not([aria-invalid=true]):focus-visible,
+textarea:not([aria-invalid=true]):focus-visible {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
@@ -339,7 +339,13 @@ input[type=range]:disabled {
   height: 13px;
 }
 
-input[aria-invalid=true] {
+input[aria-invalid=true],
+textarea[aria-invalid=true],
+input[aria-invalid=true]:hover,
+textarea[aria-invalid=true]:hover,
+input[aria-invalid=true]:focus-visible,
+textarea[aria-invalid=true]:focus-visible {
+  outline: none;
   border-color: var(--danger);
   box-shadow: 0 0 0 1px var(--danger);
 }
@@ -808,11 +814,18 @@ input[type=number]::-webkit-inner-spin-button {
   box-shadow: none;
 }
 
-.number-stepper input:focus-visible {
+.number-stepper input:not([type=range]):not([type=checkbox]):not([type=radio]):not([aria-invalid=true]):hover,
+.number-stepper input:not([type=range]):not([type=checkbox]):not([type=radio]):not([aria-invalid=true]):focus-visible {
   outline: none;
+  border-color: var(--border);
+  box-shadow: none;
 }
 
-.number-stepper input[aria-invalid=true] {
+.number-stepper input[aria-invalid=true],
+.number-stepper input[aria-invalid=true]:hover,
+.number-stepper input[aria-invalid=true]:focus-visible {
+  outline: none;
+  border-color: var(--border);
   box-shadow: inset 0 -2px 0 var(--danger);
 }
 
@@ -2271,13 +2284,11 @@ label.setting-row:hover {
   background: var(--border);
 }
 
-.pick-list label.is-selected,
-.pick-list label:has(input:checked) {
+.pick-list label.is-selected {
   background: var(--selected);
 }
 
-.pick-list label.is-selected:hover,
-.pick-list label:has(input:checked):hover {
+.pick-list label.is-selected:hover {
   background: var(--hover);
 }
 

@@ -37,7 +37,7 @@
   }
   function parseAccentInput(raw) {
     const text=String(raw).trim();
-    const invalid=()=>{throw Error('Enter gray 118–255, #RRGGBB, rgb(...), or hsl(...).');};
+    const invalid=()=>{throw Error('Enter gray 128–255, #RRGGBB, rgb(...), or hsl(...).');};
     let hex='';
     if (/^\d{1,3}$/.test(text)) {
       const tone=Number(text);

@@ -123,7 +123,7 @@ function harness(host,options={}){
   }
   const root=new Element('root');document={root,hidden:false,activeElement:null,createElement:tag=>new Element(tag),getElementById:id=>root.querySelector('#'+id),querySelector:sel=>root.querySelector(sel),querySelectorAll:sel=>root.querySelectorAll(sel),contains:node=>root.contains(node),hasFocus:()=>true,addEventListener(type,fn){(listeners.get(type)||listeners.set(type,[]).get(type)).push(fn);},removeEventListener(type,fn){const a=listeners.get(type);if(a)listeners.set(type,a.filter(x=>x!==fn));},execCommand:()=>{if(options.syncCopy===false)return false;copies.push(document.activeElement.value);return true;}};
   const extension=path.resolve(__dirname,'../extension');parse(fs.readFileSync(path.join(extension,'index.html'),'utf8'),root);document.documentElement=root.querySelector('html');document.body=root.querySelector('body');document.activeElement=document.body;
-  const ctx={document,location:{search:host?'':'?demo=1'},innerWidth:1180,innerHeight:650,URLSearchParams,URL,Blob,console,navigator:{clipboard:{writeText:async()=>{}}},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>{metrics.storageWrites++;storage.set(k,v);}},setTimeout,clearTimeout,requestAnimationFrame:fn=>setTimeout(fn,0),ResizeObserver:class{observe(){}},addEventListener(type,fn){(listeners.get(type)||listeners.set(type,[]).get(type)).push(fn);},removeEventListener(type,fn){const a=listeners.get(type);if(a)listeners.set(type,a.filter(x=>x!==fn));}};
+  const ctx={document,location:{search:options.search!==undefined?options.search:(host?'':'?demo=1')},innerWidth:1180,innerHeight:650,URLSearchParams,URL,Blob,console,navigator:{clipboard:{writeText:async()=>{}}},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>{metrics.storageWrites++;storage.set(k,v);}},setTimeout,clearTimeout,requestAnimationFrame:fn=>setTimeout(fn,0),ResizeObserver:class{observe(){}},addEventListener(type,fn){(listeners.get(type)||listeners.set(type,[]).get(type)).push(fn);},removeEventListener(type,fn){const a=listeners.get(type);if(a)listeners.set(type,a.filter(x=>x!==fn));}};
   if(options.clipboard)ctx.navigator.clipboard=options.clipboard;
   if(host)ctx.__adobe_cep__={getSystemPath:()=>'/test/FrameFlow',evalScript(script,cb){if(options.transport)return options.transport(script,cb);const result=vm.runInContext(script,host.ctx);setTimeout(()=>cb(result),0);},getHostEnvironment(){return JSON.stringify({appSkinInfo:{panelBackgroundColor:{color:{red:20,green:20,blue:20}}}});}};
   if(host&&options.cepEvents)Object.assign(ctx.__adobe_cep__,options.cepEvents);
@@ -1096,5 +1096,103 @@ test('file exports use window.cep.fs.showSaveDialogEx + writeFile in CEP 12, han
     assert.match(clickEvt.href,/^blob:mock-/);
   }finally{
     demo.dispose();
+  }
+});
+
+test('CEP 12 CSS compatibility and nightly UI regressions (FF-1, FF-2, FF-4, FF-5, FF-7, FF-8, FF-9, FF-10)',async()=>{
+  // FF-1: panel.css must not use :has() (unsupported in CEP 12 / Chromium 99)
+  const css=fs.readFileSync(path.join(__dirname,'../extension/css/panel.css'),'utf8');
+  assert.equal(css.includes(':has('),false,'extension/css/panel.css must not contain :has()');
+
+  // FF-10: accent validation copy matches 128-255 while keeping dark-tone contrast message
+  const FFModel=require(path.join(__dirname,'../extension/js/model.js'));
+  assert.throws(()=>FFModel.parseAccentInput('not-a-color'),/128–255/);
+  assert.throws(()=>FFModel.parseAccentInput('60'),/lighter accent color/i);
+
+  // FF-2, FF-4, FF-7, FF-8, FF-9 in live simulated CEP harness
+  const f=hostScene();
+  let readCalls=0;
+  const h=harness(f,{
+    fresh:true,
+    transport(script,cb){
+      if(script.includes(encodeURIComponent('"op":"read"')))readCalls++;
+      setTimeout(()=>cb(vm.runInContext(script,f.ctx)),0);
+    }
+  });
+  try{
+    await h.settle();
+    // FF-2: Measure selection & Inspect precomps open even when inline #offset-plan is visible
+    h.$('preview-plan').click();
+    h.$('after-plus').click();
+    await h.until(()=>!h.$('offset-plan').hidden);
+    tool(h,'time-menu','measure-time');
+    await h.until(()=>!h.$('overlay').hidden);
+    assert.match(h.$('dialog-title').textContent,/span|Cursor/i);
+    h.$('close-dialog').click();
+
+    h.$('after-plus').click();
+    await h.until(()=>!h.$('offset-plan').hidden);
+    tool(h,'time-menu','inspect-precomps');
+    await h.until(()=>!h.$('overlay').hidden);
+    assert.equal(h.$('dialog-title').textContent,'Precomp hierarchy');
+    h.$('close-dialog').click();
+    h.$('preview-plan').click();
+
+    // FF-4: Single-key dock shortcuts work when #frame-slider (type="range") is focused
+    const beforePress=h.$('preview-plan').getAttribute('aria-pressed');
+    h.key('з',{code:'KeyP',target:h.$('frame-slider')});
+    assert.notEqual(h.$('preview-plan').getAttribute('aria-pressed'),beforePress);
+    h.$('preview-plan').click();
+
+    // FF-7: #apply-zone stays disabled across render() when span === 0 frames
+    tool(h,'time-menu','time-zone');
+    await h.until(()=>!h.$('overlay').hidden);
+    const cursorFrame=String(Math.round(f.comp.time/f.comp.frameDuration));
+    h.$('zone-end').value=cursorFrame;
+    h.$('zone-end').dispatch('input');
+    assert.equal(h.$('zone-end').getAttribute('aria-invalid'),'false');
+    assert.equal(h.$('apply-zone').disabled,true);
+    // Trigger render() via unrelated state refresh
+    h.$('scope').querySelector('[data-scope="all"]').click();
+    assert.equal(h.$('apply-zone').disabled,true);
+    h.$('close-dialog').click();
+
+    // FF-8: onFocus respects autoRefresh=false
+    h.$('open-settings').click();
+    settingsTab(h,'workflow');
+    const autoChk=h.document.querySelector('[data-toggle="autoRefresh"]');
+    autoChk.checked=false;
+    autoChk.dispatch('change');
+    h.$('close-dialog').click();
+    const readsBefore=readCalls;
+    await new Promise(r=>setTimeout(r,260));
+    h.focus();
+    await new Promise(r=>setTimeout(r,40));
+    assert.equal(readCalls,readsBefore);
+
+    // FF-9: Factory defaults clears stale aria-invalid="true" on #frames
+    h.$('frames').value='bad-expr';
+    h.$('frames').dispatch('input');
+    assert.equal(h.$('frames').getAttribute('aria-invalid'),'true');
+    h.$('open-settings').click();
+    settingsTab(h,'data');
+    h.$('restore-factory-defaults').click();
+    assert.equal(h.$('frames').getAttribute('aria-invalid'),'false');
+    h.$('close-dialog').click();
+  }finally{
+    h.dispose();
+  }
+
+  // FF-8: outside AE (no __adobe_cep__, no ?demo=1), window.focus keeps No AE and does not flip to Offline
+  const noAe=harness(null,{fresh:true,search:''});
+  try{
+    await noAe.settle();
+    assert.equal(noAe.$('connection').textContent,'No AE');
+    await new Promise(r=>setTimeout(r,260));
+    noAe.focus();
+    await new Promise(r=>setTimeout(r,40));
+    assert.equal(noAe.$('connection').textContent,'No AE');
+  }finally{
+    noAe.dispose();
   }
 });

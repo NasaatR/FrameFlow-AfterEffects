@@ -474,6 +474,41 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
       assert.deepEqual(midState,{ariaBusy:'false',dotBusy:false,shiftDisabled:false,mutations:0});
       assert.equal(afterMutations,0);
     });
+    await check('FF-5/FF-6: wheel blurs focused number input without mutating it, and focused invalid inputs keep invalid styling',async()=>{
+      // FF-6: invalid #frames keeps inset bottom danger bar while focused, and invalid textarea gets danger border + outline:none
+      await page.locator('#frames').focus();
+      await page.locator('#frames').fill('not-a-step');
+      const frameStyle=await page.locator('#frames').evaluate(el=>{const s=getComputedStyle(el);return {inv:el.getAttribute('aria-invalid'),shadow:s.boxShadow,outline:s.outlineStyle};});
+      assert.equal(frameStyle.inv,'true');
+      assert.match(frameStyle.shadow,/inset/);
+      assert.equal(frameStyle.outline,'none');
+      await page.locator('#frames').fill('12');
+
+      // FF-5: wheel over focused #value-fontSize blurs it without changing font size
+      await page.locator('#open-settings').click();
+      await tab('appearance');
+      const fontNum=page.locator('#value-fontSize');
+      await fontNum.focus();
+      const beforeVal=await fontNum.inputValue();
+      const blurred=await fontNum.evaluate(el=>{
+        el.dispatchEvent(new WheelEvent('wheel',{deltaY:-120,bubbles:true,cancelable:true}));
+        return document.activeElement!==el;
+      });
+      assert.equal(blurred,true);
+      assert.equal(await fontNum.inputValue(),beforeVal);
+
+      // FF-6: invalid #settings-json textarea gets danger border and no double outline
+      await tab('data');
+      await page.locator('#paste-settings').click();
+      const area=page.locator('#settings-json');
+      await area.focus();
+      await area.fill('{bad json');
+      const areaStyle=await area.evaluate(el=>{const s=getComputedStyle(el);return {inv:el.getAttribute('aria-invalid'),shadow:s.boxShadow,outline:s.outlineStyle};});
+      assert.equal(areaStyle.inv,'true');
+      assert.notEqual(areaStyle.shadow,'none');
+      assert.equal(areaStyle.outline,'none');
+      await page.locator('#close-dialog').click();
+    });
     await check('no unhandled browser errors',async()=>assert.deepEqual(pageErrors,[]));await context.close();
   }finally{await browser.close();}
   results.status=errors.length?'fail':'pass';results.passed=results.checks.filter(x=>x.status==='pass').length;results.failed=errors.length;
