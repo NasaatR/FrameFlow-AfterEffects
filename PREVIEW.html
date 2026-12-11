@@ -3096,13 +3096,18 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
   }
   function extensionPath(raw) {
     if(typeof raw!=='string'||!raw||raw.length>16384||/[\x00-\x1f]/.test(raw))throw problem('CEP не сообщил папку расширения.','BOOT_PATH','bootstrap','read');
-    // CSInterface's documented URI decoding, plus UNC and already-native paths.
+    // Decode file:// URIs per segment so %23 (#), %3F (?), %25 (%) and UTF-8 decode once without double decoding.
     let value=raw;
     if(/^file:\/\//i.test(value)) {
-      value=decodeURI(value);
-      if(/^file:\/\/\/[A-Za-z]:\//i.test(value))value=value.slice(8);
+      if(/^file:\/\/\/[A-Za-z](?::|%3A)\//i.test(value))value=value.slice(8);
       else if(/^file:\/\/\//i.test(value))value=value.slice(7);
       else value='//'+value.slice(7);
+      try {
+        value=value.split('/').map(decodeURIComponent).join('/');
+      } catch(e) {
+        throw problem('CEP вернул некорректный URI пути расширения.','BOOT_PATH','bootstrap','read');
+      }
+      if(/[\x00-\x1f]/.test(value))throw problem('CEP вернул некорректный путь расширения.','BOOT_PATH','bootstrap','read');
     }
     value=value.replace(/\\/g,'/').replace(/\/$/,'');
     if(!/^(?:[A-Za-z]:\/|\/)/.test(value))throw problem('CEP вернул относительный путь расширения.','BOOT_PATH','bootstrap','read');
@@ -3113,7 +3118,7 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
     // All reply strings are URI-encoded: no dependency on JSON in ExtendScript.
     return [
       '(function () {',
-      'var stage="probe", f, h, expected="'+VERSION+'";',
+      'var stage="probe", f, fp, h, expected="'+VERSION+'";',
       'function q(v) { return "\\\""+encodeURIComponent(String(v))+"\\\""; }',
       'function read(fn) { try { var value=fn(); return value===null || typeof value==="undefined" ? "" : value; } catch (ignored) { return ""; } }',
       // Capture the environment before loading the kernel: failure diagnostics need it too.
@@ -3130,7 +3135,7 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
       'try {',
       'h=$.global.FrameFlowCEP;',
       'if (!h || h.version!==expected || typeof h.dispatch!=="function") {',
-      'stage="file"; f=new File(decodeURIComponent("'+uri(path+'/jsx/host.jsx')+'")); f.encoding="UTF-8";',
+      'stage="file"; fp=decodeURIComponent("'+uri(path+'/jsx/host.jsx')+'"); f=new File(typeof File.encode==="function"?File.encode(fp):fp); f.encoding="UTF-8";',
       'if (!f.exists) throw new Error("Host file missing: host.jsx");',
       'stage="load"; $.evalFile(f); h=$.global.FrameFlowCEP;',
       'stage="verify";',
@@ -3756,7 +3761,47 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
   }
   function openDialog(title,html){closePopover(false);dom.dialog.classList.remove('settings-screen','palette-screen');dom.settingsNav.hidden=true;closeInlinePlan(false);dialogRevision++;closeTools();activePreview=null;if(dom.overlay.hidden)dialogFocus=document.activeElement;dom.dialogTitle.textContent=title;dom.dialogBody.innerHTML=html;const footer=dom.dialogFooter,actions=dom.dialogBody.querySelector('.plan-actions,.operation-actions');footer.innerHTML='';footer.hidden=!actions;if(actions)footer.append(actions);const bodyFocusable=dom.dialogBody.querySelector('button,input,select,textarea,summary,a[href]');if(!bodyFocusable){U.attribute(dom.dialogBody,'tabindex','0');U.attribute(dom.dialogBody,'role','region');U.attribute(dom.dialogBody,'aria-labelledby','dialog-title');}else{U.attribute(dom.dialogBody,'tabindex','-1');if(typeof dom.dialogBody.removeAttribute==='function'){dom.dialogBody.removeAttribute('role');dom.dialogBody.removeAttribute('aria-labelledby');}}U.attribute(dom.app,'aria-hidden',true);if('inert' in dom.app)dom.app.inert=true;dom.overlay.hidden=false;dom.dialog.focus();dom.dialogBody.scrollTop=0;dom.dialogBody.scrollLeft=0;}
   function closeDialog(){closePopover(false);dialogRevision++;if(!dom.overlay.hidden){dom.overlay.hidden=true;dom.dialogBody.innerHTML='';dom.dialogFooter.innerHTML='';dom.dialogFooter.hidden=true;dom.settingsNav.innerHTML='';dom.settingsNav.hidden=true;}U.attribute(dom.app,'aria-hidden',false);if('inert' in dom.app)dom.app.inert=false;activePreview=null;const target=dialogFocus;dialogFocus=null;if(target&&document.contains(target))target.focus();schedulePoll();}
-  function download(name,text,type){const mime=type||(/\.txt$/i.test(name)?'text/plain;charset=utf-8':'application/json;charset=utf-8');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:mime}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();const timer=setTimeout(()=>{revokeTimers.delete(timer);URL.revokeObjectURL(url);},2000);revokeTimers.set(timer,url);}
+  function download(name,text,type,feedbackEl){
+    const cepFs=window.cep&&window.cep.fs;
+    if(cepFs&&typeof cepFs.showSaveDialogEx==='function'&&typeof cepFs.writeFile==='function'){
+      try{
+        const isTxt=/\.txt$/i.test(name);
+        const ext=isTxt?'txt':'json';
+        const title=isTxt?t('Save Report','Сохранить отчёт'):t('Save JSON','Сохранить JSON');
+        const dialog=cepFs.showSaveDialogEx(title,'',[ext],name,isTxt?'TXT':'JSON');
+        if(!dialog||dialog.err!==0){
+          const msg=t('Could not open the Save dialog.','Не удалось открыть диалог сохранения.');
+          if(feedbackEl)U.text(feedbackEl,msg);
+          status(msg,true);
+          return false;
+        }
+        const target=typeof dialog.data==='string'?dialog.data.trim():'';
+        if(!target)return false;
+        const written=cepFs.writeFile(target,String(text));
+        if(!written||written.err!==0){
+          const msg=t('Could not write file (CEP error '+(written?written.err:'?')+').','Не удалось записать файл (ошибка CEP '+(written?written.err:'?')+').');
+          if(feedbackEl)U.text(feedbackEl,msg);
+          status(msg,true);
+          return false;
+        }
+        const okMsg=t('Saved','Сохранено');
+        if(feedbackEl)U.text(feedbackEl,okMsg);
+        status(okMsg);
+        return true;
+      }catch(err){
+        const msg=err&&err.message?err.message:t('Could not save file.','Не удалось сохранить файл.');
+        if(feedbackEl)U.text(feedbackEl,msg);
+        status(msg,true);
+        return false;
+      }
+    }
+    const mime=type||(/\.txt$/i.test(name)?'text/plain;charset=utf-8':'application/json;charset=utf-8');
+    const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:mime}));
+    a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+    const timer=setTimeout(()=>{revokeTimers.delete(timer);URL.revokeObjectURL(url);},2000);
+    revokeTimers.set(timer,url);
+    return true;
+  }
   function choice(key,choices,labelledBy,ariaLabel){const groupAttr=labelledBy?' aria-labelledby="'+esc(labelledBy)+'"':ariaLabel?' aria-label="'+esc(ariaLabel)+'"':'';return '<div class="settings-choice" role="group"'+groupAttr+'>'+choices.map(([v,label])=>'<button type="button" data-pref="'+key+'" data-value="'+v+'" aria-pressed="'+(prefs[key]===v)+'">'+esc(label)+'</button>').join('')+'</div>';}
   function sliderTitle(label,def,unit){return label+' · '+t('Double-click slider to reset (default ','Двойной щелчок по ползунку сбрасывает (по умолч. ')+def+unit+')';}
   function resetButtonHtml(id,label,disabled){return '<button id="'+id+'" type="button" class="icon-button compact-reset" aria-label="'+esc(label)+'" title="'+esc(label)+'"'+(disabled?' disabled':'')+'>'+icons('reset')+'</button>';}
@@ -3777,7 +3822,7 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
     openDialog(t('FrameFlow Report','Отчёт FrameFlow'),'<p class="note">'+t('The report stays on your computer. Review it before sharing.','Отчёт остаётся на вашем компьютере. Просмотрите его перед отправкой.')+'</p><textarea id="report-text" class="report-text" readonly aria-label="'+t('Report text','Текст отчёта')+'"></textarea><div class="settings-actions"><button id="copy-report" class="primary-button">'+t('Copy','Скопировать')+'</button><button id="export-report" class="secondary-button">'+t('Save TXT','Сохранить TXT')+'</button><span id="report-copy-state" class="note" role="status" aria-live="polite"></span></div>');
     const field=$('report-text'),copyState=$('report-copy-state');field.value=reportText();
     const copy=()=>copyToClipboard(field.value,field,copyState,t('Copied','Скопировано'));
-    $('copy-report').onclick=copy;$('export-report').onclick=()=>download('FrameFlow-'+M.VERSION+'-report.txt',field.value);if(autoCopy)copy();
+    $('copy-report').onclick=copy;$('export-report').onclick=()=>download('FrameFlow-'+M.VERSION+'-report.txt',field.value,null,copyState);if(autoCopy)copy();
   }
   function showPreview(result,retry=null){
     const p=result.preview;
@@ -4464,7 +4509,7 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
       change('quickSteps',effectiveDefault('quickSteps').slice());
       showSettings('steps','reset-steps');
     };
-    $('export-settings').onclick=()=>download('FrameFlow-settings-v4.json',JSON.stringify(M.snapshotSettings(prefs,{saved:!settingsSaving}),null,2));
+    $('export-settings').onclick=()=>download('FrameFlow-settings-v4.json',JSON.stringify(M.snapshotSettings(prefs,{saved:!settingsSaving}),null,2),null,$('copy-settings-status'));
     $('import-settings').onclick=()=>$('import-file').click();
     let pasteSettingsMode='replace',pasteModePinned=false;
     const syncPasteModeUI=()=>{
@@ -4599,7 +4644,7 @@ if (typeof module === "object" && module.exports) module.exports = FFText;
         status(error.message,true);
       }
     };
-    $('export-defaults').onclick=()=>download('FrameFlow-defaults-v4.json',JSON.stringify(M.exportDefaultsConfig(effectiveDefaults()),null,2));
+    $('export-defaults').onclick=()=>download('FrameFlow-defaults-v4.json',JSON.stringify(M.exportDefaultsConfig(effectiveDefaults()),null,2),null,$('defaults-status'));
     $('restore-factory-defaults').onclick=()=>{
       if(defaultsStore)defaultsStore.clear();
       customDefaults=null;
