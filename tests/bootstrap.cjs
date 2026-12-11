@@ -50,3 +50,32 @@ test('failed host construction never replaces an existing registered API',()=>{
   const broken=source.replace('return FFCEP;', 'throw new Error("construction failed");');
   assert.throws(()=>vm.runInContext('(function(){\n'+broken+'\n}());',f.ctx),/construction failed/);assert.equal(f.ctx.$.global.FrameFlowCEP,prior);assert.equal(f.writes(),0);
 });
+test('extensionPath decodes # (%23), ? (%3F), literal %20 (%2520) and Cyrillic once per segment without double decoding in ExtendScript File',()=>{
+  for(const [input,expected] of [
+    ['file:///C:/Users/Project%20%231/Q%3FA/dir%2520name/%D0%A2%D0%B5%D1%81%D1%82/FrameFlow','C:/Users/Project #1/Q?A/dir%20name/Тест/FrameFlow'],
+    ['file:///C%3A/Work%20%232/FrameFlow','C:/Work #2/FrameFlow'],
+    ['file:///Users/Work%20%231/100%25%20ok/FrameFlow','/Users/Work #1/100% ok/FrameFlow'],
+    ['C:/Users/Project #1/literal%20dir/FrameFlow','C:/Users/Project #1/literal%20dir/FrameFlow'],
+  ]) assert.equal(B.extensionPath(input),expected);
+  for(const bad of ['file:///C:/Users/bad%00/FrameFlow','file:///C:/Users/%E0%A4%A/FrameFlow']) assert.throws(()=>B.extensionPath(bad));
+
+  // Simulate Adobe ExtendScript File(uriPath) which URI-decodes its argument internally, paired with File.encode()
+  const rawUri='file:///C:/Users/Project%20%231/Q%3FA/literal%2520dir/%D0%A2%D0%B5%D1%81%D1%82/FrameFlow';
+  const nativeDir=B.extensionPath(rawUri);
+  assert.equal(nativeDir,'C:/Users/Project #1/Q?A/literal%20dir/Тест/FrameFlow');
+  const script=B.bootstrapScript(nativeDir);
+  assert.equal(analyze(script).status,'pass');
+  const f=fixture({unloaded:true});
+  let resolvedFsName=null;
+  function ExtendScriptFile(uriPath){
+    // Real ExtendScript File constructor decodes percent-escapes in its input path
+    resolvedFsName=uriPath.split('/').map(decodeURIComponent).join('/');
+    this.fsName=resolvedFsName;
+    this.exists=true;
+  }
+  ExtendScriptFile.encode=s=>String(s).split('/').map((seg,i)=>i===0&&/^[A-Za-z]:$/.test(seg)?seg:encodeURIComponent(seg)).join('/');
+  f.ctx.File=ExtendScriptFile;
+  const result=JSON.parse(vm.runInContext(script,f.ctx));
+  assert.equal(result.ok,true);
+  assert.equal(resolvedFsName,'C:/Users/Project #1/Q?A/literal%20dir/Тест/FrameFlow/jsx/host.jsx');
+});

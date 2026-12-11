@@ -1487,7 +1487,7 @@ var FFHost = (function () {
     }
     return {readContext:readContext,selectedLayers:selectedLayers,inspectGap:inspectGap,prepareGap:prepareGap,prepareInterval:prepareInterval,prepareArrange:prepareArrange, prepare:prepare, applyPlan:applyPlan, report:report, environment:environment,
         offsetOptions:offsetOptions, readSelectedKeyLabels:readSelectedKeyLabels,labelSelectedKeys:labelSelectedKeys, snapshotProperty:snapshotProperty, restoreProperty:restoreProperty, verifyProperty:verifyProperty,
-        scanLayer:scanLayer, pathOf:pathOf, errorInfo:errorInfo, originalTimes:originalTimes};
+        scanLayer:scanLayer, pathOf:pathOf, resolve:resolve, errorInfo:errorInfo, originalTimes:originalTimes};
 }());
 
 

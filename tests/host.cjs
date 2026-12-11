@@ -462,3 +462,61 @@ test('host reports use locale-independent UTC ISO timestamps',()=>{
   assert.match(r.data.report,/Date: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/);
   assert.doesNotMatch(r.data.report,/[А-Яа-яЁё]/);
 });
+
+test('split succeeds on layers with Separated Position using FFHost.resolve',()=>{
+  for(const dimensions of [2,3]){
+    const f=fixture();
+    function attachSeparated(layer,axisKeys){
+      const leader={propertyType:1,propertyIndex:1,propertyGroup:()=>layer,matchName:'ADBE Position',
+        propertyValueType:5,isSeparationLeader:true,dimensionsSeparated:true};
+      const followers=axisKeys.map((ks,axis)=>{
+        const cloned=ks.map(k=>({...k}));
+        const fp={propertyValueType:1,propertyType:1,isSpatial:false,canSetExpression:false,
+          matchName:'ADBE Position_'+axis,propertyIndex:axis+2,name:'Position '+axis,propertyGroup:()=>layer,
+          isSeparationFollower:true,separationLeader:leader,separationDimension:axis,
+          keyTime:i=>cloned[i-1].time,keyValue:i=>cloned[i-1].value,keySelected:i=>cloned[i-1].selected,
+          keyInInterpolationType:()=>1,keyOutInterpolationType:()=>1,
+          keyInTemporalEase:()=>[{speed:0,influence:33.333}],keyOutTemporalEase:()=>[{speed:0,influence:33.333}],
+          keyTemporalAutoBezier:()=>false,keyTemporalContinuous:()=>false,
+          _keys:cloned};
+        Object.defineProperty(fp,'numKeys',{get:()=>cloned.length});
+        return fp;
+      });
+      leader.getSeparationFollower=axis=>followers[axis]||null;
+      layer.threeDLayer=dimensions===3;
+      layer.numProperties=2;
+      // Only index 1 (leader) and 2 (X) are direct properties; Y/Z resolve strictly via leader.getSeparationFollower
+      layer.property=id=>id===1||id==='ADBE Position'?leader:id===2?followers[0]:null;
+      layer._followers=followers;
+      const origDup=layer.duplicate;
+      layer.duplicate=()=>{
+        const copy=origDup();
+        attachSeparated(copy,followers.map(fl=>fl._keys));
+        return copy;
+      };
+    }
+    const target=f.comp.items[0];
+    const seed=Array.from({length:dimensions},(_,axis)=>[
+      {time:1,value:(axis+1)*10,selected:false},
+      {time:3,value:(axis+1)*20,selected:true},
+      {time:5,value:(axis+1)*30,selected:false},
+    ]);
+    attachSeparated(target,seed);
+    f.comp.items=[target];
+    const r=f.action('split',{ids:[target.id],time:4});
+    assert.equal(r.ok,true);
+    assert.equal(r.data.failure,undefined,r.data.message);
+    assert.equal(r.data.result.ok,true);
+    assert.equal(f.comp.numLayers,2);
+    const copy=f.comp.items.find(l=>l.id!==target.id);
+    assert.equal(target.outPoint,4);
+    assert.equal(copy.inPoint,4);
+    assert.equal(copy.outPoint,6);
+    assert.equal(copy._followers.length,dimensions);
+    for(let axis=0;axis<dimensions;axis++){
+      assert.deepEqual(copy._followers[axis]._keys,seed[axis]);
+    }
+    assert.equal(f.groups(),1);
+    assert.equal(f.undo(),0);
+  }
+});

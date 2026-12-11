@@ -127,6 +127,21 @@ function harness(host,options={}){
   if(options.clipboard)ctx.navigator.clipboard=options.clipboard;
   if(host)ctx.__adobe_cep__={getSystemPath:()=>'/test/FrameFlow',evalScript(script,cb){if(options.transport)return options.transport(script,cb);const result=vm.runInContext(script,host.ctx);setTimeout(()=>cb(result),0);},getHostEnvironment(){return JSON.stringify({appSkinInfo:{panelBackgroundColor:{color:{red:20,green:20,blue:20}}}});}};
   if(host&&options.cepEvents)Object.assign(ctx.__adobe_cep__,options.cepEvents);
+  if(options.cepFs)ctx.cep={fs:options.cepFs};
+  if(options.trackDownloads){
+    const downloads=[];
+    ctx.URL={createObjectURL(blob){const u='blob:mock-'+downloads.length;downloads.push({url:u,blob});return u;},revokeObjectURL(u){const d=downloads.find(x=>x.url===u);if(d)d.revoked=true;}};
+    const origCreate=document.createElement;
+    document.createElement=tag=>{
+      const el=origCreate(tag);
+      if(tag==='a'){
+        const origClick=el.click.bind(el);
+        el.click=()=>{downloads.push({clicked:true,download:el.download,href:el.href});origClick();};
+      }
+      return el;
+    };
+    options._downloads=downloads;
+  }
   ctx.window=ctx;vm.createContext(ctx);for(const file of ['i18n.js','model.js','bridge.js','demo.js','commands.js','ui.js','panel.js']){vm.runInContext(fs.readFileSync(path.join(extension,'js',file),'utf8'),ctx,{filename:file});if(file==='commands.js'&&(options.extraCommands||options.extraGroups)){ctx.__extraCommands=JSON.stringify(options.extraCommands||[]);ctx.__extraGroups=JSON.stringify(options.extraGroups||[]);vm.runInContext('FFCommands=FFCommands.create(FFCommands.groups().concat(JSON.parse(__extraGroups)),FFCommands.all().concat(JSON.parse(__extraCommands)));',ctx);}}
   const $=id=>document.getElementById(id),until=async predicate=>{const deadline=Date.now()+3000;while(!predicate()){if(Date.now()>deadline)throw Error('UI did not reach the expected state: '+$('status').textContent);await new Promise(r=>setTimeout(r,5));}},settle=async()=>{await new Promise(r=>setTimeout(r,0));await until(()=>$('app').getAttribute('aria-busy')!=='true');};
   return {$,document,ctx,listeners,storage,copies,metrics,settle,until,dispose(){for(const fn of listeners.get('beforeunload')||[])fn();},focus(){for(const fn of listeners.get('focus')||[])fn();},key(key,extra={}){for(const fn of listeners.get('keydown')||[])fn({key,target:document.body,preventDefault(){},...extra});}};
@@ -999,5 +1014,87 @@ test('silent background sync avoids UI busy/disabled flicker and hands off clean
     assert.match(h.$('status').textContent,/Synced with AE/);
   }finally{
     h.dispose();
+  }
+});
+
+test('file exports use window.cep.fs.showSaveDialogEx + writeFile in CEP 12, handle cancel/errors cleanly, and fall back to Blob outside CEP',async()=>{
+  // 1. CEP mode: Save TXT, Export JSON, Export defaults, cancel, and write error
+  const dialogs=[],writes=[];
+  let nextDialog={err:0,data:'C:/Exports/out.txt'},nextWrite={err:0};
+  const cepFs={
+    showSaveDialogEx(title,initialPath,fileTypes,defaultName,friendly){
+      dialogs.push({title,initialPath,fileTypes,defaultName,friendly});
+      return nextDialog;
+    },
+    writeFile(target,content){
+      writes.push({target,content});
+      return nextWrite;
+    }
+  };
+  const f=hostScene(),h=harness(f,{fresh:true,cepFs});
+  try{
+    await h.settle();
+    // Save TXT from Report dialog
+    h.$('open-report').click();
+    h.$('export-report').click();
+    assert.equal(dialogs.length,1);
+    assert.deepEqual([...dialogs[0].fileTypes],['txt']);
+    assert.match(dialogs[0].defaultName,/^FrameFlow-.*-report\.txt$/);
+    assert.equal(writes.length,1);
+    assert.equal(writes[0].target,'C:/Exports/out.txt');
+    assert.match(writes[0].content,/FrameFlow/);
+    assert.equal(h.$('report-copy-state').textContent,'Saved');
+    h.$('close-dialog').click();
+
+    // Export JSON settings and Export defaults from Settings -> Data
+    h.$('open-settings').click();
+    settingsTab(h,'data');
+    nextDialog={err:0,data:'C:/Exports/settings.json'};
+    h.$('export-settings').click();
+    assert.equal(dialogs.length,2);
+    assert.deepEqual([...dialogs[1].fileTypes],['json']);
+    assert.equal(dialogs[1].defaultName,'FrameFlow-settings-v4.json');
+    assert.equal(writes.length,2);
+    assert.equal(JSON.parse(writes[1].content).type,'FrameFlow settings');
+    assert.equal(JSON.parse(writes[1].content).version,4);
+
+    nextDialog={err:0,data:'C:/Exports/defaults.json'};
+    h.$('export-defaults').click();
+    assert.equal(dialogs.length,3);
+    assert.deepEqual([...dialogs[2].fileTypes],['json']);
+    assert.equal(dialogs[2].defaultName,'FrameFlow-defaults-v4.json');
+    assert.equal(writes.length,3);
+    assert.equal(JSON.parse(writes[2].content).type,'FrameFlow defaults');
+    assert.equal(JSON.parse(writes[2].content).version,4);
+
+    // User cancellation (empty path with err: 0) does not write or flag an error
+    nextDialog={err:0,data:''};
+    h.$('export-defaults').click();
+    assert.equal(writes.length,3);
+    assert.equal(h.$('status-icon').classList.contains('error'),false);
+
+    // CEP write error surfaces cleanly without throwing
+    nextDialog={err:0,data:'C:/ReadOnly/defaults.json'};
+    nextWrite={err:2};
+    h.$('export-defaults').click();
+    assert.equal(h.$('status-icon').classList.contains('error'),true);
+    assert.match(h.$('defaults-status').textContent,/CEP error 2/);
+  }finally{
+    h.dispose();
+  }
+
+  // 2. Browser demo mode (no window.cep): falls back to <a download> Blob export
+  const opts={fresh:true,trackDownloads:true};
+  const demo=harness(null,opts);
+  try{
+    await demo.settle();
+    demo.$('open-report').click();
+    demo.$('export-report').click();
+    const clickEvt=opts._downloads.find(x=>x.clicked);
+    assert.ok(clickEvt,'Expected <a download> click in browser fallback');
+    assert.match(clickEvt.download,/^FrameFlow-.*-report\.txt$/);
+    assert.match(clickEvt.href,/^blob:mock-/);
+  }finally{
+    demo.dispose();
   }
 });
