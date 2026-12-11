@@ -1605,7 +1605,7 @@ var FFHost = (function () {
     }
     return {readContext:readContext,selectedLayers:selectedLayers,inspectGap:inspectGap,prepareGap:prepareGap,prepareInterval:prepareInterval,prepareArrange:prepareArrange, prepare:prepare, applyPlan:applyPlan, report:report, environment:environment,
         offsetOptions:offsetOptions, readSelectedKeyLabels:readSelectedKeyLabels,labelSelectedKeys:labelSelectedKeys, snapshotProperty:snapshotProperty, restoreProperty:restoreProperty, verifyProperty:verifyProperty,
-        scanLayer:scanLayer, pathOf:pathOf, errorInfo:errorInfo, originalTimes:originalTimes};
+        scanLayer:scanLayer, pathOf:pathOf, resolve:resolve, errorInfo:errorInfo, originalTimes:originalTimes};
 }());
 
 
@@ -2325,8 +2325,7 @@ var FFCEP = (function () {
                     verifyNear(l.outPoint, r.time, eps);
                     /* Native duplicate carries values; compare the duplicate's captured property paths. */
                     for (var q = 0; q < p.keys.length; q++) {
-                        var path = FFHost.pathOf(p.keys[q].p, l), prop = d;
-                        for (var z = 0; z < path.length; z++) prop = prop.property(path[z].index);
+                        var path = FFHost.pathOf(p.keys[q].p, l), prop = FFHost.resolve(d, path);
                         FFHost.verifyProperty(prop, p.keys[q].s, FFHost.originalTimes(p.keys[q].s), eps);
                     }
                 } else {

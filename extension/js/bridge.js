@@ -42,13 +42,18 @@
   }
   function extensionPath(raw) {
     if(typeof raw!=='string'||!raw||raw.length>16384||/[\x00-\x1f]/.test(raw))throw problem('CEP не сообщил папку расширения.','BOOT_PATH','bootstrap','read');
-    // CSInterface's documented URI decoding, plus UNC and already-native paths.
+    // Decode file:// URIs per segment so %23 (#), %3F (?), %25 (%) and UTF-8 decode once without double decoding.
     let value=raw;
     if(/^file:\/\//i.test(value)) {
-      value=decodeURI(value);
-      if(/^file:\/\/\/[A-Za-z]:\//i.test(value))value=value.slice(8);
+      if(/^file:\/\/\/[A-Za-z](?::|%3A)\//i.test(value))value=value.slice(8);
       else if(/^file:\/\/\//i.test(value))value=value.slice(7);
       else value='//'+value.slice(7);
+      try {
+        value=value.split('/').map(decodeURIComponent).join('/');
+      } catch(e) {
+        throw problem('CEP вернул некорректный URI пути расширения.','BOOT_PATH','bootstrap','read');
+      }
+      if(/[\x00-\x1f]/.test(value))throw problem('CEP вернул некорректный путь расширения.','BOOT_PATH','bootstrap','read');
     }
     value=value.replace(/\\/g,'/').replace(/\/$/,'');
     if(!/^(?:[A-Za-z]:\/|\/)/.test(value))throw problem('CEP вернул относительный путь расширения.','BOOT_PATH','bootstrap','read');
@@ -59,7 +64,7 @@
     // All reply strings are URI-encoded: no dependency on JSON in ExtendScript.
     return [
       '(function () {',
-      'var stage="probe", f, h, expected="'+VERSION+'";',
+      'var stage="probe", f, fp, h, expected="'+VERSION+'";',
       'function q(v) { return "\\\""+encodeURIComponent(String(v))+"\\\""; }',
       'function read(fn) { try { var value=fn(); return value===null || typeof value==="undefined" ? "" : value; } catch (ignored) { return ""; } }',
       // Capture the environment before loading the kernel: failure diagnostics need it too.
@@ -76,7 +81,7 @@
       'try {',
       'h=$.global.FrameFlowCEP;',
       'if (!h || h.version!==expected || typeof h.dispatch!=="function") {',
-      'stage="file"; f=new File(decodeURIComponent("'+uri(path+'/jsx/host.jsx')+'")); f.encoding="UTF-8";',
+      'stage="file"; fp=decodeURIComponent("'+uri(path+'/jsx/host.jsx')+'"); f=new File(typeof File.encode==="function"?File.encode(fp):fp); f.encoding="UTF-8";',
       'if (!f.exists) throw new Error("Host file missing: host.jsx");',
       'stage="load"; $.evalFile(f); h=$.global.FrameFlowCEP;',
       'stage="verify";',

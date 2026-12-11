@@ -467,7 +467,47 @@
   }
   function openDialog(title,html){closePopover(false);dom.dialog.classList.remove('settings-screen','palette-screen');dom.settingsNav.hidden=true;closeInlinePlan(false);dialogRevision++;closeTools();activePreview=null;if(dom.overlay.hidden)dialogFocus=document.activeElement;dom.dialogTitle.textContent=title;dom.dialogBody.innerHTML=html;const footer=dom.dialogFooter,actions=dom.dialogBody.querySelector('.plan-actions,.operation-actions');footer.innerHTML='';footer.hidden=!actions;if(actions)footer.append(actions);const bodyFocusable=dom.dialogBody.querySelector('button,input,select,textarea,summary,a[href]');if(!bodyFocusable){U.attribute(dom.dialogBody,'tabindex','0');U.attribute(dom.dialogBody,'role','region');U.attribute(dom.dialogBody,'aria-labelledby','dialog-title');}else{U.attribute(dom.dialogBody,'tabindex','-1');if(typeof dom.dialogBody.removeAttribute==='function'){dom.dialogBody.removeAttribute('role');dom.dialogBody.removeAttribute('aria-labelledby');}}U.attribute(dom.app,'aria-hidden',true);if('inert' in dom.app)dom.app.inert=true;dom.overlay.hidden=false;dom.dialog.focus();dom.dialogBody.scrollTop=0;dom.dialogBody.scrollLeft=0;}
   function closeDialog(){closePopover(false);dialogRevision++;if(!dom.overlay.hidden){dom.overlay.hidden=true;dom.dialogBody.innerHTML='';dom.dialogFooter.innerHTML='';dom.dialogFooter.hidden=true;dom.settingsNav.innerHTML='';dom.settingsNav.hidden=true;}U.attribute(dom.app,'aria-hidden',false);if('inert' in dom.app)dom.app.inert=false;activePreview=null;const target=dialogFocus;dialogFocus=null;if(target&&document.contains(target))target.focus();schedulePoll();}
-  function download(name,text,type){const mime=type||(/\.txt$/i.test(name)?'text/plain;charset=utf-8':'application/json;charset=utf-8');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:mime}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();const timer=setTimeout(()=>{revokeTimers.delete(timer);URL.revokeObjectURL(url);},2000);revokeTimers.set(timer,url);}
+  function download(name,text,type,feedbackEl){
+    const cepFs=window.cep&&window.cep.fs;
+    if(cepFs&&typeof cepFs.showSaveDialogEx==='function'&&typeof cepFs.writeFile==='function'){
+      try{
+        const isTxt=/\.txt$/i.test(name);
+        const ext=isTxt?'txt':'json';
+        const title=isTxt?t('Save Report','Сохранить отчёт'):t('Save JSON','Сохранить JSON');
+        const dialog=cepFs.showSaveDialogEx(title,'',[ext],name,isTxt?'TXT':'JSON');
+        if(!dialog||dialog.err!==0){
+          const msg=t('Could not open the Save dialog.','Не удалось открыть диалог сохранения.');
+          if(feedbackEl)U.text(feedbackEl,msg);
+          status(msg,true);
+          return false;
+        }
+        const target=typeof dialog.data==='string'?dialog.data.trim():'';
+        if(!target)return false;
+        const written=cepFs.writeFile(target,String(text));
+        if(!written||written.err!==0){
+          const msg=t('Could not write file (CEP error '+(written?written.err:'?')+').','Не удалось записать файл (ошибка CEP '+(written?written.err:'?')+').');
+          if(feedbackEl)U.text(feedbackEl,msg);
+          status(msg,true);
+          return false;
+        }
+        const okMsg=t('Saved','Сохранено');
+        if(feedbackEl)U.text(feedbackEl,okMsg);
+        status(okMsg);
+        return true;
+      }catch(err){
+        const msg=err&&err.message?err.message:t('Could not save file.','Не удалось сохранить файл.');
+        if(feedbackEl)U.text(feedbackEl,msg);
+        status(msg,true);
+        return false;
+      }
+    }
+    const mime=type||(/\.txt$/i.test(name)?'text/plain;charset=utf-8':'application/json;charset=utf-8');
+    const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:mime}));
+    a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+    const timer=setTimeout(()=>{revokeTimers.delete(timer);URL.revokeObjectURL(url);},2000);
+    revokeTimers.set(timer,url);
+    return true;
+  }
   function choice(key,choices,labelledBy,ariaLabel){const groupAttr=labelledBy?' aria-labelledby="'+esc(labelledBy)+'"':ariaLabel?' aria-label="'+esc(ariaLabel)+'"':'';return '<div class="settings-choice" role="group"'+groupAttr+'>'+choices.map(([v,label])=>'<button type="button" data-pref="'+key+'" data-value="'+v+'" aria-pressed="'+(prefs[key]===v)+'">'+esc(label)+'</button>').join('')+'</div>';}
   function sliderTitle(label,def,unit){return label+' · '+t('Double-click slider to reset (default ','Двойной щелчок по ползунку сбрасывает (по умолч. ')+def+unit+')';}
   function resetButtonHtml(id,label,disabled){return '<button id="'+id+'" type="button" class="icon-button compact-reset" aria-label="'+esc(label)+'" title="'+esc(label)+'"'+(disabled?' disabled':'')+'>'+icons('reset')+'</button>';}
@@ -488,7 +528,7 @@
     openDialog(t('FrameFlow Report','Отчёт FrameFlow'),'<p class="note">'+t('The report stays on your computer. Review it before sharing.','Отчёт остаётся на вашем компьютере. Просмотрите его перед отправкой.')+'</p><textarea id="report-text" class="report-text" readonly aria-label="'+t('Report text','Текст отчёта')+'"></textarea><div class="settings-actions"><button id="copy-report" class="primary-button">'+t('Copy','Скопировать')+'</button><button id="export-report" class="secondary-button">'+t('Save TXT','Сохранить TXT')+'</button><span id="report-copy-state" class="note" role="status" aria-live="polite"></span></div>');
     const field=$('report-text'),copyState=$('report-copy-state');field.value=reportText();
     const copy=()=>copyToClipboard(field.value,field,copyState,t('Copied','Скопировано'));
-    $('copy-report').onclick=copy;$('export-report').onclick=()=>download('FrameFlow-'+M.VERSION+'-report.txt',field.value);if(autoCopy)copy();
+    $('copy-report').onclick=copy;$('export-report').onclick=()=>download('FrameFlow-'+M.VERSION+'-report.txt',field.value,null,copyState);if(autoCopy)copy();
   }
   function showPreview(result,retry=null){
     const p=result.preview;
@@ -1175,7 +1215,7 @@
       change('quickSteps',effectiveDefault('quickSteps').slice());
       showSettings('steps','reset-steps');
     };
-    $('export-settings').onclick=()=>download('FrameFlow-settings-v4.json',JSON.stringify(M.snapshotSettings(prefs,{saved:!settingsSaving}),null,2));
+    $('export-settings').onclick=()=>download('FrameFlow-settings-v4.json',JSON.stringify(M.snapshotSettings(prefs,{saved:!settingsSaving}),null,2),null,$('copy-settings-status'));
     $('import-settings').onclick=()=>$('import-file').click();
     let pasteSettingsMode='replace',pasteModePinned=false;
     const syncPasteModeUI=()=>{
@@ -1310,7 +1350,7 @@
         status(error.message,true);
       }
     };
-    $('export-defaults').onclick=()=>download('FrameFlow-defaults-v4.json',JSON.stringify(M.exportDefaultsConfig(effectiveDefaults()),null,2));
+    $('export-defaults').onclick=()=>download('FrameFlow-defaults-v4.json',JSON.stringify(M.exportDefaultsConfig(effectiveDefaults()),null,2),null,$('defaults-status'));
     $('restore-factory-defaults').onclick=()=>{
       if(defaultsStore)defaultsStore.clear();
       customDefaults=null;
