@@ -94,7 +94,18 @@
     const diagnostics={stage:'not-started',hostVersion:'',environment:null,lastError:null};
     // CEP can identify AE even when the ExtendScript loader itself fails.
     try{const env=JSON.parse(cep.getHostEnvironment());if(typeof env.appVersion==='string')diagnostics.environment={ae:env.appVersion,build:'не получен',os:typeof cep.getOSInformation==='function'?String(cep.getOSInformation()).slice(0,300):'не получена'};}catch(e){}
-    let connected=false,boot=null,disposed=false,abortBoot=null;
+    let connected=false,boot=null,disposed=false,abortBoot=null,retrying=false;
+    const retryAborts=new Set(), readRetryDelays=Array.isArray(options.readRetryDelays)?options.readRetryDelays:[80,160];
+    function waitRetry(ms) {
+      return new Promise((resolve,reject)=>{
+        if(disposed){reject(problem('Панель закрыта.','DISPOSED','rpc','read'));return;}
+        let done=false;
+        function finish(err){if(done)return;done=true;clearTimeout(t);retryAborts.delete(abort);if(err)reject(err);else resolve();}
+        const abort=()=>finish(problem('Панель закрыта.','DISPOSED','rpc','read'));
+        const t=setTimeout(()=>finish(null),ms);
+        retryAborts.add(abort);
+      });
+    }
     function connect() {
       if(boot)return boot;
       diagnostics.stage='bootstrap';
@@ -125,12 +136,24 @@
     return {
       async call(data){
         if(disposed)throw Error('Панель закрыта.');
+        if(retrying)throw Error('Дождитесь завершения операции.');
         if(!connected){if(data.op!=='read')throw Error('Сначала нажмите «Обновить» для подключения к AE.');await connect();}
-        try{return await rpc.call(data);}catch(e){if(e.code&&e.code!=='HOST_REJECTED'){connected=false;diagnostics.stage='failed';diagnostics.lastError={code:e.code,stage:e.stage,message:e.message};}throw e;}
+        let attempt=0;
+        for(;;){
+          try{return await rpc.call(data);}catch(e){
+            if(data.op==='read'&&e.code==='RPC_EMPTY'&&attempt<readRetryDelays.length&&!disposed){
+              retrying=true;
+              try{await waitRetry(readRetryDelays[attempt++]);}finally{retrying=false;}
+              continue;
+            }
+            if(e.code&&e.code!=='HOST_REJECTED'){connected=false;diagnostics.stage='failed';diagnostics.lastError={code:e.code,stage:e.stage,message:e.message};}
+            throw e;
+          }
+        }
       },
-      get busy(){return !!boot||rpc.busy;},get uncertain(){return rpc.uncertain;},get connected(){return connected;},
+      get busy(){return !!boot||rpc.busy||retrying;},get uncertain(){return rpc.uncertain;},get connected(){return connected;},
       get needsReconnect(){return diagnostics.stage==='failed';},get diagnostics(){return diagnostics;},
-      dispose(){disposed=true;if(abortBoot)abortBoot();rpc.dispose();}
+      dispose(){disposed=true;if(abortBoot)abortBoot();Array.from(retryAborts).forEach(fn=>fn());retryAborts.clear();rpc.dispose();}
     };
   }
   const api={create,createCEP,encode,extensionPath,bootstrapScript,VERSION};

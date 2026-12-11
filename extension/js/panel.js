@@ -1761,18 +1761,19 @@
       if(!busy&&!bgRefresh&&dom.overlay.hidden&&dom.offsetPlan.hidden){lastFocusRefresh=now;refresh(true);}
     };
     const onUnload=()=>{
+      if(disposed)return;
       disposed=true;clearTimeout(pollTimer);clearTimeout(saveTimer);
       for(const [timer,url] of revokeTimers){clearTimeout(timer);URL.revokeObjectURL(url);}
       revokeTimers.clear();
       if(typeof unlistenKBar==='function')unlistenKBar();
       if(typeof unlistenTheme==='function')unlistenTheme();
       if(typeof document.removeEventListener==='function'){document.removeEventListener('keydown',onKeydown);document.removeEventListener('pointerdown',onPointerDown);document.removeEventListener('visibilitychange',schedulePoll);}
-      if(typeof window.removeEventListener==='function'){window.removeEventListener('focus',onFocus);window.removeEventListener('beforeunload',onUnload);}
+      if(typeof window.removeEventListener==='function'){window.removeEventListener('focus',onFocus);window.removeEventListener('beforeunload',onUnload);window.removeEventListener('pagehide',onUnload);}
       try{preferenceStore.save(prefs);}catch(e){}
       bridge.dispose();
     };
     document.addEventListener('keydown',onKeydown);document.addEventListener('pointerdown',onPointerDown);window.addEventListener('focus',onFocus);document.addEventListener('visibilitychange',schedulePoll);
-    window.addEventListener('beforeunload',onUnload);render();schedulePoll();if(saveError)status(saveError,true);
+    window.addEventListener('beforeunload',onUnload);window.addEventListener('pagehide',onUnload);render();schedulePoll();if(saveError)status(saveError,true);
   }
   setup();
 }());

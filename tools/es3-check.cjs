@@ -20,22 +20,76 @@ const RESERVED = new Set(('break else new var case finally return void catch for
     'null true false abstract enum int short boolean export interface static byte extends long super ' +
     'char final native synchronized class float package throws const goto private transient ' +
     'debugger implements protected volatile double import public').split(' '));
+// ExtendScript implements ECMA-262 edition 3 runtime objects. These ES5+ globals,
+// methods, and static helpers parse as valid ES3 syntax yet throw at runtime in AE.
+const ES5_GLOBALS = new Set([
+    'JSON', 'Promise', 'Set', 'Map', 'WeakMap', 'WeakSet', 'Symbol', 'Reflect', 'Proxy',
+    'Intl', 'ArrayBuffer', 'DataView', 'Int8Array', 'Uint8Array', 'Uint8ClampedArray',
+    'Int16Array', 'Uint16Array', 'Int32Array', 'Uint32Array', 'Float32Array', 'Float64Array',
+    'BigInt', 'globalThis', 'console', 'fetch', 'URL', 'TextEncoder', 'TextDecoder',
+    'AbortController', 'queueMicrotask'
+]);
+const ES5_METHODS = new Set([
+    'forEach', 'map', 'filter', 'reduce', 'reduceRight', 'every', 'some', 'find', 'findIndex',
+    'includes', 'flat', 'flatMap', 'from', 'isArray', 'of', 'at', 'fill', 'copyWithin',
+    'keys', 'values', 'entries', 'assign', 'create', 'defineProperty', 'defineProperties',
+    'freeze', 'seal', 'preventExtensions', 'getOwnPropertyNames', 'getOwnPropertyDescriptor',
+    'getOwnPropertyDescriptors', 'getPrototypeOf', 'setPrototypeOf', 'fromEntries', 'hasOwn', 'is',
+    'trim', 'trimStart', 'trimEnd', 'startsWith', 'endsWith', 'repeat', 'padStart', 'padEnd',
+    'replaceAll', 'codePointAt', 'fromCodePoint', 'raw', 'bind',
+    'isInteger', 'isSafeInteger', 'trunc', 'sign', 'cbrt', 'hypot', 'clz32'
+]);
+const ES5_STATIC_CALLS = new Set([
+    'Date.now', 'Number.isFinite', 'Number.isNaN', 'Number.parseInt', 'Number.parseFloat'
+]);
+function failNode(node, message) {
+    const error = new SyntaxError(message);
+    error.pos = node.start;
+    error.loc = node.loc.start;
+    throw error;
+}
 function checkIdentifiers(tree) {
-    const pending = [tree];
+    const pending = [[tree, null, null]];
     while (pending.length) {
-        const node = pending.pop();
+        const [node, parent, parentKey] = pending.pop();
         if (!node || typeof node !== 'object') continue;
         if ((node.type === 'Identifier' && RESERVED.has(node.name)) || node.type === 'DebuggerStatement') {
-            const error = new SyntaxError('Reserved word in ES3 profile: ' + (node.name || 'debugger'));
-            error.pos = node.start;
-            error.loc = node.loc.start;
-            throw error;
+            failNode(node, 'Reserved word in ES3 profile: ' + (node.name || 'debugger'));
+        }
+        if (node.type === 'Property' && node.kind && node.kind !== 'init') {
+            failNode(node, 'Non-ES3 property accessor in ES3 profile: ' + node.kind);
+        }
+        if (
+            node.type === 'Identifier' &&
+            ES5_GLOBALS.has(node.name) &&
+            !(parent && parent.type === 'MemberExpression' && !parent.computed && parentKey === 'property') &&
+            !(parent && parent.type === 'Property' && parentKey === 'key')
+        ) {
+            failNode(node, 'Non-ES3 global in ES3 profile: ' + node.name);
+        }
+        if (
+            node.type === 'CallExpression' &&
+            node.callee &&
+            node.callee.type === 'MemberExpression' &&
+            !node.callee.computed &&
+            node.callee.property &&
+            (ES5_METHODS.has(node.callee.property.name) ||
+                (node.callee.object &&
+                    node.callee.object.type === 'Identifier' &&
+                    ES5_STATIC_CALLS.has(node.callee.object.name + '.' + node.callee.property.name)))
+        ) {
+            const prefix = node.callee.object && node.callee.object.type === 'Identifier'
+                ? node.callee.object.name + '.' : '.';
+            failNode(node, 'Non-ES3 method in ES3 profile: ' + prefix + node.callee.property.name + '()');
         }
         for (const key of Object.keys(node)) {
             if (key === 'loc') continue;
             const value = node[key];
-            if (Array.isArray(value)) pending.push(...value);
-            else if (value && typeof value === 'object' && value.type) pending.push(value);
+            if (Array.isArray(value)) {
+                for (let i = 0; i < value.length; i++) pending.push([value[i], node, key]);
+            } else if (value && typeof value === 'object' && value.type) {
+                pending.push([value, node, key]);
+            }
         }
     }
 }

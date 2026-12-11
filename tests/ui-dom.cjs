@@ -63,6 +63,26 @@ test('Arrange is disabled offline and Escape restores the group button focus',as
   const offline=harness(null,{fresh:true});assert.equal(offline.$('arrange-menu').disabled,true);offline.dispose();
   const h=harness(hostScene(),{fresh:true});await h.settle();tool(h,'arrange-menu','sequence');h.key('Escape');assert.equal(h.$('overlay').hidden,true);assert.equal(h.document.activeElement,h.$('arrange-menu'));h.dispose();
 });
+test('pagehide disposes panel idempotently and removes window/document listeners once',async()=>{
+  const h=harness(hostScene(),{fresh:true});
+  try{
+    await h.settle();
+    const writesBefore=h.metrics.storageWrites;
+    assert.ok((h.listeners.get('pagehide')||[]).length>=1);
+    assert.ok((h.listeners.get('beforeunload')||[]).length>=1);
+    for(const fn of [...(h.listeners.get('pagehide')||[])])fn();
+    const writesAfterPagehide=h.metrics.storageWrites;
+    assert.equal(writesAfterPagehide,writesBefore+1);
+    assert.equal((h.listeners.get('keydown')||[]).length,0);
+    assert.equal((h.listeners.get('focus')||[]).length,0);
+    assert.equal((h.listeners.get('pagehide')||[]).length,0);
+    assert.equal((h.listeners.get('beforeunload')||[]).length,0);
+    h.dispose();
+    assert.equal(h.metrics.storageWrites,writesAfterPagehide);
+  }finally{
+    h.dispose();
+  }
+});
 function harness(host,options={}){
   const listeners=new Map(),storage=new Map(),copies=[],metrics={styleWrites:0,htmlWrites:0,storageWrites:0};let document;if(!options.fresh)options.savedPreferences={...require('../extension/js/model.js').defaults,...options.savedPreferences,language:'ru'};if(options.savedPreferences)storage.set('frameflow.preferences.v1',JSON.stringify(options.savedPreferences));
   const decode=s=>s.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
