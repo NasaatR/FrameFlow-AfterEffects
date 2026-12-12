@@ -687,6 +687,10 @@ input[type=number]::-webkit-inner-spin-button {
   #smart-shift-cue { font-size: 10px; }
   #smart-target { font-size: 10px; }
 }
+@media (max-width: 415px) {
+  #app[data-smart="held"] #selection-count,
+  #app[data-smart="hint"] #selection-count { display: none; }
+}
 @media (max-width: 440px) {
   #smart-target[data-target="layers"] #smart-target-text { display: none; }
 }

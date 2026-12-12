@@ -1,7 +1,7 @@
 {
   "product": "FrameFlow AE",
   "version": "2.6.0",
-  "checkedAt": "2026-12-12T02:10:00.031687+00:00",
+  "checkedAt": "2026-12-12T02:13:25.852288+00:00",
   "sourceRef": "local working tree before publication",
   "target": "After Effects 25.x–27.x / CEP 12 / Windows and macOS",
   "checks": {
@@ -404,7 +404,7 @@
       ],
       "sourceHashes": {
         "extension/index.html": "ba5850978e04096f53c0dbd19bab153361744319cc6b0472d06747b5c2ba52d5",
-        "extension/css/panel.css": "53a6c1684ac378b1cb990f94f05df3a79280d270ab061044fd97ff16d0846f66",
+        "extension/css/panel.css": "1457a98c1977232b0b232a89f9dd3a381ee1a7bfb2cbb728272d0a7f488773b3",
         "extension/js/bridge.js": "9ee975c3ddda263c895b9f2126e6987f0a7db57e375aa96a361b3cf1c8ef289f",
         "extension/js/commands.js": "a8cbbc9a7e83fb45b2bd128091fe28da0fbcd7a0b2ef3ffd36f3c817eb7d797f",
         "extension/js/demo.js": "23cbfd015388deb0aa02b236aeb95564ce9433492c27190a0956848229e1fc5b",
@@ -450,8 +450,8 @@
     "docs/SOURCES.md": "026cce717e03521c1a4a77b295cd443b8607efce15e3a201d11ccd63246770c1",
     "docs/STATUS.md": "5debdf3a7477bd61d5fe7f67329884e6c60f26f2b3ce1aacab9e2970aa0e0396",
     "docs/TIME_OFFSET_COMPARISON.md": "d6eb23793010b639b51b9c88ebddb4432e32a5908427f4f63d3b813892358db3",
-    "docs/verification.log": "37590297dbbe76d0fa6b1bcd512996c6e62cb362539f4c9ac226ca4f8c68c7af",
-    "extension/css/panel.css": "53a6c1684ac378b1cb990f94f05df3a79280d270ab061044fd97ff16d0846f66",
+    "docs/verification.log": "f147fcd54ec173e1711c6db7b704d73758b419fdcfb14f88d28af58df05453f8",
+    "extension/css/panel.css": "1457a98c1977232b0b232a89f9dd3a381ee1a7bfb2cbb728272d0a7f488773b3",
     "extension/CSXS/manifest.xml": "6c118fa70a65965303f3620a1d63c986e0c8c61aca6ed514022d7e23d7ae195c",
     "extension/index.html": "ba5850978e04096f53c0dbd19bab153361744319cc6b0472d06747b5c2ba52d5",
     "extension/js/bridge.js": "9ee975c3ddda263c895b9f2126e6987f0a7db57e375aa96a361b3cf1c8ef289f",
@@ -470,7 +470,7 @@
     "install/Restore-Windows.ps1": "a6ba65c5107c22d1ccc9c28e9de5b119bd0a8c3588d74e50ad0d5105d2188bcb",
     "install/RESTORE_MACOS_RU.md": "5d0298b9a09083b50388771751aae7564a827dfef32c18e7d20d32615d604554",
     "package.json": "0e9a197b724c6987fb637e4be27f265d92e2a954e689923887e462d797031b43",
-    "PREVIEW.html": "5b36fb27034418b8d983ca23319d777e595a5edcf9020f9f23308114c24be77f",
+    "PREVIEW.html": "cce63d56d27e83955cca26c8fd9a0910363a52b6a62e1497699fe021857764a1",
     "README.md": "31b9a8058cf5f976f9ea295485b36bca015c79a7ccb8e77e2cfed419e97f2d84",
     "README_RU.md": "f00435cf7efbe08d618d501a48fc462b5471d6fb7aa0f60f95b384f51c06f486",
     "ROADMAP_RU.md": "537340a9bf0e00986c8f615ba0906a13c9eec3c9692c2bf436a7f4d19473b12f",
