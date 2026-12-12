@@ -1,10 +1,10 @@
 (function(root) {
   'use strict';
-  const VERSION='2.5.9';
+  const VERSION='2.6.0';
   function uri(value) {return encodeURIComponent(value).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());}
   function encode(request) {return '$.global.FrameFlowCEP.dispatch("'+uri(JSON.stringify(request))+'")';}
   function problem(message,code,stage,op) {const e=Error(message);e.code=code;e.stage=stage;e.operation=op;return e;}
-  function create(transport,timeout=15000,language,readTimeout=timeout) {
+  function create(transport,timeout=15000,language,readTimeout=timeout,validPayload) {
     let pending=false,uncertain=false,count=0,disposed=false;
     const session=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2), timers=new Set(),cancel=new Set();
     function call(data) {
@@ -32,7 +32,8 @@
               const e=problem(result.error&&result.error.message||'Ошибка AE','HOST_REJECTED','host',data.op);e.host=result.error;
               done=true;clearTimeout(timer);timers.delete(timer);cancel.delete(abort);pending=false;reject(e);return;
             }
-            if(!result.data||typeof result.data!=='object') throw problem('В ответе AE нет данных.','RPC_DATA','rpc',data.op);
+            if(!result.data||typeof result.data!=='object'||Array.isArray(result.data)||validPayload&&!validPayload(result.data,data))
+              throw problem('В ответе AE нет данных.','RPC_DATA','rpc',data.op);
             finish(null,result.data);
           } catch(e) {finish(e);}
         });}catch(e){finish(problem(e.message||String(e),'RPC_TRANSPORT','rpc',data.op));}
@@ -65,7 +66,7 @@
     return [
       '(function () {',
       'var stage="probe", f, fp, h, expected="'+VERSION+'";',
-      'function q(v) { return "\\\""+encodeURIComponent(String(v))+"\\\""; }',
+      'function q(v) { var s=String(v); try { s=encodeURIComponent(s); } catch (badUTF16) { s=encodeURIComponent(s.replace(/[\\ud800-\\udfff]/g,"\\ufffd")); } return "\\\""+s+"\\\""; }',
       'function read(fn) { try { var value=fn(); return value===null || typeof value==="undefined" ? "" : value; } catch (ignored) { return ""; } }',
       // Capture the environment before loading the kernel: failure diagnostics need it too.
       'var ae=read(function(){return app.version;}), build=read(function(){return app.buildNumber;}), os=read(function(){return $.os;}), engine=read(function(){return $.version;});',
@@ -80,7 +81,7 @@
       '}',
       'try {',
       'h=$.global.FrameFlowCEP;',
-      'if (!h || h.version!==expected || h.revision!=="astra-r1" || typeof h.dispatch!=="function") {',
+      'if (!h || h.version!==expected || h.revision!=="astra-r2" || typeof h.dispatch!=="function") {',
       'stage="file"; fp=decodeURIComponent("'+uri(path+'/jsx/host.jsx')+'"); f=new File(typeof File.encode==="function"?File.encode(fp):fp); f.encoding="UTF-8";',
       'if (!f.exists) throw new Error("Host file missing: host.jsx");',
       'stage="load"; $.evalFile(f); h=$.global.FrameFlowCEP;',
@@ -89,14 +90,18 @@
       'if (h.version!==expected) return reply(false,"Host version mismatch: expected "+expected+", received "+String(h.version||"unknown"));',
       'if (typeof h.dispatch!=="function") return reply(false,"Host dispatch is not a function");',
       '}',
-      'if (h.revision!=="astra-r1") return reply(false,"Install the matching FrameFlow Astra host file.");',
+      'if (h.revision!=="astra-r2") return reply(false,"Install the matching FrameFlow Astra host file.");',
       'stage="ready"; return reply(true);',
       '} catch (e) { return reply(false,e.message||e,e); }',
       '}())'
     ].join('\n');
   }
   function createCEP(cep,options={}) {
-    const transport=(script,cb)=>cep.evalScript(script,cb),rpc=create(transport,options.timeout||15000,options.language,options.readTimeout||options.timeout||3000);
+    // A matching ID alone cannot confirm a write. Keep malformed replies uncertain.
+    const validPayload=({state:s,inactive},request)=>inactive===true
+      ? !s&&(request.op==='read'||request.op==='offset'&&request.live===true)
+      : inactive===undefined&&s&&s.version===VERSION&&typeof s.token==='string'&&s.token.length>0&&Array.isArray(s.layers);
+    const transport=(script,cb)=>cep.evalScript(script,cb),rpc=create(transport,options.timeout||15000,options.language,options.readTimeout||options.timeout||3000,validPayload);
     const diagnostics={stage:'not-started',hostVersion:'',environment:null,lastError:null};
     // CEP can identify AE even when the ExtendScript loader itself fails.
     try{const env=JSON.parse(cep.getHostEnvironment());if(typeof env.appVersion==='string')diagnostics.environment={ae:env.appVersion,build:'не получен',os:typeof cep.getOSInformation==='function'?String(cep.getOSInformation()).slice(0,300):'не получена'};}catch(e){}

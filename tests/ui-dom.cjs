@@ -1391,3 +1391,187 @@ test('Selected scope re-reads after an in-flight pre-click poll that saw zero se
     assert.equal(reads,3);
   } finally {h.dispose();}
 });
+
+// Astra r2. Keep the visual hint independent from both the mode and the live edit.
+const round2Fixture=()=>require('./host-fixture.cjs').fixture();
+const eventOn=(h,event,data={})=>{for(const fn of h.listeners.get(event)||[])fn(data);};
+test('All four shift buttons expose a hint without changing preferences, markup or sending an edit',async()=>{
+  const f=round2Fixture(),h=harness(f,{fresh:true});
+  try{
+    await h.settle();
+    const before={...h.metrics},targets=h.document.querySelectorAll('[data-offset]');
+    assert.equal(targets.length,4);
+    for(const button of targets){
+      button.dispatch('pointerenter',{pointerType:'touch'});
+      assert.equal(h.$('smart-shift-cue').hidden,true);
+      button.dispatch('pointerenter',{pointerType:'mouse'});
+      assert.equal(h.$('app').getAttribute('data-smart'),'hint');
+      assert.match(button.getAttribute('aria-label'),/Alt-click for Smart Shift · Layers \+ Keys/);
+      button.dispatch('pointerleave');
+      assert.equal(h.$('smart-shift-cue').hidden,true);
+    }
+    assert.deepEqual(h.metrics,before);
+    assert.equal(f.groups(),0);
+  }finally{h.dispose();}
+});
+test('Physical Alt and Option keys, AltGr, mixed modifiers, focus loss and disposal leave no sticky action',async()=>{
+  const f=round2Fixture(),h=harness(f,{fresh:true});
+  const state=()=>h.$('app').getAttribute('data-smart');
+  try{
+    await h.settle();
+    for(const code of ['AltLeft','AltRight']){
+      h.key('Alt',{code,altKey:true});assert.equal(state(),'held');
+      h.$('before-plus').dispatch('pointerenter',{altKey:true});
+      eventOn(h,'keyup',{key:'Alt',code,altKey:false});assert.equal(state(),'hint');
+      h.$('before-plus').dispatch('pointerleave');assert.equal(state(),'off');
+    }
+    h.key('AltGraph',{code:'AltRight',ctrlKey:true,altKey:true});assert.equal(state(),'off');
+    h.$('before-plus').dispatch('click',{ctrlKey:true,altKey:true});await h.settle();assert.equal(f.groups(),0);
+    h.key('Alt',{code:'AltLeft',altKey:true});eventOn(h,'blur');assert.equal(state(),'off');
+    h.key('Alt',{code:'AltRight',altKey:true});h.$('open-help').click();assert.equal(state(),'off');
+    h.key('Escape');assert.equal(state(),'off');
+    h.key('Alt',{code:'AltLeft',altKey:true});h.document.hidden=true;eventOn(h,'visibilitychange');
+    assert.equal(state(),'off');assert.equal(f.groups(),0);
+  }finally{h.dispose();}
+  for(const name of ['keydown','keyup','blur','visibilitychange'])assert.equal(h.listeners.get(name).length,0);
+});
+test('A missed keyup cannot turn an ordinary click into Smart Shift',async()=>{
+  const f=round2Fixture(),l=f.comp.layer(1),h=harness(f,{fresh:true});
+  try{
+    await h.settle();
+    l.selectedProperties=[l.property(1)];l.selectedProperties[0].selectedKeys=[2];
+    h.key('Alt',{code:'AltLeft',altKey:true});
+    h.$('after-plus').dispatch('click',{altKey:false});await h.settle();
+    assert.equal(f.groups(),1);assert.equal(l.outPoint,6.5);
+  }finally{h.dispose();}
+});
+test('The comp target follows scope and refresh. Missing or stale information has no badge',async()=>{
+  const f=round2Fixture(),l=f.comp.layer(2);
+  l.selected=false;l.selectedProperties=[l.property(1)];
+  const h=harness(f,{fresh:true}),badge=()=>h.$('smart-target');
+  try{
+    await h.settle();assert.equal(badge().getAttribute('data-target'),'layers');
+    scope(h,'all');assert.equal(badge().getAttribute('data-target'),'keys');
+    assert.match(badge().getAttribute('aria-label'),/Selected Keys/);
+    scope(h,'selected');assert.equal(badge().getAttribute('data-target'),'layers');
+    f.comp.layer(1).selected=false;h.$('refresh').click();await h.settle();
+    assert.equal(badge().hidden,true);
+    scope(h,'auto');assert.equal(badge().getAttribute('data-target'),'keys');
+    while(f.comp.numLayers<25)f.addLayer(1,8).selected=false;
+    h.$('refresh').click();await h.settle();
+    assert.equal(badge().hidden,true);assert.equal(badge().getAttribute('aria-label'),'');
+    f.comp.layer(2).selected=true;h.$('refresh').click();await h.settle();
+    assert.equal(badge().hidden,false);
+    f.app.project.activeItem=null;h.$('refresh').click();await h.settle();
+    assert.equal(badge().hidden,true);assert.equal(f.groups(),0);
+  }finally{h.dispose();}
+});
+test('A missing :focus-visible selector in old CEF does not break keyboard discovery',async()=>{
+  const h=harness(round2Fixture(),{fresh:true});
+  try{
+    await h.settle();
+    const b=h.$('after-plus'),match=b.matches.bind(b);
+    b.matches=s=>{if(s===':focus-visible')throw Error('unsupported selector');return match(s);};
+    b.dispatch('focus');assert.equal(h.$('smart-shift-cue').hidden,false);
+    b.dispatch('blur');assert.equal(h.$('smart-shift-cue').hidden,true);
+  }finally{h.dispose();}
+});
+for(const language of ['en','ru'])test('The inline and modal limit summaries agree for a mixed plan · '+language,async()=>{
+  const f=round2Fixture(),l=f.comp.layer(1);
+  l.source.duration=6+2/24;f.comp.layer(2).source.duration=8;l.keys[2].time=5;
+  const h=harness(f,{fresh:true,savedPreferences:{version:4,language,autoRefresh:false,frames:5}});
+  try{
+    await h.settle();h.$('after-plus').focus();preview(h);await h.settle();
+    const ru=language==='ru';
+    assert.match(h.$('offset-plan').textContent,ru?/1 огран\. · 1 пропуск$|1 огран\. · 1 пропуск[^о]/:/1 limited · 1 skipped/);
+    offsetDetails(h);
+    const inline=h.$('plan-media-limit').textContent;
+    h.$('expand-offset-plan').click();assert.equal(h.$('offset-plan').hidden,true);
+    assert.equal(h.document.querySelectorAll('#plan-media-limit').length,1);
+    assert.equal(h.$('plan-media-limit').textContent,inline);
+    assert.match(inline,ru?/1 слой ограничен исходником/:/1 layer limited by source/);
+    assert.equal(h.$('apply-preview').getAttribute('aria-describedby'),'plan-media-limit');
+    assert.match(h.$('dialog-body').textContent,ru?/Без запаса исходника: 1/:/Insufficient source handles: 1/);
+    assert.equal(f.groups(),0);
+    const apply=h.$('apply-preview');
+    apply.click();apply.click();await h.settle();
+    assert.equal(f.groups(),1);assert.equal(f.undo(),0);
+    assert.equal(Math.round(l.outPoint*24),146);assert.equal(Math.round(l.keys[2].time*24),122);
+  }finally{h.dispose();}
+});
+test('An expanded plan without a clamp has no orphaned description, and moving the cursor invalidates it',async()=>{
+  const f=round2Fixture(),h=harness(f,{fresh:true});
+  try{
+    await h.settle();preview(h);await h.settle();h.$('expand-offset-plan').click();
+    assert.equal(h.$('plan-media-limit'),null);
+    assert.equal(h.$('apply-preview').getAttribute('aria-describedby'),null);
+    f.comp.time+=1;h.$('apply-preview').click();await h.settle();
+    assert.equal(f.groups(),0);assert.equal(f.writes(),0);
+    assert.match(h.$('status').textContent,/expired|preview again/i);
+  }finally{h.dispose();}
+});
+test('Zero-handle layers never appear as clamped, and a no-op remains disabled in both plan views',async()=>{
+  const f=round2Fixture();
+  for(const layer of f.comp.items)layer.source.duration=layer.outPoint;
+  const h=harness(f,{fresh:true});
+  try{
+    await h.settle();preview(h);await h.settle();
+    assert.equal(h.$('apply-preview').disabled,true);
+    h.$('expand-offset-plan').click();
+    assert.equal(h.$('plan-media-limit'),null);
+    assert.equal(h.$('apply-preview').disabled,true);
+    assert.match(h.$('dialog-body').textContent,/Insufficient source handles: 2/);
+    assert.equal(f.groups(),0);
+  }finally{h.dispose();}
+});
+test('Held G, a composing Enter and Ctrl+K inside an editor do not trigger commands on RU layouts',async()=>{
+  const f=hostScene(),h=harness(f,{fresh:true});
+  try{
+    await h.settle();
+    h.key('п',{code:'KeyG',repeat:true});await h.settle();assert.equal(f.groups(),0);
+    h.key('л',{code:'KeyK',ctrlKey:true,target:h.$('frames')});assert.equal(h.$('overlay').hidden,true);
+    h.key('л',{code:'KeyK',ctrlKey:true});
+    const search=h.$('palette-search');search.value='close gap';search.dispatch('input');
+    search.dispatch('keydown',{key:'Enter',isComposing:true});
+    search.dispatch('keydown',{key:'Enter',keyCode:229});
+    search.dispatch('keydown',{key:'Enter',repeat:true});
+    await h.settle();assert.equal(f.groups(),0);assert.equal(h.$('overlay').hidden,false);
+    h.key('Escape',{isComposing:true});assert.equal(h.$('overlay').hidden,false);
+    h.key('Escape');h.key('п',{code:'KeyG'});await h.settle();assert.equal(f.groups(),1);
+  }finally{h.dispose();}
+});
+test('A delayed clipboard promise leaves a newer Paste draft, feedback and keyboard focus intact',async()=>{
+  let finish;
+  const h=harness(round2Fixture(),{fresh:true,syncCopy:false,clipboard:{writeText:()=>new Promise(resolve=>{finish=resolve;})}});
+  try{
+    await h.settle();h.$('open-settings').click();settingsTab(h,'data');
+    h.$('copy-settings').click();h.$('paste-settings').click();
+    const field=h.$('settings-json');field.value='{"frames":55}';field.dispatch('input');
+    finish();await h.settle();
+    assert.equal(field.hidden,false);assert.equal(field.readOnly,false);
+    assert.equal(field.value,'{"frames":55}');assert.equal(h.document.activeElement,field);
+    assert.equal(h.$('copy-settings-status').textContent,'');
+  }finally{h.dispose();}
+});
+test('Unsaved preferences are marked in copied settings and appearance after a failed save',async()=>{
+  const h=harness(round2Fixture(),{fresh:true});
+  try{
+    await h.settle();
+    h.ctx.localStorage.setItem=()=>{throw Error('Disk full');};
+    h.$('frame-plus').click();h.$('open-settings').click();await h.until(()=>h.$('settings-status').textContent==='Disk full');
+    h.$('copy-appearance').click();settingsTab(h,'data');h.$('copy-settings').click();
+    assert.deepEqual(h.copies.map(s=>JSON.parse(s).saved),[false,false]);
+    assert.equal(JSON.parse(h.copies[1]).values.frames,13);
+  }finally{h.dispose();}
+});
+test('Concurrent local defaults survive factory reset and the current frame step is retained',async()=>{
+  const h=harness(round2Fixture(),{fresh:true});
+  try{
+    await h.settle();h.$('frame-plus').click();h.$('open-settings').click();settingsTab(h,'data');
+    h.storage.set('frameflow.customDefaults.v1','{"version":4,"frames":42}');
+    h.$('restore-factory-defaults').click();
+    assert.match(h.$('defaults-status').textContent,/another panel/);
+    assert.equal(h.$('frames').value,'13');
+    assert.equal(JSON.parse(h.storage.get('frameflow.customDefaults.v1')).frames,42);
+  }finally{h.dispose();}
+});

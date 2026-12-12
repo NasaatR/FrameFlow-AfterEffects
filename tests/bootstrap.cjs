@@ -85,6 +85,6 @@ test('Same-version kernel from the original package is replaced during the first
   const b=B.createCEP(cep(f),small);
   try{
     await b.call({op:'read'});await b.call({op:'read'});
-    assert.equal(f.loads(),1);assert.equal(f.ctx.$.global.FrameFlowCEP.revision,'astra-r1');
+    assert.equal(f.loads(),1);assert.equal(f.ctx.$.global.FrameFlowCEP.revision,'astra-r2');
   }finally{b.dispose();}
 });

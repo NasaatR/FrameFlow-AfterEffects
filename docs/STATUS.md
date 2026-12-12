@@ -1,5 +1,9 @@
 # FrameFlow status
 
+## 2.6.0 · Astra r2
+
+This patch builds on the supplied 2.5.9 Round 1 archive. The host adds bounded selection hints to public snapshots and validates captured Smart Shift selections before Apply. The panel adds a live shortcut cue and a full Change Plan view with a separate source-limit summary. See [release notes](../ASTRA_CHANGES_R2.md) and [verification evidence](../VERIFICATION.json). The automated checks include a simulated AE transport and real Chromium layout. Native installation, Undo/Redo, display scaling and AE input behavior remain [manual checks](AE_SMOKE_TEST_RU.md).
+
 ## 2.5.7
 
 Completes the Wave 5 final polish, test-determinism, and release-lock pass. Adds the missing EN/RU translations in `extension/js/i18n.js` for `labelIds` validation (`Key labels: choose unique numbers from 0 to 16.`), `Interval operations require a preview before applying.`, and `Key labels updated.`, eliminates `setTimeout` debounce timing races in `tests/ui-dom.cjs`, adds `console.error` failure gating in `tools/browser-check.cjs`, and refines `README.md` (`PREVIEW.html` browser demo link, badges, Settings snapshot copy/paste workflow, and Verified Checks table). Automated checks cover 327 unit/host/DOM tests, strict ES3, and 31 Chromium checks; real native AE 25–27, Undo/Redo, actual clipboard, and OS installer runs remain open.

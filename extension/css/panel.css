@@ -592,13 +592,22 @@ input[type=number]::-webkit-inner-spin-button {
   color: var(--muted);
 }
 
+.comp-identity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 34px;
+  min-width: 26px;
+  overflow: hidden;
+}
+
 .composition strong {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--small);
-  flex: 1 1 34px;
-  min-width: 26px;
+  flex: 1 1 auto;
+  min-width: 0;
   font-weight: 600;
   color: var(--text);
 }
@@ -621,6 +630,68 @@ input[type=number]::-webkit-inner-spin-button {
 }
 .motion .composition strong, .motion .selection-count {
   transition: color .18s ease;
+}
+
+/* Keep the composition row and all four click targets stationary. */
+#smart-shift-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: var(--muted);
+  font-size: clamp(10px, var(--small), 12px);
+  font-weight: 550;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+#smart-shift-cue kbd {
+  padding: 0 4px;
+  font: inherit;
+  color: var(--text);
+  border: 1px solid var(--control-border);
+  border-radius: 4px;
+  background: var(--raised);
+}
+#smart-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 36%;
+  font-weight: 500;
+}
+#smart-target-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#smart-target[data-target="keys"] svg:nth-child(2),
+#smart-target[data-target="layers"] svg:first-child { display: none; }
+#smart-target[data-target="keys"] svg,
+#app[data-smart="held"] #smart-shift-cue,
+#app[data-smart="held"] #smart-target,
+#app[data-smart="held"] #smart-target svg { color: var(--text); }
+#app[data-smart="held"] #smart-shift-cue kbd {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+#app[data-smart="held"] .shift-button:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--selected);
+}
+#app[data-smart="held"] .shift-button:not(:disabled):hover { background: var(--hover); }
+.motion #smart-shift-cue { animation: fade-in .1s ease-out; }
+.motion #smart-shift-cue kbd,
+.motion #smart-target { transition: color .1s ease, background-color .1s ease, border-color .1s ease; }
+@media (max-width: 475px) {
+  #app[data-smart="held"] #comp-name,
+  #app[data-smart="hint"] #comp-name { display: none; }
+  #smart-shift-cue { font-size: 10px; }
+  #smart-target { font-size: 10px; }
+}
+@media (max-width: 440px) {
+  #smart-target[data-target="layers"] #smart-target-text { display: none; }
+}
+@media (max-width: 355px) {
+  #smart-target-text { display: none; }
 }
 
 /* Segmented controls */
@@ -1161,10 +1232,10 @@ input[type=number]::-webkit-inner-spin-button {
 }
 
 .inline-plan-heading {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 3px 8px;
+  gap: 1px 5px;
   font-size: var(--small);
 }
 
@@ -1177,10 +1248,17 @@ input[type=number]::-webkit-inner-spin-button {
 .inline-plan-heading span {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.plan-controls {
+  display: flex;
+  gap: 3px;
+  grid-column: 2;
+  grid-row: 1 / 3;
 }
 
 .inline-plan-heading .icon-button {
-  margin-left: auto;
   width: 24px;
   height: 24px;
   min-height: 24px;
@@ -1385,6 +1463,7 @@ input[type=number]::-webkit-inner-spin-button {
   font-size: var(--small);
   color: var(--muted);
   margin: 0 0 9px;
+  overflow-wrap: anywhere;
 }
 
 .plan-context strong {
@@ -1415,6 +1494,30 @@ input[type=number]::-webkit-inner-spin-button {
   line-height: 1.5;
   margin: 10px 0;
   color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.plan-media-limit {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--muted);
+  font-size: var(--small);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.plan-media-limit strong {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.motion .plan-media-limit,
+.motion .inline-plan details[open] > #offset-plan-details-body {
+  animation: fade-in .12s ease-out;
 }
 
 .plan-message.warning {
@@ -2454,6 +2557,15 @@ body:not(.motion) *, body:not(.motion) *::before, body:not(.motion) *::after {
   transition: none !important;
   animation: none !important;
 }
+/* Switch position conveys state. Only remove the decorative transforms. */
+body:not(.motion) button,
+body:not(.motion) button svg,
+body:not(.motion) input[type=checkbox]:not([role=switch]),
+body:not(.motion) input[type=radio] { transform: none !important; }
+body:not(.motion) input[type=range]::-webkit-slider-thumb {
+  transform: none !important;
+  transition: none !important;
+}
 
 ::selection {
   color: var(--bg);
@@ -2471,10 +2583,13 @@ body:not(.motion) *, body:not(.motion) *::before, body:not(.motion) *::after {
 .settings-screen .dialog-footer {
   border-top: 1px solid var(--border);
 }
+/* Allow the longer Option label and a four-digit composition count. */
+@media (max-width: 390px) {
+  .composition { gap: 4px; }
+  #scope button { padding: 2px 4px; }
+}
 @media (max-width: 340px) {
   .modes button { padding: 2px 3px; }
-  .composition { gap: 4px; }
-  #scope button { padding: 2px 5px; }
   .presets button { padding: 2px 3px; }
 }
 
@@ -2603,7 +2718,20 @@ body:not(.motion) *, body:not(.motion) *::before, body:not(.motion) *::after {
   }
 }
 
+@media (max-height: 285px) {
+  .content { padding-block: 4px; }
+  .frames-section { margin-block: 4px; }
+  .utility-row { padding-top: 3px; margin-top: 4px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  button, button svg, input[type=checkbox]:not([role=switch]), input[type=radio] {
+    transform: none !important;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    transform: none !important;
+    transition: none !important;
+  }
   *,
   *::before,
   *::after {

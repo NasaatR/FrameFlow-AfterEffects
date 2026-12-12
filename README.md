@@ -1,11 +1,11 @@
-# FrameFlow AE 2.5
+# FrameFlow AE 2.6.0
 
 [![Validate and package FrameFlow](https://github.com/NasaatR/FrameFlow-AfterEffects/actions/workflows/validate.yml/badge.svg)](https://github.com/NasaatR/FrameFlow-AfterEffects/actions/workflows/validate.yml)
-![Version](https://img.shields.io/badge/version-2.5.9-171717)
+![Version](https://img.shields.io/badge/version-2.6.0-171717)
 ![Target](https://img.shields.io/badge/After%20Effects-25.x%E2%80%9327.x%20%C2%B7%20CEP%2012-292929)
 ![UI](https://img.shields.io/badge/UI-Monochrome%20R%3DG%3DB%20%C2%B7%20WCAG%202.2%20AA-292929)
 
-Compact CEP 12 timeline command panel for Adobe After Effects 25.x–27.x. This tree includes [Astra r1](ASTRA_CHANGES.md) for FrameFlow 2.5.9. The AE menu title stays **FrameFlow 2.5**.
+Compact CEP 12 timeline command panel for Adobe After Effects 25.x–27.x. This tree includes [Astra r2](ASTRA_CHANGES_R2.md) for FrameFlow 2.6.0. The AE menu shows **FrameFlow 2.6**.
 
 **[Инструкция на русском](README_RU.md)** · **[Interactive Browser Demo](PREVIEW.html)** · [Changelog](CHANGELOG.md) · [Handoff & Architecture](HANDOFF.md) · [KBar Setup](docs/KBAR.md)
 
@@ -22,8 +22,8 @@ FrameFlow keeps the native After Effects timeline as the single source of truth 
 
 - **Automatic sync** follows the active composition, selection and playhead. The count shows selected and total layers. When AE is busy, the panel keeps the last view and retries. A click uses the live AE selection. In Selected scope, an empty selection makes no changes.
 - **Layers + Keys** moves In and earlier animation with Before, or Out and later animation with After. A key or layer marker exactly at the cursor belongs to After. A layer wholly on the chosen side moves as a unit. The other modes are **Layers**, **Keys** and **Selected Keys**. Use **Preview** to check the plan first.
-- **Smart Shift** uses selected AE keys for one click and falls back to Layers + Keys if no keys are selected. Hold Alt/Option when clicking an arrow, or search for Smart Shift in the command palette.
-- **Source limits** use matching deltas for a crossing layer’s edge, keys and markers. When the source runs out, the default uses the available whole frames and reports the limit. A layer with no available frames stays in place. Choose **Cancel all** to stop the entire edit. The host checks collisions, protected regions and native writes within one undoable operation.
+- **Smart Shift** uses selected AE keys for one click and falls back to Layers + Keys if no keys are selected. Hover or tab to a shift arrow to see the shortcut. Hold **Alt** on Windows or **Option** on macOS and click. The diamond in the composition bar means selected keys, the stack means Layers + Keys. A blank indicator means that the target is unknown or unavailable. AE checks the selection again on every click.
+- **Source limits** use matching deltas for a crossing layer’s edge, keys and markers. When the source runs out, the default uses the available whole frames and reports the limit. A layer with no available frames stays in place. Choose **Cancel all** to stop the entire edit. Select **Preview** and use the expand button in the plan header to see the same plan in a dialog. The banner counts layers with a shorter shift. Skipped layers have a separate count. Apply uses the original targets and expires after two minutes.
 - **Time** includes Insert Time, Remove Time, Measure selection, Use work area length and Save step. **Arrange** offers Align In, Center or Out, Stagger and Sequence. Use the command palette for the offset counter, range from cursor, marker reference and precomp inspection.
 - **Advanced options** let you sample key labels from the AE selection, protect or target those labels and inspect nested sources. Open the layer options in Workflow for the current comp, direct children or all levels.
 - **Smart Step Input:** Accepts integers (`1–1000000`), arithmetic (`(24 + 6) / 2`), units (`0.5s`, `250ms`, `1m`, `18fr`), or timecode (`00:00:01:06`), commits valid expressions on `Enter` or `blur`, displays live seconds, and pairs `½ s` / `1 s` buttons, Quick Steps, and a `1–120` slider.
@@ -63,27 +63,28 @@ FrameFlow keeps the native After Effects timeline as the single source of truth 
 
 ## Install & Build
 
-**Installing Astra r1**
+**Installing Astra r2**
 
-1. Quit After Effects. Extract `FrameFlow-AfterEffects.zip` first. Merge `FrameFlow-AfterEffects_astra_r1.zip` into that same repository root and overwrite matching files. Keep the existing subfolders.
-2. Run `install/Install-Windows.cmd` or `install/Install-macOS.command` (backs up prior versions and enables CEP 12 unsigned panels for the current account).
-3. Open **Window → Extensions (Legacy) → FrameFlow 2.5**. Check **Report** for `2.5.9 · Astra r1`, kernel `2.5.9` and `ready`.
+1. Quit After Effects. Extract `FrameFlow-AfterEffects_r2_input.zip` first. Merge `FrameFlow-AfterEffects_astra_r2.zip` into that same repository root and overwrite matching files. Keep the existing subfolders.
+2. Run `install/Install-Windows.cmd` or `bash install/Install-macOS.command` (backs up prior versions and enables CEP 12 unsigned panels for the current account).
+3. Open **Window → Extensions (Legacy) → FrameFlow 2.6**. Check **Report** for `2.6.0 · Astra r2`, kernel `2.6.0` and `ready`.
 
 **Local maintainer commands (Node ≥ 20, Python 3)**
 
 ```sh
-node tools/build.cjs                             # Compile ES3 host (extension/jsx/host.jsx)
-node tools/check.cjs                             # Run the ES3 gate and unit, host and DOM tests
-node tools/preview.cjs                           # Rebuild standalone demo PREVIEW.html
-node tools/browser-check.cjs                     # Run Chromium layout and accessibility checks
+node tools/build.cjs                             # Regenerate extension/jsx/host.jsx
+node tools/preview.cjs                           # Regenerate the standalone demo
+node tools/check.cjs                             # Host, panel, bridge and behavior tests
+node tools/es3-check.cjs                         # Check all host sources and native scripts
+node tools/browser-check.cjs                     # Playwright with installed Chromium or FRAMEFLOW_CHROMIUM
 python3 tools/package.py --output-dir artifacts  # Verify & package release ZIP + checksums
 ```
 
-## Verification for Astra r1
+## Verification for Astra r2
 
 | Layer | Command | Scope & Status |
 | --- | --- | --- |
-| **Source and behavior** | `node tools/check.cjs` | Strict ES3, browser JS syntax and simulated AE, CEP and DOM checks. See [Astra results](ASTRA_CHANGES.md). |
-| **Chromium layout** | `node tools/browser-check.cjs` | Requires a Playwright Chromium installation. Pending for r1. |
+| **Source and behavior** | `node tools/check.cjs` | Strict ES3, browser JS syntax and simulated AE, CEP and DOM checks. See [Astra results](ASTRA_CHANGES_R2.md). |
+| **Chromium layout** | `node tools/browser-check.cjs` | 40 checks passed in Chromium with Playwright and a simulated AE connection. |
 | **Release package** | `python3 tools/package.py --output-dir artifacts` | Regenerates release checksums and verification metadata for a full build. |
 | **Native After Effects** | [Manual checklist](docs/AE_SMOKE_TEST_RU.md) | Native Undo/Redo, host behavior and OS installation still need testing in AE. |

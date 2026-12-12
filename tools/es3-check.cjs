@@ -8,7 +8,16 @@ let acorn;
 try { acorn = require('acorn'); }
 catch (externalUnavailable) {
     try { acorn = require('internal/deps/acorn/acorn/dist/acorn'); }
-    catch (internalUnavailable) { throw new Error('Acorn is required. Install acorn 8.17.0 or use the provided cloud check runner.'); }
+    catch (internalUnavailable) {
+        // Same parser as check.cjs when invoked directly in a clean Node checkout.
+        if (require.main === module && !process.execArgv.includes('--expose-internals')) {
+            const child = require('node:child_process').spawnSync(process.execPath,
+                ['--expose-internals', __filename, ...process.argv.slice(2)], {stdio:'inherit'});
+            if (child.error) throw child.error;
+            process.exit(child.status ?? 1);
+        }
+        throw new Error('Acorn is required. Install Acorn 8 or run Node with --expose-internals.');
+    }
 }
 const OPTIONS = Object.freeze({ecmaVersion: 3, allowReserved: 'never',
     sourceType: 'script', locations: true, allowHashBang: false});
@@ -37,7 +46,9 @@ const ES5_METHODS = new Set([
     'getOwnPropertyDescriptors', 'getPrototypeOf', 'setPrototypeOf', 'fromEntries', 'hasOwn', 'is',
     'trim', 'trimStart', 'trimEnd', 'startsWith', 'endsWith', 'repeat', 'padStart', 'padEnd',
     'replaceAll', 'codePointAt', 'fromCodePoint', 'raw', 'bind',
-    'isInteger', 'isSafeInteger', 'trunc', 'sign', 'cbrt', 'hypot', 'clz32'
+    'isInteger', 'isSafeInteger', 'trunc', 'sign', 'cbrt', 'hypot', 'clz32',
+    'findLast', 'findLastIndex', 'toSorted', 'toReversed', 'toSpliced', 'matchAll',
+    'getOwnPropertySymbols', 'toISOString', 'toJSON', 'trimLeft', 'trimRight'
 ]);
 const ES5_STATIC_CALLS = new Set([
     'Date.now', 'Number.isFinite', 'Number.isNaN', 'Number.parseInt', 'Number.parseFloat'
@@ -67,20 +78,15 @@ function checkIdentifiers(tree) {
         ) {
             failNode(node, 'Non-ES3 global in ES3 profile: ' + node.name);
         }
-        if (
-            node.type === 'CallExpression' &&
-            node.callee &&
-            node.callee.type === 'MemberExpression' &&
-            !node.callee.computed &&
-            node.callee.property &&
-            (ES5_METHODS.has(node.callee.property.name) ||
-                (node.callee.object &&
-                    node.callee.object.type === 'Identifier' &&
-                    ES5_STATIC_CALLS.has(node.callee.object.name + '.' + node.callee.property.name)))
-        ) {
-            const prefix = node.callee.object && node.callee.object.type === 'Identifier'
-                ? node.callee.object.name + '.' : '.';
-            failNode(node, 'Non-ES3 method in ES3 profile: ' + prefix + node.callee.property.name + '()');
+        if (node.type === 'CallExpression' && node.callee.type === 'MemberExpression') {
+            const {object, property, computed} = node.callee;
+            const method = computed ? property.type === 'Literal' && property.value : property.name;
+            const prefix = object.type === 'Identifier' ? object.name + '.' : '.';
+            // String.indexOf is ES3. Only reject provable array calls.
+            const arrayIndex = object.type === 'ArrayExpression' && /^(?:lastI|i)ndexOf$/.test(method);
+            if (arrayIndex || ES5_METHODS.has(method) || ES5_STATIC_CALLS.has(prefix + method)) {
+                failNode(node, 'Non-ES3 method in ES3 profile: ' + prefix + method + '()');
+            }
         }
         for (const key of Object.keys(node)) {
             if (key === 'loc') continue;
@@ -178,7 +184,12 @@ function collectHostFiles(input) {
 module.exports = {OPTIONS, analyze, analyzeFile, collectHostFiles};
 if (require.main === module) {
     const reports = [];
-    for (const input of process.argv.slice(2)) {
+    const inputs = process.argv.slice(2);
+    if (!inputs.length) {
+        process.chdir(path.resolve(__dirname, '..'));
+        inputs.push('extension/jsx','src','tests/native');
+    }
+    for (const input of inputs) {
         try {
             const files = collectHostFiles(input);
             if (!files.length) reports.push({file: input, status: 'blocked', error: {message: 'No JSX/JSXINC host sources found'}});

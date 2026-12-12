@@ -1,6 +1,6 @@
 /* Plan-only handler; included inside the private CEP dispatcher at build time. */
 registerPlan("offset", function (c,r) {
-    var request;
+    var request, plan, smartSelection = null;
     schema(r, "|op||token||ids||scope||deltaFrames||mode||frames||region||direction||compMarkers||mediaPolicy||preview||depth||labelIds||labelFilter||skipLocked||skipDisabled||skipUnsupported||skipProtected||skipKeyConflicts||live||smart||cursorToken|");
     if (r.mode === "edges") r.mode = "offset"; // legacy panel requests
     if (own(r,"cursorToken") && r.cursorToken !== r.token+"@"+String(c.time)) fail("Composition changed. Reopen this action.");
@@ -12,7 +12,12 @@ registerPlan("offset", function (c,r) {
         if (r.scope !== "auto" && r.scope !== "all" && r.scope !== "selected") fail("Выберите Авто, выделенные слои или всю композицию.");
         request = {scope:r.scope};
     }
-    request.mode = own(r,"smart") && bool(r.smart) ? FFHost.smartMode(c,request) : r.mode; request.region = r.region; request.direction = r.direction;
+    request.mode = r.mode;
+    if (own(r,"smart") && bool(r.smart)) {
+        if (r.preview) smartSelection = [];
+        request.mode = FFHost.smartMode(c,request,smartSelection);
+    }
+    request.region = r.region; request.direction = r.direction;
     if (typeof r.mediaPolicy !== "undefined" && r.mediaPolicy !== "skip" && r.mediaPolicy !== "stop") fail("Неизвестное правило предела исходника.");
     request.mediaPolicy = r.mediaPolicy || "stop";
     request.frames = r.frames; request.strict = true; request.compMarkers = r.compMarkers;
@@ -25,5 +30,7 @@ registerPlan("offset", function (c,r) {
         request.depth = 0;
     }
     FFMarkerReference.attach(c,request,r.preview);
-    return request.depth ? FFNestedOffset.prepare(c,request) : FFHost.prepare(request);
+    plan = request.depth ? FFNestedOffset.prepare(c,request) : FFHost.prepare(request);
+    if (smartSelection) plan.smartSelection = smartSelection;
+    return plan;
 }, true);

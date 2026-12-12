@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
-  <title>FrameFlow 2.5.9</title><link rel="stylesheet" href="css/panel.css">
+  <title>FrameFlow 2.6.0</title><link rel="stylesheet" href="css/panel.css">
 </head>
 <body>
 <svg class="svg-defs" aria-hidden="true"><defs>
@@ -19,12 +19,18 @@
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-gap" viewBox="0 0 24 24"><path d="M3 5v14M21 5v14M4 12h6m-3-3 3 3-3 3m13-3h-6m3-3-3 3 3 3"/></symbol>
   <symbol id="i-comp" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/></symbol>
+  <symbol id="i-keys" viewBox="0 0 24 24"><path d="M12 3 21 12 12 21 3 12Z"/><path d="M12 9 15 12 12 15 9 12Z" fill="currentColor"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></symbol>
 </defs></svg>
 <main id="app">
-<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><h1 class="brand-title">FrameFlow</h1><span class="version">2.5.9</span></div><span id="connection" class="connection">No AE</span><div class="header-actions">
+<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><h1 class="brand-title">FrameFlow</h1><span class="version">2.6.0</span></div><span id="connection" class="connection">No AE</span><div class="header-actions">
 <button id="refresh" type="button" class="icon-button" aria-keyshortcuts="R" aria-label="Refresh from AE · R" data-label-en="Refresh from AE · R" data-label-ru="Обновить из AE · R"><svg aria-hidden="true"><use href="#i-refresh"/></svg></button><button id="open-settings" type="button" class="icon-button" aria-keyshortcuts="," aria-label="Settings" data-label-en="Settings" data-label-ru="Настройки"><svg aria-hidden="true"><use href="#i-settings"/></svg></button><button id="open-help" type="button" class="icon-button" aria-keyshortcuts="?" aria-label="Help" data-label-en="Help" data-label-ru="Справка"><svg aria-hidden="true"><use href="#i-help"/></svg></button></div></header>
 <div class="content">
-<div class="composition"><strong id="comp-name">No composition</strong><span id="selection-count" class="selection-count" hidden></span>
+<div class="composition">
+<div class="comp-identity"><strong id="comp-name">No composition</strong><span id="smart-shift-cue" aria-hidden="true" hidden><kbd id="smart-modifier">Alt</kbd><span data-en=": Smart Shift" data-ru=": Умный сдвиг">: Smart Shift</span></span></div>
+<span id="smart-target" role="img" hidden><svg aria-hidden="true"><use href="#i-keys"/></svg><svg aria-hidden="true"><use href="#i-layers"/></svg><span id="smart-target-text"></span></span>
+<span id="selection-count" class="selection-count" hidden></span>
 <div id="scope" class="segment" role="group" aria-label="Layer scope" data-label-en="Layer scope" data-label-ru="Область слоёв">
 <button type="button" data-scope="auto" data-en="Auto" data-ru="Авто">Auto</button><button type="button" data-scope="selected" data-en="Selected" data-ru="Выбор">Selected</button><button type="button" data-scope="all" data-en="All" data-ru="Все">All</button>
 </div></div>

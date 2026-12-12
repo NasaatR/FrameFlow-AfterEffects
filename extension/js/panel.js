@@ -13,6 +13,8 @@
   const recovering=()=>inactive||readFailures>0||!!(bridge&&(bridge.needsReconnect||bridge.uncertain));
   let prefs,preferenceStore,defaultsStore=null,customDefaults=null,saveTimer=null,saveGeneration=0,saveError='',state=null,bridge=null,isDemo=false,disposed=false,pollTimer=null,busy=false,toolGroup=null,previewArmed=false,settingsPage='appearance',settingsSaving=false,dialogFocus=null,lastReport='',history=[],readFailures=0,lastSync=0,inactive=false,frameDraft=false,quickDraft=null,activePreview=null,inlineFocus=null,statusRaw='',dialogRevision=0,renderedLanguage=null,renderedStatusKey=null,lastFocusRefresh=0,activePopover=null,accentFormat='hex',paletteTick=0;
   const dom={},revokeTimers=new Map(),paletteUsage=new Map();
+  const smartModifier=/Mac/i.test(navigator.platform||'')?'Option':'Alt';
+  let smartHeld=false,smartHover=null,smartFocus=null;
   let i18nTextNodes=[],i18nLabelNodes=[],scopeButtons=[],modeButtons=[],shiftControls=[],toolbarControls=[],groupControls=[],presetButtons=[];
   const t=(en,ru)=>prefs.language==='ru'?ru:en,D=text=>FFText.message(text,prefs.language);
   const compFd=()=>state?state.frameDuration:1/24;
@@ -44,7 +46,7 @@
   }
   function status(text,error,warning){statusRaw=text;syncStatusText();U.toggleClass(dom.statusIcon,'error',!!error);U.toggleClass(dom.statusIcon,'warning',!!warning&&!error);}
   function log(op,detail){history.push(new Date().toISOString()+' '+op+' '+String(detail||'').slice(0,350));if(history.length>40)history.shift();}
-  function reportText(){const d=bridge&&bridge.diagnostics,env=state?state.environment:d&&d.environment,selCount=countSelected(state);return 'FrameFlow '+M.VERSION+' · Astra r1\n'+(isDemo?t('DEMO · AE disconnected\n','ДЕМО · AE не подключён\n'):'')+(env?'AE '+env.ae+' / build '+env.build+'\nOS '+env.os+'\n'+(env.engine?'ExtendScript '+env.engine+'\n':''):t('AE: no confirmed connection\n','AE: нет подтверждённого соединения\n'))+(state?'Comp ID '+state.compId+' / FPS '+Number((1/compFd()).toFixed(3))+' / CTI '+state.time+'\n'+t('Layers: ','Слоёв: ')+state.layers.length+' ('+selCount+' '+t('selected','выделено')+')\n':'')+t('Scope: ','Область: ')+prefs.scope+' / '+t('mode: ','режим: ')+prefs.mode+' / '+t('step: ','шаг: ')+prefs.frames+' / '+t('media: ','исходник: ')+prefs.mediaPolicy+'\n'+t('Defaults: ','Умолчания: ')+(customDefaults?t('custom','пользовательские'):t('factory','заводские'))+(prefs.depth?' / '+t('depth: ','глубина: ')+prefs.depth:'')+(prefs.labelFilter!=='off'?' / '+t('labels: ','метки: ')+prefs.labelFilter+' ['+prefs.labelIds.join(',')+']':'')+(state&&state.markerReference?' / '+t('markers: ','маркеры: ')+state.markerReference.name:'')+'\n'+(d?t('Loader: ','Загрузчик: ')+d.stage+t(' / core: ',' / ядро: ')+(d.hostVersion||t('unconfirmed','не подтверждено'))+'\n':'')+(saveError?t('Storage warning: ','Предупреждение хранилища: ')+D(saveError)+'\n':'')+(recovering()?t('Sync pending. Showing the last confirmed state.\n','Ожидаем AE. Показаны последние подтверждённые данные.\n'):'')+'\n'+D(lastReport)+'\n\n'+t('Recent events:\n','Последние события:\n')+D(history.join('\n'));}
+  function reportText(){const d=bridge&&bridge.diagnostics,env=state?state.environment:d&&d.environment,selCount=countSelected(state);return 'FrameFlow '+M.VERSION+' · Astra r2\n'+(isDemo?t('DEMO · AE disconnected\n','ДЕМО · AE не подключён\n'):'')+(env?'AE '+env.ae+' / build '+env.build+'\nOS '+env.os+'\n'+(env.engine?'ExtendScript '+env.engine+'\n':''):t('AE: no confirmed connection\n','AE: нет подтверждённого соединения\n'))+(state?'Comp ID '+state.compId+' / FPS '+Number((1/compFd()).toFixed(3))+' / CTI '+state.time+'\n'+t('Layers: ','Слоёв: ')+state.layers.length+' ('+selCount+' '+t('selected','выделено')+')\n':'')+t('Scope: ','Область: ')+prefs.scope+' / '+t('mode: ','режим: ')+prefs.mode+' / '+t('step: ','шаг: ')+prefs.frames+' / '+t('media: ','исходник: ')+prefs.mediaPolicy+'\n'+t('Defaults: ','Умолчания: ')+(customDefaults?t('custom','пользовательские'):t('factory','заводские'))+(prefs.depth?' / '+t('depth: ','глубина: ')+prefs.depth:'')+(prefs.labelFilter!=='off'?' / '+t('labels: ','метки: ')+prefs.labelFilter+' ['+prefs.labelIds.join(',')+']':'')+(state&&state.markerReference?' / '+t('markers: ','маркеры: ')+state.markerReference.name:'')+'\n'+(d?t('Loader: ','Загрузчик: ')+d.stage+t(' / core: ',' / ядро: ')+(d.hostVersion||t('unconfirmed','не подтверждено'))+'\n':'')+(saveError?t('Storage warning: ','Предупреждение хранилища: ')+D(saveError)+'\n':'')+(recovering()?t('Sync pending. Showing the last confirmed state.\n','Ожидаем AE. Показаны последние подтверждённые данные.\n'):'')+'\n'+D(lastReport)+'\n\n'+t('Recent events:\n','Последние события:\n')+D(history.join('\n'));}
   function preferenceError(message){saveError=message;status(message,true);const node=$('settings-status');if(node)node.textContent=D(message);}
   function settingsStatus(){
     return D(saveError)||(settingsSaving?t('Saving…','Сохраняем…'):t('Changes save automatically','Изменения сохраняются автоматически'));
@@ -114,8 +116,11 @@
       try{if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){await navigator.clipboard.writeText(text);copied=true;}}catch(ignored){}
     }
     if(feedback&&!document.contains(feedback))return copied;
+    // Clipboard permission may resolve after Paste has reused this same text area.
+    if(field&&(!document.contains(field)||!field.readOnly||field.value!==text))return copied;
+    const restoreFocus=!field||document.activeElement===field;
     if(copied&&field&&field.id!=='report-text')field.hidden=true;
-    if(copied&&focusTarget&&document.contains(focusTarget))focusTarget.focus();
+    if(copied&&restoreFocus&&focusTarget&&document.contains(focusTarget))focusTarget.focus();
     if(feedback)U.text(feedback,copied?successText:t('Copy blocked. Text selected: Ctrl/Cmd+C.','Копирование заблокировано. Текст выделен: Ctrl/Cmd+C.'));
     return copied;
   }
@@ -140,6 +145,59 @@
   function readFrames(){if(!validFrames())throw Error(t('Enter 1–1000000 whole frames.','Введите от 1 до 1000000 целых кадров.'));return Number(dom.frames.value);}
   function setFrames(n){n=Math.max(1,Math.min(1000000,n));frameDraft=false;dom.frames.value=String(n);U.attribute(dom.frames,'aria-invalid',false);change('frames',n);}
   function directionLabel(region,direction){return (region==='before'?t('Before cursor','До курсора'):t('After cursor','После курсора'))+' · '+(direction>0?'+':'−')+prefs.frames+' '+frameWord(prefs.frames);}
+  // The cue only describes the shortcut. It never arms a command or changes preferences.
+  function syncSmartCue(){
+    const show=!disposed&&!document.hidden&&dom.overlay.hidden&&!busy&&
+      (smartHeld||smartHover||smartFocus)&&shiftControls.some(({button})=>!button.disabled);
+    U.hidden(dom.smartCue,!show);
+    U.attribute(dom.app,'data-smart',show?(smartHeld?'held':'hint'):'off');
+  }
+  function clearSmartCue(){
+    smartHeld=false;smartHover=smartFocus=null;syncSmartCue();
+  }
+  function altGraph(e){return e.key==='AltGraph'||(typeof e.getModifierState==='function'&&e.getModifierState('AltGraph'));}
+  function trackSmartKey(e,down){
+    if(disposed||document.hidden||!dom.overlay.hidden)return;
+    const altKey=matchKey(e,'AltLeft','Alt')||matchKey(e,'AltRight','Alt');
+    const held=!!(altKey?down:e.altKey)&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!altGraph(e)&&!e.isComposing;
+    if(held!==smartHeld){smartHeld=held;syncSmartCue();}
+  }
+  function bindSmartCue(){
+    U.text(dom.smartModifier,smartModifier);
+    const bindings=[];
+    for(const {button} of shiftControls){
+      const listen=(name,fn)=>{button.addEventListener(name,fn);bindings.push([button,name,fn]);};
+      listen('pointerenter',e=>{
+        if(e.pointerType==='touch'||!dom.overlay.hidden||disposed)return;
+        smartHover=button;
+        if(typeof e.altKey==='boolean')smartHeld=e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!altGraph(e);
+        syncSmartCue();
+      });
+      listen('pointerleave',()=>{if(smartHover===button){smartHover=null;syncSmartCue();}});
+      listen('focus',()=>{
+        if(smartHover)return;
+        try{if(!button.matches(':focus-visible'))return;}catch(olderCEF){}
+        smartFocus=button;syncSmartCue();
+      });
+      listen('blur',()=>{if(smartFocus===button){smartFocus=null;syncSmartCue();}});
+    }
+    return ()=>{for(const [el,name,fn] of bindings)if(el.removeEventListener)el.removeEventListener(name,fn);};
+  }
+  function renderSmartTarget(selected,any,names){
+    let keys;
+    if(any&&!recovering()){
+      const limited=selected>0&&selected<state.layers.length&&prefs.scope!=='all';
+      keys=limited?state.hasSelectedKeysInSelection:state.hasSelectedKeys;
+    }
+    const known=typeof keys==='boolean',target=dom.smartTarget;
+    const label=known?t('Smart Shift','Умный сдвиг')+' · '+(keys?names.selectedKeys:names.offset):'';
+    U.hidden(target,!known);
+    U.attribute(target,'data-target',known?(keys?'keys':'layers'):'unknown');
+    U.attribute(target,'aria-label',label);
+    setTitle(target,label);
+    U.text(dom.smartTargetText,known?(keys?t('Keys','Ключи'):names.offset):'');
+    return label;
+  }
   function render(){
     const r=ready(),selected=countSelected(state),any=!!state&&(prefs.scope!=='selected'?state.layers.length>0:selected>0),valid=validFrames(),eligibility={ready:r,any,valid};
     const loading=busy||(!state&&!!bgRefresh);
@@ -198,7 +256,10 @@
       const b=modeButtons[i],key=b.dataset.mode;
       setTitle(b,notes[key]);U.attribute(b,'aria-label',names[key]);U.attribute(b,'aria-pressed',prefs.mode===key);U.disabled(b,busy);
     }
-    const shiftEarlier=t('Move earlier','Сдвинуть раньше'),shiftLater=t('Move later','Сдвинуть позже'),shiftHint=t(' · Shift-click for a one-time step · Alt-click for Smart Shift',' · Shift + щелчок — разовый шаг · Alt + щелчок — умный сдвиг');
+    const smartLabel=renderSmartTarget(selected,any,names);
+    const shiftEarlier=t('Move earlier','Сдвинуть раньше'),shiftLater=t('Move later','Сдвинуть позже');
+    const shiftHint=t(' · Shift-click for a one-time step · ',' · Shift + щелчок — разовый шаг · ')+smartModifier+
+      t('-click for ',' + щелчок — ')+(smartLabel||t('Smart Shift','Умный сдвиг'));
     for(let i=0;i<shiftControls.length;i++){
       const {command:c,button:b,step}=shiftControls[i];
       U.disabled(b,!available(c,eligibility));
@@ -206,6 +267,7 @@
       const nextTitle=commandLabel(c)+' · '+(c.args.direction<0?shiftEarlier:shiftLater)+shiftHint;
       setTitle(b,nextTitle);U.attribute(b,'aria-label',nextTitle);
     }
+    syncSmartCue();
     for(let i=0;i<toolbarControls.length;i++){
       const {command:c,button:b}=toolbarControls[i];
       U.disabled(b,!available(c,eligibility));U.label(b,C.title(c,prefs.language));setTitle(b,commandLabel(c));
@@ -304,7 +366,7 @@
   async function request(data,quiet=false,expectedComp=null,expectedToken=null){
     if(disposed||busy)return null;
     if(data.op!=='read'&&!data.skipKeyConflicts)closeInlinePlan(false);
-    const previewRevision=dialogRevision;
+    const previewRevision=dialogRevision,previewTrigger=document.activeElement;
     if(data.op!=='read')closeTools();
     busy=true;clearTimeout(pollTimer);render();
     if(!quiet)status(data.op==='read'?t('Reading AE…','Читаем AE…'):t('Checking AE…','Проверяем AE…'));
@@ -334,8 +396,11 @@
       const result=data.op==='read'?fresh:await bridge.call(Object.assign({},data,context));
       if(disposed)return null;
       if(result.inactive){acceptRead(result);return null;}
+      if(result.state){
+        try{accept(result.state);}
+        catch(error){error.code='RPC_DATA';error.stage='rpc';throw error;}
+      }
       if(edit)editUnconfirmed=false;
-      if(result.state)accept(result.state);
       if(result.report)lastReport=result.report;
       if(result.failure){
         const failure=result.failure, context=failure.failure||{};
@@ -349,7 +414,7 @@
         const retry=data.op==='offset'&&!data.skipKeyConflicts
           ? {request:Object.assign({},data,{preview:true,skipKeyConflicts:true,cursorToken:state.cursorToken}),compId:state.compId,token:state.token}
           : null;
-        showPreview(result,retry);
+        showPreview(result,retry,!!data.skipKeyConflicts&&!dom.overlay.hidden,previewTrigger);
       }
       return result;
     }catch(cause){
@@ -408,6 +473,7 @@
       return runCommand(command.id,true,{frames,depth});
     });
     field.onkeydown=e=>{
+      if(composing(e))return;
       if(e.key==='Escape'&&field.getAttribute('aria-invalid')==='true'){e.preventDefault();if(e.stopPropagation)e.stopPropagation();field.value=String(prefs.frames);getStep();return;}
       if(e.key==='Enter'){e.preventDefault();button.click();}
     };
@@ -456,7 +522,15 @@
       });
       dom.commandTools.append(actions);
     });
-    shiftCommands.forEach(c=>{$(c.id).setAttribute('data-command',c.id);$(c.id).onclick=safe(e=>e&&e.shiftKey?promptShift(c,prefs.depth||0):runCommand(c.id,undefined,{smart:!!(e&&e.altKey)}));});
+    shiftCommands.forEach(c=>{
+      const button=$(c.id);
+      button.setAttribute('data-command',c.id);
+      button.onclick=safe(e=>{
+        if(e&&e.shiftKey)return promptShift(c,prefs.depth||0);
+        if(e&&e.altKey&&(e.ctrlKey||e.metaKey||altGraph(e)))return;
+        return runCommand(c.id,undefined,{smart:!!(e&&e.altKey)});
+      });
+    });
   }
   function groupActions(group,eligibility,includeAdvanced=false){
     const actions=groupedCommands.get(group.id).map(c=>({id:c.choice||c.id,label:commandLabel(c),disabled:!available(c,eligibility),onClick:()=>runCommand(c.id)}));
@@ -501,7 +575,30 @@
       if(restoreFocus)trigger.focus();
     }
   }
-  function openDialog(title,html){closePopover(false);dom.dialog.classList.remove('settings-screen','palette-screen');dom.settingsNav.hidden=true;closeInlinePlan(false);dialogRevision++;closeTools();activePreview=null;if(dom.overlay.hidden)dialogFocus=document.activeElement;dom.dialogTitle.textContent=title;dom.dialogBody.innerHTML=html;const footer=dom.dialogFooter,actions=dom.dialogBody.querySelector('.plan-actions,.operation-actions');footer.innerHTML='';footer.hidden=!actions;if(actions)footer.append(actions);const bodyFocusable=dom.dialogBody.querySelector('button,input,select,textarea,summary,a[href]');if(!bodyFocusable){U.attribute(dom.dialogBody,'tabindex','0');U.attribute(dom.dialogBody,'role','region');U.attribute(dom.dialogBody,'aria-labelledby','dialog-title');}else{U.attribute(dom.dialogBody,'tabindex','-1');if(typeof dom.dialogBody.removeAttribute==='function'){dom.dialogBody.removeAttribute('role');dom.dialogBody.removeAttribute('aria-labelledby');}}U.attribute(dom.app,'aria-hidden',true);if('inert' in dom.app)dom.app.inert=true;dom.overlay.hidden=false;dom.dialog.focus();dom.dialogBody.scrollTop=0;dom.dialogBody.scrollLeft=0;}
+  function openDialog(title,html){
+    closePopover(false);clearSmartCue();
+    if(dom.overlay.hidden){
+      dialogFocus=dom.offsetPlan.contains(document.activeElement)?inlineFocus:document.activeElement;
+    }
+    dom.dialog.classList.remove('settings-screen');
+    dom.dialog.classList.remove('palette-screen');
+    dom.settingsNav.hidden=true;closeInlinePlan(false);dialogRevision++;closeTools();activePreview=null;
+    dom.dialogTitle.textContent=title;dom.dialogBody.innerHTML=html;
+    const footer=dom.dialogFooter,actions=dom.dialogBody.querySelector('.plan-actions,.operation-actions');
+    footer.innerHTML='';footer.hidden=!actions;if(actions)footer.append(actions);
+    const bodyFocusable=dom.dialogBody.querySelector('button,input,select,textarea,summary,a[href]');
+    if(!bodyFocusable){
+      U.attribute(dom.dialogBody,'tabindex','0');U.attribute(dom.dialogBody,'role','region');U.attribute(dom.dialogBody,'aria-labelledby','dialog-title');
+    }else{
+      U.attribute(dom.dialogBody,'tabindex','-1');
+      if(dom.dialogBody.removeAttribute){dom.dialogBody.removeAttribute('role');dom.dialogBody.removeAttribute('aria-labelledby');}
+    }
+    // Move focus out of the panel before hiding it from assistive technology.
+    dom.overlay.hidden=false;dom.dialog.focus();
+    if('inert' in dom.app)dom.app.inert=true;
+    U.attribute(dom.app,'aria-hidden',true);
+    dom.dialogBody.scrollTop=0;dom.dialogBody.scrollLeft=0;
+  }
   function closeDialog(){closePopover(false);dialogRevision++;if(!dom.overlay.hidden){dom.overlay.hidden=true;dom.dialogBody.innerHTML='';dom.dialogFooter.innerHTML='';dom.dialogFooter.hidden=true;dom.settingsNav.innerHTML='';dom.settingsNav.hidden=true;}U.attribute(dom.app,'aria-hidden',false);if('inert' in dom.app)dom.app.inert=false;activePreview=null;const target=dialogFocus;dialogFocus=null;if(target&&document.contains(target))target.focus();schedulePoll();}
   function download(name,text,type,feedbackEl){
     const cepFs=!demoOnly&&window.cep&&window.cep.fs;
@@ -566,7 +663,7 @@
     const copy=()=>copyToClipboard(field.value,field,copyState,t('Copied','Скопировано'));
     $('copy-report').onclick=copy;$('export-report').onclick=()=>download('FrameFlow-'+M.VERSION+'-report.txt',field.value,null,copyState);if(autoCopy)copy();
   }
-  function showPreview(result,retry=null){
+  function showPreview(result,retry=null,expanded=false,trigger=null){
     const p=result.preview;
     if(!p){
       status(isDemo
@@ -603,39 +700,66 @@
     const marker=p.markerReference?'<p class="plan-message">'+t('Marker reference · ','Опорный слой · ')+esc(p.markerReference.name)+' ('+p.markerReference.count+')</p>':'';
     const arrangement=p.arrangement?'<p class="plan-message">'+esc(orderNames()[p.arrangement.order])+' · '+(p.arrangement.anchor==='cursor'?t('AE Cursor','Курсор AE'):t('First Layer','Первый слой'))+(p.arrangement.action==='sequence'||p.arrangement.action==='stagger'?' · '+p.arrangement.frames+' '+frameWord(p.arrangement.frames):'')+'</p>':'';
     const interval=p.interval?'<p class="plan-message">'+esc((p.operation==='removeTime'?'['+time(p.interval.start)+' → '+time(p.interval.end)+')':time(p.interval.start)+' · '+delta)+' · '+(p.interval.crossing==='keep'?t('Keep crossing layers','Оставить пересекающие слои'):t('Retime crossing animation','Изменить тайминг анимации')))+'. '+t('Composition duration unchanged. No layers or keys are deleted.','Длительность композиции не меняется. Слои и ключи не удаляются.')+'</p>':'';
-    const intro='<p class="plan-context"><strong>'+esc(operation)+'</strong><br>'+esc(time(p.cti))+' · '+esc(scopeNames()[p.scope])+'</p>'+arrangement+interval+nested+marker+skippedConflicts+'<div class="plan-summary"><span><strong>'+p.counts.layers+'</strong> '+word(p.counts.layers,'layer','layers','слой','слоя','слоёв')+'</span><span><strong>'+p.counts.keys+'</strong> '+word(p.counts.keys,'key','keys','ключ','ключа','ключей')+'</span><span><strong>'+p.counts.skipped+'</strong> '+t('skipped','пропусков')+'</span>'+(p.counts.keptCrossing?'<span><strong>'+p.counts.keptCrossing+'</strong> '+t('kept','оставлено')+'</span>':'')+'</div>'+(p.blocked?'<p class="plan-message error">'+t('Writing blocked. See the reasons below.','Запись заблокирована. Причины ниже.')+'</p>':'<p class="plan-message">'+(p.counts.changes?t('Nothing changed yet.','Пока ничего не изменено.'):t('No matching changes. Scene stays unchanged.','Подходящих изменений нет. Сцена останется прежней.'))+'</p>')+(p.counts.mediaSkipped?'<p class="plan-message warning">'+t('Insufficient source handles: ','Без запаса исходника: ')+p.counts.mediaSkipped+'. '+t('These layers and their keys stay in place.','Эти слои и все их ключи останутся на месте.')+'</p>':'')+(p.counts.protectedSkipped?'<p class="plan-message warning">'+t('Layers kept to protect their regions: ','Слоёв сохранено для защиты зон: ')+p.counts.protectedSkipped+'</p>':'')+(p.counts.outsideComposition?'<p class="plan-message warning">'+p.counts.outsideComposition+' '+word(p.counts.outsideComposition,'layer extends beyond the composition. Duration stays unchanged.','layers extend beyond the composition. Duration stays unchanged.','слой выходит за границы композиции. Длительность не меняется.','слоя выходят за границы композиции. Длительность не меняется.','слоёв выходят за границы композиции. Длительность не меняется.')+'</p>':'');
+    const inline=!expanded&&(p.operation==='offset'||p.operation==='gap');
+    const limited=Number.isSafeInteger(p.counts.mediaClamped)&&p.counts.mediaClamped>0?p.counts.mediaClamped:0;
+    const limitedSummary=limited?limited+' '+t('limited','огран.'):'';
+    const skippedWord=word(p.counts.skipped,'skipped','skipped','пропуск','пропуска','пропусков');
+    const limitBanner=limited?'<p class="plan-media-limit" id="plan-media-limit" role="note"><strong>'+
+      limited+' '+word(limited,'layer limited by source','layers limited by source','слой ограничен исходником','слоя ограничены исходником','слоёв ограничено исходником')+
+      '</strong><span>'+t('Edges and keys use the same available frames.','Край и ключи сдвигаются на одинаковое число доступных кадров.')+'</span></p>':'';
+    const intro='<p class="plan-context"><strong>'+esc(operation)+'</strong><br>'+esc(time(p.cti))+' · '+esc(scopeNames()[p.scope])+'</p>'+
+      limitBanner+arrangement+interval+nested+marker+skippedConflicts+
+      '<div class="plan-summary"><span><strong>'+p.counts.layers+'</strong> '+word(p.counts.layers,'layer','layers','слой','слоя','слоёв')+'</span>'+
+      '<span><strong>'+p.counts.keys+'</strong> '+word(p.counts.keys,'key','keys','ключ','ключа','ключей')+'</span>'+
+      '<span><strong>'+p.counts.skipped+'</strong> '+skippedWord+'</span>'+
+      (p.counts.keptCrossing?'<span><strong>'+p.counts.keptCrossing+'</strong> '+t('kept','оставлено')+'</span>':'')+'</div>'+
+      (p.blocked?'<p class="plan-message error">'+t('Writing blocked. See the reasons below.','Запись заблокирована. Причины ниже.')+'</p>':'<p class="plan-message">'+(p.counts.changes?t('Nothing changed yet.','Пока ничего не изменено.'):t('No matching changes. Scene stays unchanged.','Подходящих изменений нет. Сцена останется прежней.'))+'</p>')+
+      (p.counts.mediaSkipped?'<p class="plan-message warning">'+t('Insufficient source handles: ','Без запаса исходника: ')+p.counts.mediaSkipped+'. '+t('These layers and their keys stay in place.','Эти слои и все их ключи останутся на месте.')+'</p>':'')+
+      (p.counts.protectedSkipped?'<p class="plan-message warning">'+t('Layers kept to protect their regions: ','Слоёв сохранено для защиты зон: ')+p.counts.protectedSkipped+'</p>':'')+
+      (p.counts.outsideComposition?'<p class="plan-message warning">'+p.counts.outsideComposition+' '+word(p.counts.outsideComposition,'layer extends beyond the composition. Duration stays unchanged.','layers extend beyond the composition. Duration stays unchanged.','слой выходит за границы композиции. Длительность не меняется.','слоя выходят за границы композиции. Длительность не меняется.','слоёв выходят за границы композиции. Длительность не меняется.')+'</p>':'');
     const details=()=>'<div class="plan-targets">'+renderRows()+'</div>'+(p.targetsOmitted?'<p class="note">'+t('More targets: ','Ещё целей: ')+p.targetsOmitted+'. '+t('See the report.','Подробности — в отчёте.')+'</p>':'')+(p.errors.length||p.skips.length?'<h3>'+t('Reasons & skipped targets','Причины и пропуски')+'</h3><ul class="plan-reasons">'+p.errors.concat(p.skips).map(reason=>'<li>'+esc(D(reason))+'</li>').join('')+'</ul>':'')+(p.skipsOmitted?'<p class="note">'+t('More skipped: ','Ещё пропусков: ')+p.skipsOmitted+'.</p>':'');
     const actions='<div class="plan-actions">'+skipAction+'<button id="apply-preview" class="primary-button" '+(p.blocked||!p.counts.changes||isDemo?'disabled':'')+'>'+t('Apply Plan','Применить план')+'</button><button id="plan-report" class="quiet-button">'+t('Technical Report','Технический отчёт')+'</button></div>';
     const footnote='<p class="plan-footnote">'+t('Valid for 2 minutes. AE rechecks the same targets before writing. Changes require a new preview.','План действует 2 минуты. AE повторно проверит те же цели перед записью. При изменениях потребуется новая проверка.')+'</p>';
 
-    const inline=p.operation==='offset'||p.operation==='gap';
     if(inline){
       if(!dom.overlay.hidden)closeDialog();
       const pane=dom.offsetPlan;
-      if(pane.hidden)inlineFocus=document.activeElement;
+      if(pane.hidden)inlineFocus=trigger&&document.contains(trigger)?trigger:document.activeElement;
+      const expandLabel=t('Open full change plan','Открыть полный план изменений');
       const summary=p.counts.changes+' '+word(p.counts.changes,'change','changes','изменение','изменения','изменений')+' · '+p.counts.keys+' '+word(p.counts.keys,'key','keys','кл.','кл.','кл.')+
-        (p.counts.mediaClamped?' · '+p.counts.mediaClamped+' '+t('limited','огран.'):'')+(p.counts.skipped?' · '+p.counts.skipped+' '+t('skipped','пропусков'):'');
+        (limited?' · '+limitedSummary:'')+(p.counts.skipped?' · '+p.counts.skipped+' '+skippedWord:'');
       pane.innerHTML='<header class="inline-plan-heading"><strong>'+esc(operation)+'</strong><span>'+esc(summary)+'</span>'+
-        '<button id="close-offset-plan" class="icon-button" aria-label="'+t('Close plan','Закрыть план')+'">'+icons('close')+'</button></header>'+
+        '<div class="plan-controls"><button type="button" id="expand-offset-plan" class="icon-button" aria-haspopup="dialog" aria-label="'+expandLabel+'" title="'+expandLabel+'">'+icons('expand')+'</button>'+
+        '<button type="button" id="close-offset-plan" class="icon-button" aria-label="'+t('Close plan','Закрыть план')+'">'+icons('close')+'</button></div></header>'+
         (p.blocked?'<p class="inline-plan-notice error">'+esc(p.errors[0]||t('Writing blocked','Запись заблокирована'))+'</p>':
           !p.counts.changes?'<p class="inline-plan-notice">'+t('No matching changes','Подходящих изменений нет')+'</p>':'')+
         actions+'<details id="offset-plan-details"><summary>'+t('Details','Подробности')+'</summary><div id="offset-plan-details-body"></div></details>';
       pane.hidden=false;
       pane.scrollTop=0;
+      $('expand-offset-plan').onclick=()=>{
+        // Reuse the captured ID, token, retry context and expiry. No second preview RPC.
+        if(!busy&&activePreview===p)showPreview(result,retry,true,inlineFocus);
+      };
       $('close-offset-plan').onclick=()=>{closeInlinePlan();schedulePoll();};
       const body=$('offset-plan-details-body');
       $('offset-plan-details').addEventListener('toggle',event=>{
         if(event.target.open&&pane.contains(body)&&!body.innerHTML)body.innerHTML=intro+details()+footnote;
       });
-    }else openDialog(t('Change Plan','План изменений'),intro+details()+actions+footnote);
+    }else{
+      openDialog(t('Change Plan','План изменений'),intro+details()+actions+footnote);
+      if(expanded&&trigger&&document.contains(trigger))dialogFocus=trigger;
+      if(limited)U.attribute($('apply-preview'),'aria-describedby','plan-media-limit');
+    }
     if(canSkip)$('preview-without-conflicts').onclick=safe(async()=>{
       const revision=dialogRevision;
       const result=await request(retry.request,false,retry.compId,retry.token);
       if(!result&&revision===dialogRevision){if(inline)closeInlinePlan();else closeDialog();schedulePoll();}
     });
-    const planToken=state.token,compId=state.compId;
+    const planState=result.state||state;
+    const planToken=planState.token,compId=planState.compId;
     activePreview=p;
     $('apply-preview').onclick=safe(()=>{
+      if(busy||activePreview!==p||p.blocked||!p.counts.changes||isDemo)return;
       if(inline)closeInlinePlan();else closeDialog();
       return request({op:'applyPreview',previewId:p.id},false,compId,planToken);
     });
@@ -669,6 +793,7 @@
       field.oninput=syncArrange;
       field.onblur=()=>{const n=syncArrange();if(n!==null)field.value=String(n);};
       field.onkeydown=e=>{
+      if(composing(e))return;
         if(e.key==='Escape'&&field.getAttribute('aria-invalid')==='true'){e.preventDefault();if(e.stopPropagation)e.stopPropagation();field.value=String(lastValid);syncArrange();return;}
         if(!busy&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();let cur=lastValid;try{cur=parseArrange();}catch(ignored){}const next=Math.max(minFrames,Math.min(1000000,cur+(e.key==='ArrowUp'?1:-1)*(e.shiftKey?10:1)));field.value=String(next);syncArrange();return;}
         if(e.key==='Enter'){e.preventDefault();const n=syncArrange();if(n!==null){field.value=String(n);$('arrange-preview').click();}}
@@ -741,7 +866,10 @@
     }
     const resetZone=()=>{field.value=String(initial);slider.value=String(initial);update();};
     field.oninput=update;
-    field.onkeydown=e=>{if(e.key==='Escape'&&field.getAttribute('aria-invalid')==='true'){e.preventDefault();if(e.stopPropagation)e.stopPropagation();resetZone();}};
+    field.onkeydown=e=>{
+      if(composing(e))return;
+      if(e.key==='Escape'&&field.getAttribute('aria-invalid')==='true'){e.preventDefault();if(e.stopPropagation)e.stopPropagation();resetZone();}
+    };
     bindSliderReset(slider,()=>initial,resetZone,v=>{field.value=String(v);update();});
     if(resetBtn)resetBtn.onclick=resetZone;
     use.onclick=()=>{setFrames(Math.round(Math.abs(Number(field.value)-comp.time/fd)));closeDialog();};
@@ -1059,6 +1187,7 @@
       syncSaveStep();syncModifiedBadges();
     };
     stepsInput.onkeydown=e=>{
+      if(composing(e))return;
       if(e.key==='Escape'&&stepsInput.getAttribute('aria-invalid')==='true'){
         e.preventDefault();if(e.stopPropagation)e.stopPropagation();
         quickDraft=null;stepsInput.value=prefs.quickSteps.join(', ');
@@ -1148,6 +1277,7 @@
         }
       };
       field.onkeydown=e=>{
+      if(composing(e))return;
         if(e.key==='Escape'&&field.getAttribute('aria-invalid')==='true'){
           e.preventDefault();if(e.stopPropagation)e.stopPropagation();
           field.value=String(prefs[key]);field.setAttribute('aria-invalid','false');
@@ -1188,6 +1318,7 @@
       }
     };
     accentInput.onkeydown=e=>{
+      if(composing(e))return;
       if(e.key==='Escape'&&accentInput.getAttribute('aria-invalid')==='true'){
         e.preventDefault();if(e.stopPropagation)e.stopPropagation();
         accentInput.value=M.formatAccent(prefs.accent,accentFormat);
@@ -1250,7 +1381,7 @@
       change('quickSteps',effectiveDefault('quickSteps').slice());
       showSettings('steps','reset-steps');
     };
-    $('export-settings').onclick=()=>download('FrameFlow-settings-v4.json',JSON.stringify(M.snapshotSettings(prefs,{saved:!settingsSaving}),null,2),null,$('copy-settings-status'));
+    $('export-settings').onclick=()=>download('FrameFlow-settings-v4.json',JSON.stringify(M.snapshotSettings(prefs,{saved:!settingsSaving&&!saveError}),null,2),null,$('copy-settings-status'));
     $('import-settings').onclick=()=>$('import-file').click();
     let pasteSettingsMode='replace',pasteModePinned=false;
     const syncPasteModeUI=()=>{
@@ -1297,6 +1428,7 @@
     };
     $('appearance-json').oninput=()=>{if(!$('appearance-json').readOnly)updatePastePreview('appearance');};
     $('appearance-json').onkeydown=e=>{
+      if(composing(e))return;
       const field=$('appearance-json');
       if(e.key==='Escape'&&field.getAttribute('aria-invalid')==='true'){
         e.preventDefault();if(e.stopPropagation)e.stopPropagation();
@@ -1333,6 +1465,7 @@
     });
     $('settings-json').oninput=()=>{if(!$('settings-json').readOnly)updatePastePreview('settings');};
     $('settings-json').onkeydown=e=>{
+      if(composing(e))return;
       const field=$('settings-json');
       if(e.key==='Escape'&&field.getAttribute('aria-invalid')==='true'){
         e.preventDefault();if(e.stopPropagation)e.stopPropagation();
@@ -1387,7 +1520,14 @@
     };
     $('export-defaults').onclick=()=>download('FrameFlow-defaults-v4.json',JSON.stringify(M.exportDefaultsConfig(effectiveDefaults()),null,2),null,$('defaults-status'));
     $('restore-factory-defaults').onclick=()=>{
-      if(defaultsStore)defaultsStore.clear();
+      try{
+        if(!defaultsStore)throw Error(t('Defaults storage unavailable.','Хранилище умолчаний недоступно.'));
+        defaultsStore.clear();
+      }catch(error){
+        U.text($('defaults-status'),D(error.message));
+        status(error.message,true);
+        return;
+      }
       customDefaults=null;
       quickDraft=null;frameDraft=false;
       prefs=M.validate(M.defaults);
@@ -1425,14 +1565,14 @@
   }
   async function copyAppearance(){
     const field=$('appearance-json'),apply=$('apply-appearance-json'),prev=$('appearance-paste-preview'),feedback=$('copy-appearance-status'),button=$('copy-appearance');
-    const text=JSON.stringify(M.snapshotAppearance(prefs,{saved:!settingsSaving}),null,2);
+    const text=JSON.stringify(M.snapshotAppearance(prefs,{saved:!settingsSaving&&!saveError}),null,2);
     if(apply)apply.hidden=true;
     if(prev)prev.hidden=true;
     await copyToClipboard(text,field,feedback,t('Appearance copied','Внешний вид скопирован'),button);
   }
   async function copySettings(){
     const field=$('settings-json'),apply=$('apply-settings-json'),promote=$('promote-settings-json'),modeBox=$('paste-settings-mode'),prev=$('settings-paste-preview'),feedback=$('copy-settings-status'),button=$('copy-settings');
-    const text=JSON.stringify(M.snapshotSettings(prefs,{saved:!settingsSaving}),null,2);
+    const text=JSON.stringify(M.snapshotSettings(prefs,{saved:!settingsSaving&&!saveError}),null,2);
     if(apply)apply.hidden=true;
     if(promote)promote.hidden=true;
     if(modeBox)modeBox.hidden=true;
@@ -1460,7 +1600,7 @@
       const m=/^(?:Digit|Numpad)([1-8])$/.exec(e.code);
       return m&&!e.shiftKey?Number(m[1]):0;
     }
-    return /^[1-8]$/.test(e.key)?Number(e.key):0;
+    return !e.shiftKey&&/^[1-8]$/.test(e.key)?Number(e.key):0;
   }
   function bumpPaletteUsage(id){
     const prev=paletteUsage.get(id);
@@ -1489,7 +1629,7 @@
         id:'smart:'+c.id,searchOnly:true,
         titleEn:'Smart Shift · '+sideEn+' · '+sign+prefs.frames+' fr',
         titleRu:'Умный сдвиг · '+sideRu+' · '+sign+prefs.frames+' к.',
-        categoryEn:'Shift',categoryRu:'Сдвиг',shortcut:'Alt',
+        categoryEn:'Shift',categoryRu:'Сдвиг',shortcut:smartModifier,
         keywords:c.args.direction>0?'plus later плюс позже':'minus earlier минус раньше',
         previewable:true,disabled:!available(c,eligibility),
         run:previewOverride=>{closeDialog();return runCommand(c.id,previewOverride?true:undefined,{smart:true});}
@@ -1714,7 +1854,7 @@
         const title=prefs.language==='ru'?item.titleRu:item.titleEn;
         const category=prefs.language==='ru'?item.categoryRu:item.categoryEn;
         const badge=item.shortcut?'<kbd class="palette-kbd">'+esc(item.shortcut)+'</kbd>':'';
-        return '<button type="button" id="palette-opt-'+idx+'" role="option" class="palette-item'+(idx===activeIndex?' is-active':'')+'" data-palette-idx="'+idx+'" aria-selected="'+(idx===activeIndex)+'"'+(item.disabled?' disabled aria-disabled="true"':'')+'><span class="palette-item-main"><strong>'+esc(title)+'</strong><small>'+esc(category)+'</small></span>'+badge+'</button>';
+        return '<button type="button" id="palette-opt-'+idx+'" role="option" tabindex="-1" class="palette-item'+(idx===activeIndex?' is-active':'')+'" data-palette-idx="'+idx+'" aria-selected="'+(idx===activeIndex)+'"'+(item.disabled?' disabled aria-disabled="true"':'')+'><span class="palette-item-main"><strong>'+esc(title)+'</strong><small>'+esc(category)+'</small></span>'+badge+'</button>';
       }).join('');
       list.querySelectorAll('[data-palette-idx]').forEach(btn=>{
         btn.onclick=safe(e=>runItem(visible[Number(btn.dataset.paletteIdx)],e&&e.shiftKey));
@@ -1732,6 +1872,7 @@
     }
     search.oninput=renderList;
     search.onkeydown=safe(e=>{
+      if(composing(e)||e.repeat&&e.key==='Enter')return;
       if(e.key==='ArrowDown'){e.preventDefault();moveSelection(1);}
       else if(e.key==='ArrowUp'){e.preventDefault();moveSelection(-1);}
       else if(e.key==='Home'){e.preventDefault();const first=visible.findIndex(item=>!item.disabled);if(first>=0){activeIndex=first;syncSelection();}}
@@ -1765,10 +1906,17 @@
     }
     return false;
   }
+  function composing(e){return e.isComposing||e.keyCode===229;}
   function keydown(e){
-    if(e.isComposing||e.keyCode===229)return;
+    if(composing(e)||e.defaultPrevented)return;
+    trackSmartKey(e,true);
+    if(altGraph(e))return;
+    if(e.repeat&&e.key==='Enter'&&e.target&&e.target.tagName==='BUTTON'){e.preventDefault();return;}
     const mod=(e.ctrlKey||e.metaKey)&&!e.altKey;
-    if(mod&&!e.shiftKey&&matchKey(e,'KeyK','k')){e.preventDefault();toggleCommandPalette();return;}
+    if(mod&&!e.shiftKey&&matchKey(e,'KeyK','k','л')){
+      if(isEditableTarget(e.target)&&e.target!==$('palette-search'))return;
+      e.preventDefault();if(!e.repeat)toggleCommandPalette();return;
+    }
     if(navigateGroup(e))return;
     if(!dom.overlay.hidden){
       if(e.key==='Escape'){
@@ -1786,24 +1934,25 @@
     if(e.key==='Escape'&&toolGroup){e.preventDefault();closeTools(true);return;}
     if(e.key==='Escape'&&!dom.offsetPlan.hidden){e.preventDefault();closeInlinePlan();schedulePoll();return;}
     if(e.ctrlKey||e.metaKey||e.altKey||isEditableTarget(e.target))return;
+    if(e.repeat&&!matchKey(e,'BracketLeft','[','{','х')&&!matchKey(e,'BracketRight',']','}','ъ'))return;
     if((e.shiftKey&&matchKey(e,'Slash','?'))||(!e.code&&e.key==='?')||e.key==='F1'){e.preventDefault();showHelp();return;}
-    if(!e.shiftKey&&matchKey(e,'Slash','/')){e.preventDefault();showCommandPalette();return;}
-    if(!e.shiftKey&&matchKey(e,'KeyR','r')){e.preventDefault();refresh();}
-    else if(!e.shiftKey&&matchKey(e,'Comma',',')){e.preventDefault();showSettings();}
-    else if(!e.shiftKey&&matchKey(e,'KeyP','p')&&!dom.previewPlan.disabled){e.preventDefault();dom.previewPlan.click();}
-    else if(!e.shiftKey&&matchKey(e,'KeyG','g')&&$('gap')&&!$('gap').disabled){e.preventDefault();$('gap').click();}
-    else if(!e.shiftKey&&matchKey(e,'KeyT','t')&&$('time-menu')&&!$('time-menu').disabled){e.preventDefault();$('time-menu').click();}
-    else if(!e.shiftKey&&matchKey(e,'KeyA','a')&&$('arrange-menu')&&!$('arrange-menu').disabled){e.preventDefault();$('arrange-menu').click();}
+    if(!e.shiftKey&&matchKey(e,'Slash','/','.')){e.preventDefault();showCommandPalette();return;}
+    if(!e.shiftKey&&matchKey(e,'KeyR','r','к')){e.preventDefault();refresh();}
+    else if(!e.shiftKey&&matchKey(e,'Comma',',','б')){e.preventDefault();showSettings();}
+    else if(!e.shiftKey&&matchKey(e,'KeyP','p','з')&&!dom.previewPlan.disabled){e.preventDefault();dom.previewPlan.click();}
+    else if(!e.shiftKey&&matchKey(e,'KeyG','g','п')&&$('gap')&&!$('gap').disabled){e.preventDefault();$('gap').click();}
+    else if(!e.shiftKey&&matchKey(e,'KeyT','t','е')&&$('time-menu')&&!$('time-menu').disabled){e.preventDefault();$('time-menu').click();}
+    else if(!e.shiftKey&&matchKey(e,'KeyA','a','ф')&&$('arrange-menu')&&!$('arrange-menu').disabled){e.preventDefault();$('arrange-menu').click();}
     else{
       const slot=digitSlot(e);
       if(!busy&&slot&&prefs.quickSteps[slot-1]!==undefined){e.preventDefault();setFrames(prefs.quickSteps[slot-1]);}
-      else if(!busy&&(matchKey(e,'BracketLeft','[','{')||matchKey(e,'BracketRight',']','}'))){e.preventDefault();const delta=(matchKey(e,'BracketLeft','[','{')?-1:1)*(e.shiftKey?10:1);setFrames(prefs.frames+delta);}
-      else if(!busy&&!e.shiftKey&&matchKey(e,'KeyM','m')){e.preventDefault();change('mode',modes[(modes.indexOf(prefs.mode)+1)%modes.length]);}
-      else if(!busy&&!e.shiftKey&&matchKey(e,'KeyS','s')){e.preventDefault();const scopes=['auto','selected','all'];change('scope',scopes[(scopes.indexOf(prefs.scope)+1)%scopes.length]);}
+      else if(!busy&&(matchKey(e,'BracketLeft','[','{','х')||matchKey(e,'BracketRight',']','}','ъ'))){e.preventDefault();const delta=(matchKey(e,'BracketLeft','[','{','х')?-1:1)*(e.shiftKey?10:1);setFrames(prefs.frames+delta);}
+      else if(!busy&&!e.shiftKey&&matchKey(e,'KeyM','m','ь')){e.preventDefault();change('mode',modes[(modes.indexOf(prefs.mode)+1)%modes.length]);}
+      else if(!busy&&!e.shiftKey&&matchKey(e,'KeyS','s','ы')){e.preventDefault();const scopes=['auto','selected','all'];change('scope',scopes[(scopes.indexOf(prefs.scope)+1)%scopes.length]);}
     }
   }
   function cacheDom(){
-    const ids={app:'app',statusIcon:'status-icon',status:'status',frames:'frames',frameSlider:'frame-slider',frameReset:'frame-reset',stepDuration:'step-duration',scope:'scope',mode:'mode',previewPlan:'preview-plan',refresh:'refresh',frameMinus:'frame-minus',framePlus:'frame-plus',halfSecond:'half-second',oneSecond:'one-second',connection:'connection',compName:'comp-name',selectionCount:'selection-count',offsetContext:'offset-context',emptyText:'empty-text',overlay:'overlay',dialog:'dialog',dialogTitle:'dialog-title',dialogBody:'dialog-body',dialogFooter:'dialog-footer',settingsNav:'settings-nav',offsetPlan:'offset-plan',commandTools:'command-tools',presets:'presets',demo:'demo',importFile:'import-file'};
+    const ids={app:'app',statusIcon:'status-icon',status:'status',frames:'frames',frameSlider:'frame-slider',frameReset:'frame-reset',stepDuration:'step-duration',scope:'scope',mode:'mode',previewPlan:'preview-plan',refresh:'refresh',frameMinus:'frame-minus',framePlus:'frame-plus',halfSecond:'half-second',oneSecond:'one-second',connection:'connection',compName:'comp-name',selectionCount:'selection-count',smartTarget:'smart-target',smartTargetText:'smart-target-text',smartCue:'smart-shift-cue',smartModifier:'smart-modifier',offsetContext:'offset-context',emptyText:'empty-text',overlay:'overlay',dialog:'dialog',dialogTitle:'dialog-title',dialogBody:'dialog-body',dialogFooter:'dialog-footer',settingsNav:'settings-nav',offsetPlan:'offset-plan',commandTools:'command-tools',presets:'presets',demo:'demo',importFile:'import-file'};
     for(const [k,id] of Object.entries(ids))dom[k]=$(id);
     i18nTextNodes=[...document.querySelectorAll('[data-en]')];
     i18nLabelNodes=[...document.querySelectorAll('[data-label-en]')];
@@ -1853,6 +2002,7 @@
       try{const value=M.parseFrameStep(frameInput.value,compFd());setFrames(value);status(value+' '+frameWord(value));}catch(ignored){}
     });
     frameInput.addEventListener('keydown',e=>{
+      if(composing(e))return;
       if(e.key==='Escape'&&frameDraft){e.preventDefault();if(e.stopPropagation)e.stopPropagation();frameDraft=false;frameInput.value=String(prefs.frames);U.attribute(frameInput,'aria-invalid',false);status(prefs.frames+' '+frameWord(prefs.frames));render();return;}
       if(!busy&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();setFrames(prefs.frames+(e.key==='ArrowUp'?1:-1)*(e.shiftKey?10:1));return;}
       if(e.key!=='Enter')return;e.preventDefault();try{const value=M.parseFrameStep(frameInput.value,compFd());setFrames(value);status(value+' '+frameWord(value));}catch(error){U.attribute(frameInput,'aria-invalid',true);status(t('The calculation must give 1–1000000 whole frames.','Результат должен быть целым числом от 1 до 1000000 кадров.'),true);}
@@ -1866,7 +2016,7 @@
       previewArmed=!previewArmed;closeInlinePlan(false);render();schedulePoll();
     };
     $('close-dialog').onclick=closeDialog;dom.overlay.onclick=e=>{if(e.target===dom.overlay)closeDialog();};dom.importFile.onchange=importSettings;
-    const onKeydown=safe(keydown);
+    const onKeydown=safe(keydown),onKeyup=e=>trackSmartKey(e,false),unbindSmart=bindSmartCue();
     const onPointerDown=e=>{if(activePopover&&!activePopover.popover.contains(e.target)&&!activePopover.trigger.contains(e.target))closePopover(false);};
     const onWheel=e=>{
       const active=document.activeElement;
@@ -1882,21 +2032,22 @@
       if(!busy&&!bgRefresh&&dom.overlay.hidden&&dom.offsetPlan.hidden){lastFocusRefresh=now;refresh(true);}
     };
     const onVisible=()=>{
-      if(document.hidden){clearTimeout(pollTimer);return;}
+      if(document.hidden){clearSmartCue();clearTimeout(pollTimer);return;}
       lastFocusRefresh=0;onFocus();schedulePoll();
     };
     const onUnload=()=>{
       if(disposed)return;
-      disposed=true;clearTimeout(pollTimer);clearTimeout(saveTimer);
+      disposed=true;clearSmartCue();unbindSmart();clearTimeout(pollTimer);clearTimeout(saveTimer);
       for(const [timer,url] of revokeTimers){clearTimeout(timer);URL.revokeObjectURL(url);}
       revokeTimers.clear();
       if(typeof unlistenKBar==='function')unlistenKBar();
       if(typeof unlistenTheme==='function')unlistenTheme();
-      if(typeof document.removeEventListener==='function'){document.removeEventListener('keydown',onKeydown);document.removeEventListener('pointerdown',onPointerDown);document.removeEventListener('wheel',onWheel);document.removeEventListener('visibilitychange',onVisible);document.removeEventListener('pointerenter',onFocus);}
-      if(typeof window.removeEventListener==='function'){window.removeEventListener('focus',onFocus);window.removeEventListener('beforeunload',onUnload);window.removeEventListener('pagehide',onUnload);}
+      if(typeof document.removeEventListener==='function'){document.removeEventListener('keyup',onKeyup);document.removeEventListener('keydown',onKeydown);document.removeEventListener('pointerdown',onPointerDown);document.removeEventListener('wheel',onWheel);document.removeEventListener('visibilitychange',onVisible);document.removeEventListener('pointerenter',onFocus);}
+      if(typeof window.removeEventListener==='function'){window.removeEventListener('blur',clearSmartCue);window.removeEventListener('focus',onFocus);window.removeEventListener('beforeunload',onUnload);window.removeEventListener('pagehide',onUnload);}
       try{preferenceStore.save(prefs);}catch(e){}
       bridge.dispose();
     };
+    document.addEventListener('keyup',onKeyup);window.addEventListener('blur',clearSmartCue);
     document.addEventListener('keydown',onKeydown);document.addEventListener('pointerdown',onPointerDown);document.addEventListener('wheel',onWheel,{passive:true});window.addEventListener('focus',onFocus);document.addEventListener('visibilitychange',onVisible);document.addEventListener('pointerenter',onFocus);
     window.addEventListener('beforeunload',onUnload);window.addEventListener('pagehide',onUnload);render();schedulePoll();if(saveError)status(saveError,true);
   }

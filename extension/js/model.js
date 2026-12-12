@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  const VERSION = '2.5.9';
+  const VERSION = '2.6.0';
   const defaults = {version:4, language:'en', theme:'dark', font:'system', fontSize:12, rowHeight:32, spacing:3, labelWidth:226, radius:6, accent:'#d7d7d7', motion:true, snap:true, autoRefresh:true, poll:1000, frames:12, mode:'offset', scope:'auto', compMarkers:false, mediaPolicy:'skip', depth:0, labelFilter:'off', labelIds:[], skipLocked:false, skipDisabled:false, skipUnsupported:false, skipProtected:false, rememberContext:true, units:'timecode', showKinds:true, contrast:'normal', quickSteps:[1,2,5,10,12,24,48]};
   const sliderRanges = {depth:[0,10], fontSize:[11,16], rowHeight:[30,58], spacing:[0,12], labelWidth:[150,340], radius:[0,12], poll:[1000,5000], frames:[1,120]};
   const ranges = {depth:[-1,1000],fontSize:[8,48], rowHeight:[20,160], spacing:[0,64], labelWidth:[100,800], radius:[0,48], poll:[250,60000], frames:[1,1000000]};
@@ -193,26 +193,40 @@
   }
   function defaultsStorage(store) {
     const key='frameflow.customDefaults.v1';
+    let known=null,protectedValue=false;
     function load() {
       try {
         const raw=store.getItem(key);
+        known=raw;
+        protectedValue=false;
         if (raw===null||raw==='') return {value:null,error:null};
         const parsed=JSON.parse(raw);
         return {value:validate(parsed&&parsed.values?parsed.values:parsed),error:null};
       } catch(e) {
+        protectedValue=true;
         return {value:null,error:e.message};
       }
+    }
+    function checkUnchanged() {
+      if(protectedValue) throw Error('Local defaults could not be read. The stored copy is unchanged.');
+      if(store.getItem(key)!==known) throw Error('Local defaults changed in another panel. Reopen this panel before saving.');
     }
     function save(value) {
       const v=validate(value);
       const next=JSON.stringify(v);
+      checkUnchanged();
       store.setItem(key,next);
       if (store.getItem(key)!==next) throw Error('Хранилище не подтвердило запись настроек.');
+      known=next;
       return v;
     }
     function clear() {
+      checkUnchanged();
       if (typeof store.removeItem==='function') store.removeItem(key);
       else store.setItem(key,'');
+      const current=store.getItem(key);
+      if(current!==null&&current!=='')throw Error('Storage did not confirm removal of local defaults.');
+      known=current;
     }
     return {load,save,clear};
   }
@@ -269,6 +283,8 @@
     const validKeys=Object.keys(defaults).filter(k=>k!=='version');
     function resolveSettingsObject(rawObj, wrapperVersion) {
       const inputKeys=Object.keys(rawObj).filter(k=>k!=='version');
+      // Check names before merging wrapped partial settings into a plain object.
+      for(const key of inputKeys)if(!Object.prototype.hasOwnProperty.call(defaults,key))throw Error('Неизвестный параметр: '+key);
       const rawVer=rawObj.version===undefined?wrapperVersion:rawObj.version;
       const inferredPartial=wrapperVersion===undefined&&rawVer===undefined&&inputKeys.length>0&&inputKeys.every(k=>Object.prototype.hasOwnProperty.call(defaults,k));
       const versionToValidate=inferredPartial?4:rawVer;

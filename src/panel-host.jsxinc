@@ -1,11 +1,11 @@
 /* FrameFlow CEP host. Data-only RPC; no eval, command IDs, network or file writes. */
 var FFCEP = (function () {
-    var VERSION = "2.5.9", serial = 0, session = String(new Date().getTime()) + "-" + String(Math.random());
+    var VERSION = "2.6.0", serial = 0, session = String(new Date().getTime()) + "-" + String(Math.random());
     var saved = null, recent = [], busy = false, prepared = null, planSerial = 0;
     function fail(message) { throw new Error(message); }
     function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
     function quote(s) {
-        return '"' + String(s).replace(/["\\\x00-\x1f\u2028\u2029]/g, function (c) {
+        return '"' + String(s).replace(/["\\\x00-\x1f\u2028\u2029\ud800-\udfff]/g, function (c) {
             var h = c.charCodeAt(0).toString(16);
             return c === '"' ? '\\"' : c === "\\" ? "\\\\" : "\\u" + ("0000" + h).slice(-4);
         }) + '"';
@@ -82,7 +82,7 @@ var FFCEP = (function () {
     }
     function schema(o, fields) {
         var k; if (!o || typeof o !== "object" || o instanceof Array) fail("RPC object expected");
-        for (k in o) if (own(o, k) && fields.indexOf("|" + k + "|") < 0) fail("Unknown RPC field: " + k);
+        for (k in o) if (own(o, k) && (!/^[a-zA-Z][a-zA-Z0-9]*$/.test(k) || fields.indexOf("|" + k + "|") < 0)) fail("Unknown RPC field: " + k);
     }
     function bool(v) { if (typeof v !== "boolean") fail("Boolean expected"); return v; }
     function ids(v) {
@@ -166,7 +166,12 @@ var FFCEP = (function () {
         state.environment = {ae:String(app.version), build:String(app.buildNumber), os:String($.os)};
         return {comp:comp, state:state};
     }
-    function snapshot() { return captureContext().state; }
+    // Keep selection hints out of the token and off the internal preflight path.
+    function publicState(context) {
+        FFHost.selectionHints(context.comp,context.state);
+        return context.state;
+    }
+    function snapshot() { return publicState(captureContext()); }
     function current(token) {
         var context = captureContext();
         if (typeof token !== "string" || token !== context.state.token) fail("Композиция изменилась. Проверьте выделение и повторите действие.");
@@ -233,7 +238,7 @@ var FFCEP = (function () {
         }
         if (!plans.length) { result.ok = true; return result; }
         try {
-            app.beginUndoGroup("FrameFlow 2.0 — " + (r.op === "split" ? "Split" : "Trim " + r.edge)); opened = true;
+            app.beginUndoGroup("FrameFlow AE " + VERSION + " — " + (r.op === "split" ? "Split" : "Trim " + r.edge)); opened = true;
             for (i = 0; i < plans.length; i++) {
                 p = plans[i]; l = p.layer; touched.push(p);
                 if (r.op === "split") {
@@ -339,7 +344,7 @@ var FFCEP = (function () {
         if (prepared && new Date().getTime()-prepared.created > 120000) prepared = null;
         if (r.op === "read") {
             schema(r, "|op|"); context = captureContext(true);
-            return context ? {state:context.state} : {inactive:true};
+            return context ? {state:publicState(context)} : {inactive:true};
         }
         if (r.op === "offset" && own(r,"live")) {
             if (r.live !== true || own(r,"token")) fail("Live offset requests must use the current AE context.");
@@ -419,7 +424,8 @@ var FFCEP = (function () {
                 id = session + ":plan:" + (++planSerial);
                 prepared = {id:id,token:state.token,cti:state.time,created:new Date().getTime(),plan:plan};
                 return {state:state,preview:planSummary(plan,id),report:report,blocked:plan.errors.length > 0,
-                    message:"План: " + plan.changes.length + "; пропусков: " + plan.skips.length + (plan.mediaLimits && plan.mediaLimits.length ? " · без запаса: " + plan.mediaLimits.length : "")};
+                    warning:!!(plan.mediaClamped || plan.mediaLimits && plan.mediaLimits.length),
+                    message:"План: " + plan.changes.length + "; пропусков: " + plan.skips.length + (plan.mediaClamped ? " · limited by source: "+plan.mediaClamped : "") + (plan.mediaLimits && plan.mediaLimits.length ? " · без запаса: " + plan.mediaLimits.length : "")};
             }
             result = FFHost.applyPlan(plan); report = FFHost.report(plan, result, r.op);
         } else if (r.op === "trim" || r.op === "split") {
@@ -458,6 +464,7 @@ var FFCEP = (function () {
             if (typeof encoded !== "string" || encoded.length > 262144) fail("RPC size limit");
             raw = decodeURIComponent(encoded); request = parse(raw); schema(request, "|id||version||data||language|");
             if (request.version !== VERSION || typeof request.id !== "string" || !/^[A-Za-z0-9:_-]{1,100}$/.test(request.id)) fail("Несовместимая версия запроса.");
+            if (!request.data || typeof request.data.op !== "string") fail("RPC operation expected");
             if (own(request,"language") && request.language !== "en" && request.language !== "ru") fail("Unknown interface language.");
             for (i = 0; i < recent.length; i++) if (recent[i].id === request.id) {
                 if (recent[i].raw !== raw) fail("RPC id collision"); return recent[i].output;
@@ -468,8 +475,8 @@ var FFCEP = (function () {
             finally { busy = false; }
             if (request.language) output = localized(output,request.language);
             output = stringify(output); recent.push({id:request.id, raw:raw, output:output}); if (recent.length > 16) recent.shift(); return output;
-        } catch (outer) { return stringify(localized({id:request ? request.id : null, ok:false, error:FFHost.errorInfo(outer)},request && request.language === "en" ? "en" : "ru")); }
+        } catch (outer) { return stringify(localized({id:request && typeof request.id === "string" ? request.id.slice(0,100) : null, ok:false, error:FFHost.errorInfo(outer)},request && request.language === "en" ? "en" : "ru")); }
     }
-    return {dispatch:dispatch, version:VERSION, revision:"astra-r1"};
+    return {dispatch:dispatch, version:VERSION, revision:"astra-r2"};
 }());
 

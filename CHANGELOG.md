@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.6.0 · Astra r2
+
+- Hover or focus a shift arrow to discover Smart Shift. Hold Alt or Option to highlight the four arrows. An optional composition indicator distinguishes selected keys from Layers + Keys.
+- Expand an inline Change Plan without recalculating it. The dialog names the number of layers limited by the source separately from skips. Apply keeps the original targets and expiry.
+- Recheck selected keys before applying a Smart Shift plan. An unreadable selection cannot silently broaden a Smart Shift to layers.
+- Preserve unsaved settings, newer paste drafts and concurrent local defaults. Reject malformed CEP confirmations without replaying an edit. Improve bilingual keyboard handling, focus return and reduced motion.
+- Keep CEP IDs and preferences v4. The AE menu reads **FrameFlow 2.6**. See [Astra r2 verification and installation](ASTRA_CHANGES_R2.md).
+
 ## 2.5.9 · Astra r1
 
 - **Layers + Keys Crossing Shift & Mode Simplification (`src/core.jsxinc`, `src/commands/offset.jsxinc`, `src/marker-reference.jsxinc`, `extension/index.html`, `extension/js/panel.js`, `extension/js/model.js`):**

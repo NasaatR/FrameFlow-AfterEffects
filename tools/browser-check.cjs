@@ -11,7 +11,7 @@ async function check(name,fn){try{await fn();results.checks.push({name,status:'p
 async function screenshot(page,name){const file=path.join(output,name+'.png');await page.screenshot({path:file});results.screenshots.push(name+'.png');}
 function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).toString('base64');for(let i=0;i<data.length;i+=8000)console.log('FF_SCREENSHOT '+name+' '+Math.floor(i/8000)+' '+data.slice(i,i+8000));}
 (async()=>{
-  const browser=await chromium.launch({headless:true});results.browserVersion=browser.version();
+  const browser=await chromium.launch({headless:true,executablePath:process.env.FRAMEFLOW_CHROMIUM||undefined});results.browserVersion=browser.version();
   try{
     const context=await browser.newContext({viewport:{width:360,height:290},reducedMotion:'reduce'}),page=await context.newPage(),pageErrors=[];
     page.on('pageerror',e=>pageErrors.push(e.message));
@@ -511,6 +511,154 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
       assert.equal(areaStyle.outline,'none');
       await page.locator('#close-dialog').click();
     });
+    // New contexts isolate preferences, network-free host state and focus from prior scenarios.
+    for(const [language,theme,width,height] of [['en','dark',360,290],['ru','light',320,280],['ru','host',360,290]]){
+      const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
+      const panel=await ctx.newPage(),f=fixture(),l=f.comp.layer(1),p=l.property(1),calls=[];
+      const descriptor=language+' '+theme+' '+width+'x'+height;
+      const ru=language==='ru',label=ru?'Умный сдвиг':'Smart Shift';
+      f.comp.name='Opening sequence / Версия 12';
+      l.name='Title — '+('ДлинноеНазвание'.repeat(12));
+      l.source.duration=l.outPoint+2/24;
+      f.comp.layer(2).source.duration=f.comp.layer(2).outPoint;
+      l.keys[2].time=5;
+      panel.on('pageerror',e=>pageErrors.push(e.message));
+      panel.on('console',m=>{if(m.type()==='error'||/Blocked aria-hidden/i.test(m.text()))pageErrors.push(m.text());});
+      await panel.exposeFunction('__runFixture',script=>{
+        if(script.startsWith('$.global.'))calls.push(JSON.parse(decodeURIComponent(script.split('"')[1])).data);
+        return vm.runInContext(script,f.ctx);
+      });
+      await panel.addInitScript(prefs=>{
+        if(prefs.theme==='host')Object.defineProperty(navigator,'platform',{get:()=>'MacIntel'});
+        localStorage.setItem('frameflow.preferences.v1',JSON.stringify(prefs));
+        window.__adobe_cep__={getSystemPath:()=>'/FrameFlow',evalScript(script,cb){window.__runFixture(script).then(cb);},
+          getHostEnvironment:()=>JSON.stringify({appSkinInfo:{panelBackgroundColor:{color:{red:215,green:210,blue:230}}}})};
+      },{version:4,language,theme,autoRefresh:false,frames:5,accent:'#a7c7ff'});
+      const find=selector=>panel.locator(selector);
+      const neutral=async()=>assert.deepEqual(await panel.evaluate(()=>{
+        const errors=[];
+        for(const el of document.querySelectorAll('body *')){
+          if(!el.getClientRects().length)continue;
+          const style=getComputedStyle(el);
+          for(const key of ['color','backgroundColor','borderLeftColor','outlineColor','fill','stroke','accentColor']){
+            const m=/^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(style[key]);
+            if(m&&(m[1]!==m[2]||m[2]!==m[3]))errors.push([el.id||el.className,key,style[key]]);
+          }
+        }
+        return errors.slice(0,8);
+      }),[]);
+      try{
+        await panel.goto('file://'+path.join(root,'extension/index.html'));
+        await panel.waitForSelector('#smart-target[data-target="layers"]');
+        const arrow=find('#after-plus'),app=find('#app');
+        await check('Smart Shift pointer, Alt, key target, focus and reduced motion · '+descriptor,async()=>{
+          const before=await arrow.boundingBox();
+          const utility=await find('#preview-plan').boundingBox(),footer=await find('#status').boundingBox();
+          assert.ok(utility.y+utility.height<=footer.y,'Preview is reachable at the minimum dock size');
+          await arrow.hover();
+          assert.equal(await app.getAttribute('data-smart'),'hint');
+          assert.equal(await find('#smart-shift-cue').textContent(),(theme==='host'?'Option':'Alt')+': '+label);
+          const motion=await panel.evaluate(()=>[
+            getComputedStyle(document.getElementById('smart-shift-cue')).animationName,
+            getComputedStyle(document.querySelector('#after-plus svg')).transform,
+            getComputedStyle(document.querySelector('#after-plus')).transitionDuration
+          ]);
+          assert.deepEqual(motion,['none','none','0s']);
+          await panel.keyboard.down('Alt');
+          assert.equal(await app.getAttribute('data-smart'),'held');
+          await panel.mouse.move(1,1);
+          assert.equal(await app.getAttribute('data-smart'),'held');
+          assert.deepEqual(await arrow.boundingBox(),before);
+          const unclipped=()=>panel.evaluate(()=>{
+            const a=document.querySelector('#smart-shift-cue'),b=a.parentElement;
+            return a.scrollWidth<=b.clientWidth+1&&a.getBoundingClientRect().right<=b.getBoundingClientRect().right+1;
+          });
+          assert.equal(await unclipped(),true,'Shortcut must fit next to target and scope');
+          await panel.keyboard.up('Alt');
+          assert.equal(await find('#smart-shift-cue').isHidden(),true);
+          l.selectedProperties=[p];p.selectedKeys=[2];
+          await find('#refresh').click();
+          await panel.waitForSelector('#smart-target[data-target="keys"]');
+          await panel.keyboard.down('Alt');
+          await arrow.hover();
+          assert.equal(await unclipped(),true,'Shortcut must also fit with selected keys');
+          await screenshot(panel,'smart-keys-'+theme);
+          await neutral();
+          await panel.keyboard.up('Alt');
+          assert.equal(await app.getAttribute('data-smart'),'hint');
+          await panel.mouse.move(1,1);
+          assert.equal(await app.getAttribute('data-smart'),'off');
+          assert.equal(f.groups(),0);
+          assert.equal(calls.some(r=>r.op!=='read'),false);
+          await panel.emulateMedia({reducedMotion:'no-preference'});
+          await arrow.hover();
+          assert.equal(await find('#smart-shift-cue').evaluate(el=>getComputedStyle(el).animationName),'fade-in');
+          await panel.emulateMedia({reducedMotion:'reduce'});
+        });
+        await check('One captured, clamped change plan with accessible modal and pinned Apply · '+descriptor,async()=>{
+          await panel.keyboard.up('Alt');
+          l.selectedProperties=[];p.selectedKeys=[];
+          await find('#preview-plan').click();
+          await arrow.click();
+          await panel.waitForSelector('#expand-offset-plan');
+          await screenshot(panel,'limited-inline-'+theme);
+          assert.match(await find('.inline-plan-heading').textContent(),ru?/1 огран/:/1 limited/);
+          const sent=calls.length;
+          await find('#expand-offset-plan').click();
+          await panel.waitForSelector('#dialog-body #plan-media-limit');
+          const banner=find('#plan-media-limit');
+          assert.equal(await banner.count(),1);
+          assert.match(await banner.textContent(),ru?/1 слой ограничен исходником/:/1 layer limited by source/);
+          assert.match(await find('#dialog-body').textContent(),ru?/Без запаса исходника: 1/:/Insufficient source handles: 1/);
+          assert.equal(await find('#apply-preview').getAttribute('aria-describedby'),'plan-media-limit');
+          assert.equal(await find('#apply-preview').isEnabled(),true);
+          assert.equal(await find('#apply-preview').count(),1);
+          assert.equal(await find('#dialog-body').evaluate(b=>b.scrollTop===0&&b.scrollWidth<=b.clientWidth+1),true);
+          const btn=await find('#apply-preview').boundingBox(),box=await banner.boundingBox();
+          assert.ok(btn.y+btn.height<=height&&box.y+box.height<btn.y);
+          await screenshot(panel,'limited-modal-'+theme);
+          await neutral();
+          assert.equal(calls.length,sent);
+          assert.equal(f.groups(),0);
+          await panel.keyboard.press('Escape');
+          assert.equal(await panel.evaluate(()=>document.activeElement.id),'after-plus');
+          await arrow.click();
+          await find('#expand-offset-plan').click();
+          await find('#apply-preview').click();
+          await panel.waitForFunction(()=>document.querySelector('#app').getAttribute('aria-busy')==='false');
+          assert.equal(f.groups(),1);
+          assert.equal(f.undo(),0);
+          assert.equal(Math.round(l.outPoint*24),146);
+          assert.equal(Math.round(l.keys[2].time*24),122);
+          assert.equal(calls.filter(r=>r.op==='applyPreview').length,1);
+        });
+        if(theme==='host')await check('RU Option cue with 24 selected layers in a 2,000-layer composition and keyboard-only focus',async()=>{
+          const groups=f.groups();
+          while(f.comp.numLayers<2000)f.addLayer(0,8).selected=f.comp.numLayers<=24;
+          l.selectedProperties=[p];p.selectedKeys=[2];
+          await panel.mouse.move(1,1);
+          await find('#refresh').click();
+          await panel.waitForSelector('#smart-target[data-target="keys"]');
+          assert.equal(await find('#selection-count').textContent(),'24/2000');
+          await find('#after-minus').focus();
+          await panel.keyboard.press('Tab');
+          assert.equal(await panel.evaluate(()=>document.activeElement.id),'after-plus');
+          assert.equal(await app.getAttribute('data-smart'),'hint');
+          await panel.keyboard.down('Alt');
+          for(const w of [320,341,356,360,361,390,391,420,441,476]){
+            await panel.setViewportSize({width:w,height:280});
+            assert.equal(await find('#smart-shift-cue').evaluate(el=>{
+              const parent=el.parentElement;
+              return el.scrollWidth<=parent.clientWidth+1&&el.getBoundingClientRect().right<=parent.getBoundingClientRect().right+1;
+            }),true,'The Option cue must fit at '+w+'px');
+          }
+          await panel.keyboard.up('Alt');
+          await panel.keyboard.press('Tab');
+          assert.equal(await app.getAttribute('data-smart'),'off');
+          assert.equal(f.groups(),groups);
+        });
+      }finally{await ctx.close();}
+    }
     await check('no unhandled browser errors',async()=>assert.deepEqual(pageErrors,[]));await context.close();
   }finally{await browser.close();}
   results.status=errors.length?'fail':'pass';results.passed=results.checks.filter(x=>x.status==='pass').length;results.failed=errors.length;

@@ -246,9 +246,9 @@ var FFCore = (function () {
         parseFavorites:favorites, defaults:defaults, parseSettings:parseSettings, encodeSettings:encodeSettings};
 }());
 
-/* FrameFlow AE 2.5.9. AE adapter; native values never pass through JSON. */
+/* FrameFlow AE 2.6.0. AE adapter; native values never pass through JSON. */
 var FFHost = (function () {
-    var VERSION = "2.5.9";
+    var VERSION = "2.6.0";
     var LIMITS = {properties:20000, keys:50000, reportLines:300, textCharacters:2000};
     var ROOTS = ["ADBE Transform Group", "ADBE Mask Parade", "ADBE Effect Parade", "ADBE MTrackers",
         "ADBE Audio Group", "ADBE Text Properties", "ADBE Root Vectors Group", "ADBE Layer Styles",
@@ -525,7 +525,8 @@ var FFHost = (function () {
             if (root) walk(root,0);
         }
         /* Selected properties include user/plugin groups not in the common root catalogue. */
-        if (layer.selectedProperties) for (i = 0; i < layer.selectedProperties.length; i++) walk(layer.selectedProperties[i],0);
+        var selected = layer.selectedProperties || [];
+        for (i = 0; i < selected.length; i++) walk(selected[i],0);
         return out;
     }
     function allowedType(t) {
@@ -660,20 +661,66 @@ var FFHost = (function () {
         if (!layers.length && scope === "selected") throw new Error("Выделите слои или выберите Авто / Всю композицию.");
         return layers;
     }
-    function smartMode(comp, request) {
-        // Use the physical AE selection. Even keys on the *opposite* side prevent widening to layers.
-        var layers = selectedLayers(comp,request.scope,request.layerIds), i, j, k, props, p, keys;
+    // Hints have a small shared budget. A real Smart Shift always reads the native
+    // selection afresh, including keys on the other side of the cursor.
+    function selectedKeyProbe(layers, budget, signature) {
+        var i, j, k, props, p, keys, n, found = false, path;
         for (i = 0; i < layers.length; i++) {
-            props = layers[i].selectedProperties || [];
+            props = layers[i].selectedProperties;
+            if (!props || typeof props.length !== "number") {
+                if (budget) return null;
+                throw new Error("Cannot read the selected properties. Check the selection in AE.");
+            }
+            if (budget && (budget.props -= props.length) < 0) return null;
             for (j = 0; j < props.length; j++) {
                 p = props[j];
-                if (p.propertyType !== PropertyType.PROPERTY || !p.numKeys || p.isSeparationLeader && p.dimensionsSeparated) continue;
+                if (p.propertyType !== PropertyType.PROPERTY || p.isSeparationLeader && p.dimensionsSeparated) continue;
+                n = p.numKeys;
+                if (!n) continue;
+                if (budget && (budget.keys -= n) < 0) return null;
                 keys = p.selectedKeys;
-                if (keys && keys.length) return "selectedKeys";
-                if (!keys) for (k = 1; k <= p.numKeys; k++) if (p.keySelected(k)) return "selectedKeys";
+                if (!keys) {
+                    if (budget && (budget.fallback -= n) < 0) return null;
+                    keys = [];
+                    for (k = 1; k <= n; k++) if (p.keySelected(k)) {
+                        if (!signature) return true;
+                        keys.push(k);
+                    }
+                }
+                if (typeof keys.length !== "number") throw new Error("Cannot read the selected keys.");
+                if (!keys.length) continue;
+                if (!signature) return true;
+                found = true;
+                path = pathKey(pathOf(p,layers[i]));
+                signature.push(layers[i].id+":"+path.length+":"+path+":"+keys.join(","));
             }
         }
-        return "offset";
+        return found;
+    }
+    function smartMode(comp, request, signature) {
+        var layers = selectedLayers(comp,request.scope,request.layerIds);
+        return selectedKeyProbe(layers,null,signature) ? "selectedKeys" : "offset";
+    }
+    function selectionHints(comp, state) {
+        // Inspect selected layers first. A small selection can still give an Auto
+        // hint in a very large comp. Never scan a property tree or read key values.
+        var limit = 24, budget = {props:32,keys:512,fallback:16}, layers = [], i, selected, rest;
+        try {
+            for (i = 0; i < state.layers.length; i++) if (state.layers[i].selected) {
+                if (layers.length === limit) return;
+                layers.push(i+1);
+            }
+            for (i = 0; i < layers.length; i++) layers[i] = comp.layer(layers[i]);
+            selected = selectedKeyProbe(layers,budget,null);
+            if (selected === null) return;
+            if (layers.length) state.hasSelectedKeysInSelection = selected;
+            if (selected) { state.hasSelectedKeys = true; return; }
+            if (state.layers.length > limit) return;
+            layers = [];
+            for (i = 0; i < state.layers.length; i++) if (!state.layers[i].selected) layers.push(comp.layer(i+1));
+            rest = selectedKeyProbe(layers,budget,null);
+            if (rest !== null) state.hasSelectedKeys = rest;
+        } catch (unavailableSelection) { /* Optional metadata must never break a read. */ }
     }
     function inspectGap(scope) {
         var context = readContext(), layers = selectedLayers(context.comp,scope), models = [], i, l;
@@ -1358,6 +1405,12 @@ var FFHost = (function () {
             if (plan.errors.length) throw new Error(plan.errors.join("\n"));
             if (plan.request.markerBinding) FFMarkerReference.validate(plan.comp,plan.request);
             if (app.project.activeItem !== plan.comp) throw new Error("Активная композиция изменилась; повторите действие");
+            if (plan.smartSelection) {
+                var selectionNow = [];
+                smartMode(plan.comp,plan.request,selectionNow);
+                if (selectionNow.sort().join("\n") !== plan.smartSelection.sort().join("\n"))
+                    throw new Error("Smart Shift selection changed. Preview again.");
+            }
             if (plan.request.operation === "closeGap") validateGapPlan(plan);
             if (plan.intervalState) validateIntervalPlan(plan);
             if (plan.arrangeState) validateArrangePlan(plan);
@@ -1520,7 +1573,7 @@ var FFHost = (function () {
         lines.push("Readback проверяет доступные данные; визуальный результат, недоступные атрибуты и внешние Expressions требуют отдельного теста в AE.");
         return lines.join("\n");
     }
-    return {readContext:readContext,smartMode:smartMode,selectedLayers:selectedLayers,inspectGap:inspectGap,prepareGap:prepareGap,prepareInterval:prepareInterval,prepareArrange:prepareArrange, prepare:prepare, applyPlan:applyPlan, report:report, environment:environment,
+    return {readContext:readContext,smartMode:smartMode,selectionHints:selectionHints,selectedLayers:selectedLayers,inspectGap:inspectGap,prepareGap:prepareGap,prepareInterval:prepareInterval,prepareArrange:prepareArrange, prepare:prepare, applyPlan:applyPlan, report:report, environment:environment,
         offsetOptions:offsetOptions, readSelectedKeyLabels:readSelectedKeyLabels,labelSelectedKeys:labelSelectedKeys, snapshotProperty:snapshotProperty, restoreProperty:restoreProperty, verifyProperty:verifyProperty,
         scanLayer:scanLayer, pathOf:pathOf, resolve:resolve, errorInfo:errorInfo, originalTimes:originalTimes};
 }());
