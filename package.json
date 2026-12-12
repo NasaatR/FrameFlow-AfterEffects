@@ -1,9 +1,9 @@
 {
   "name": "frameflow-ae",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "private": true,
   "description": "Compact CEP timing panel for After Effects 25–27; maintainer tooling only",
-  "scripts": {"build": "node tools/build.cjs", "test": "node tools/check.cjs"},
+  "scripts": {"build": "node tools/build.cjs", "test": "node tools/check.cjs", "test:ui": "node tools/browser-check.cjs && node tools/browser-guard.cjs"},
   "engines": {"node": ">=20"}
 }
 

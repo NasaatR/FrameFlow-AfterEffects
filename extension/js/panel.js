@@ -46,7 +46,7 @@
   }
   function status(text,error,warning){statusRaw=text;syncStatusText();U.toggleClass(dom.statusIcon,'error',!!error);U.toggleClass(dom.statusIcon,'warning',!!warning&&!error);}
   function log(op,detail){history.push(new Date().toISOString()+' '+op+' '+String(detail||'').slice(0,350));if(history.length>40)history.shift();}
-  function reportText(){const d=bridge&&bridge.diagnostics,env=state?state.environment:d&&d.environment,selCount=countSelected(state);return 'FrameFlow '+M.VERSION+' · Astra r2\n'+(isDemo?t('DEMO · AE disconnected\n','ДЕМО · AE не подключён\n'):'')+(env?'AE '+env.ae+' / build '+env.build+'\nOS '+env.os+'\n'+(env.engine?'ExtendScript '+env.engine+'\n':''):t('AE: no confirmed connection\n','AE: нет подтверждённого соединения\n'))+(state?'Comp ID '+state.compId+' / FPS '+Number((1/compFd()).toFixed(3))+' / CTI '+state.time+'\n'+t('Layers: ','Слоёв: ')+state.layers.length+' ('+selCount+' '+t('selected','выделено')+')\n':'')+t('Scope: ','Область: ')+prefs.scope+' / '+t('mode: ','режим: ')+prefs.mode+' / '+t('step: ','шаг: ')+prefs.frames+' / '+t('media: ','исходник: ')+prefs.mediaPolicy+'\n'+t('Defaults: ','Умолчания: ')+(customDefaults?t('custom','пользовательские'):t('factory','заводские'))+(prefs.depth?' / '+t('depth: ','глубина: ')+prefs.depth:'')+(prefs.labelFilter!=='off'?' / '+t('labels: ','метки: ')+prefs.labelFilter+' ['+prefs.labelIds.join(',')+']':'')+(state&&state.markerReference?' / '+t('markers: ','маркеры: ')+state.markerReference.name:'')+'\n'+(d?t('Loader: ','Загрузчик: ')+d.stage+t(' / core: ',' / ядро: ')+(d.hostVersion||t('unconfirmed','не подтверждено'))+'\n':'')+(saveError?t('Storage warning: ','Предупреждение хранилища: ')+D(saveError)+'\n':'')+(recovering()?t('Sync pending. Showing the last confirmed state.\n','Ожидаем AE. Показаны последние подтверждённые данные.\n'):'')+'\n'+D(lastReport)+'\n\n'+t('Recent events:\n','Последние события:\n')+D(history.join('\n'));}
+  function reportText(){const d=bridge&&bridge.diagnostics,env=state?state.environment:d&&d.environment,selCount=countSelected(state);return 'FrameFlow '+M.VERSION+' · Astra r3\n'+(isDemo?t('DEMO · AE disconnected\n','ДЕМО · AE не подключён\n'):'')+(env?'AE '+env.ae+' / build '+env.build+'\nOS '+env.os+'\n'+(env.engine?'ExtendScript '+env.engine+'\n':''):t('AE: no confirmed connection\n','AE: нет подтверждённого соединения\n'))+(state?'Comp ID '+state.compId+' / FPS '+Number((1/compFd()).toFixed(3))+' / CTI '+state.time+'\n'+t('Layers: ','Слоёв: ')+state.layers.length+' ('+selCount+' '+t('selected','выделено')+')\n':'')+t('Scope: ','Область: ')+prefs.scope+' / '+t('mode: ','режим: ')+prefs.mode+' / '+t('step: ','шаг: ')+prefs.frames+' / '+t('media: ','исходник: ')+prefs.mediaPolicy+'\n'+t('Defaults: ','Умолчания: ')+(customDefaults?t('custom','пользовательские'):t('factory','заводские'))+(prefs.depth?' / '+t('depth: ','глубина: ')+prefs.depth:'')+(prefs.labelFilter!=='off'?' / '+t('labels: ','метки: ')+prefs.labelFilter+' ['+prefs.labelIds.join(',')+']':'')+(state&&state.markerReference?' / '+t('markers: ','маркеры: ')+state.markerReference.name:'')+'\n'+(d?t('Loader: ','Загрузчик: ')+d.stage+t(' / core: ',' / ядро: ')+(d.hostVersion||t('unconfirmed','не подтверждено'))+'\n':'')+(saveError?t('Storage warning: ','Предупреждение хранилища: ')+D(saveError)+'\n':'')+(recovering()?t('Sync pending. Showing the last confirmed state.\n','Ожидаем AE. Показаны последние подтверждённые данные.\n'):'')+'\n'+D(lastReport)+'\n\n'+t('Recent events:\n','Последние события:\n')+D(history.join('\n'));}
   function preferenceError(message){saveError=message;status(message,true);const node=$('settings-status');if(node)node.textContent=D(message);}
   function settingsStatus(){
     return D(saveError)||(settingsSaving?t('Saving…','Сохраняем…'):t('Changes save automatically','Изменения сохраняются автоматически'));
@@ -125,7 +125,9 @@
     return copied;
   }
   function change(key,value){try{const next=M.validate(Object.assign({},prefs,{[key]:value})),a=prefs[key],b=next[key],same=Array.isArray(a)&&Array.isArray(b)?a.length===b.length&&a.every((v,i)=>v===b[i]):a===b;if(same){render();return true;}prefs=next;if(appearanceKeys.has(key))applyAppearance();persist();if(key==='quickSteps'||key==='language')renderPresets();render();if(key==='autoRefresh'||key==='poll')schedulePoll();return true;}catch(e){status(e.message,true);return false;}}
-  function applyAppearance(){const style=document.documentElement.style;for(const [key,css,unit]of[['fontSize','font-size','px'],['rowHeight','row','px'],['spacing','gap','px'],['radius','radius','px']])style.setProperty('--'+css,prefs[key]+unit);style.setProperty('--font',prefs.font==='mono'?'"SFMono-Regular",Consolas,monospace':prefs.font==='sans'?'Arial,"Helvetica Neue",sans-serif':'system-ui,-apple-system,"Segoe UI",sans-serif');let light=prefs.theme==='light';if(prefs.theme==='host'&&cepHost){try{const c=JSON.parse(cepHost.getHostEnvironment()).appSkinInfo.panelBackgroundColor.color;light=c.red+c.green+c.blue>420;}catch(e){}}const accent=M.accentFor(prefs.accent,light);style.setProperty('--accent',accent);style.setProperty('--selected','rgba('+[1,3,5].map(n=>parseInt(accent.slice(n,n+2),16)).join(',')+',.13)');document.body.classList.toggle('light',light);document.body.classList.toggle('motion',prefs.motion);document.body.classList.toggle('high-contrast',prefs.contrast==='high');document.documentElement.setAttribute('lang',prefs.language);}
+  function applyAppearance(){const style=document.documentElement.style;
+    style.setProperty('--guard-bg','#ffcf77');style.setProperty('--guard-fg','#372000');
+    for(const [key,css,unit]of[['fontSize','font-size','px'],['rowHeight','row','px'],['spacing','gap','px'],['radius','radius','px']])style.setProperty('--'+css,prefs[key]+unit);style.setProperty('--font',prefs.font==='mono'?'"SFMono-Regular",Consolas,monospace':prefs.font==='sans'?'Arial,"Helvetica Neue",sans-serif':'system-ui,-apple-system,"Segoe UI",sans-serif');let light=prefs.theme==='light';if(prefs.theme==='host'&&cepHost){try{const c=JSON.parse(cepHost.getHostEnvironment()).appSkinInfo.panelBackgroundColor.color;light=c.red+c.green+c.blue>420;}catch(e){}}const accent=M.accentFor(prefs.accent,light);style.setProperty('--accent',accent);style.setProperty('--selected','rgba('+[1,3,5].map(n=>parseInt(accent.slice(n,n+2),16)).join(',')+',.13)');document.body.classList.toggle('light',light);document.body.classList.toggle('motion',prefs.motion);document.body.classList.toggle('high-contrast',prefs.contrast==='high');document.documentElement.setAttribute('lang',prefs.language);}
   function ready(){return !!state&&!busy&&!recovering();}
   function validateState(s){if(!s||s.version!==M.VERSION||typeof s.token!=='string'||!s.environment||!Array.isArray(s.layers)||s.layers.length>2000||!Number.isFinite(s.duration)||s.duration<=0||!Number.isFinite(s.frameDuration)||s.frameDuration<=0||!Number.isFinite(s.time))throw Error(t('Invalid composition state from AE.','Некорректное состояние композиции от AE.'));const ids=new Set();s.layers.forEach(l=>{if(!Number.isInteger(l.id)||ids.has(l.id)||typeof l.name!=='string'||![l.start,l.inPoint,l.outPoint,l.stretch].every(Number.isFinite))throw Error(t('Invalid layer data.','Некорректные данные слоя.'));ids.add(l.id);});}
   function accept(s){
@@ -445,8 +447,8 @@
     const payload=C.build(id,context,{},preview===undefined&&previewArmed&&c.preview==='optional'?true:preview);
     if(c.op==='offset'){
       if(overrides.smart)payload.smart=true;
-      for(const key of ['depth','labelFilter','labelIds','skipLocked','skipDisabled','skipUnsupported','skipProtected'])payload[key]=context[key];
-      if(context.depth!==0)payload.preview=true;
+      for(const key of ['depth','cascade','protectAudio','protectShy','labelFilter','labelIds','skipLocked','skipDisabled','skipUnsupported','skipProtected'])payload[key]=context[key];
+      if(context.depth!==0||context.cascade)payload.preview=true;
       if(context.labelFilter!=='off'&&!context.labelIds.length){showOffsetOptions();return null;}
     }
     return request(payload);
@@ -663,6 +665,33 @@
     const copy=()=>copyToClipboard(field.value,field,copyState,t('Copied','Скопировано'));
     $('copy-report').onclick=copy;$('export-report').onclick=()=>download('FrameFlow-'+M.VERSION+'-report.txt',field.value,null,copyState);if(autoCopy)copy();
   }
+  // AE's standard label IDs. Never use a chrome tone to recolor a layer.
+  const aeLabels=['#929292','#b53838','#e4d84c','#77c1c6','#c895b5','#a9a9ca','#e5b7a3','#b2ca94','#677ed7','#54a76b','#a977d2','#e89238','#876249','#d66ac2','#39b9d1','#bba487','#599879'];
+  function guardPills(p){
+    const g=p.guard,parts=[];
+    if(p.cascade)parts.push(t('Cascade','Каскад'));
+    if(g){
+      if(g.locked)parts.push(t('Locked','Заблокировано')+' '+g.locked);
+      if(g.shy)parts.push('Shy '+g.shy+' · '+(g.protectShy?t('protected','защита'):t('included','в плане')));
+      if(g.audio)parts.push(t('Audio ','Звук ')+g.audio+' · '+(g.protectAudio?t('protected','защита'):t('included','в плане')));
+    }
+    return parts.length?'<div class="guard-pills" role="note">'+parts.map(s=>'<span>'+esc(s)+'</span>').join('')+'</div>':'';
+  }
+  function timeline(p,expanded){
+    // Each source has its own clock. Draw before/after in local seconds on the same axis per row.
+    const tracks=p.targets.filter(x=>x.before&&x.after||x.keySpan).slice(0,expanded?8:1);
+    if(!tracks.length)return '';
+    const legend=t('Top: original. Bottom: planned. Tick: cursor.','Сверху было, снизу станет. Риска — курсор.');
+    return '<div class="mini-timeline" role="img" aria-label="'+legend+'" title="'+legend+'">'+tracks.map(x=>{
+      const a=x.before?[x.before.inPoint,x.before.outPoint,x.after.inPoint,x.after.outPoint]:x.keySpan;
+      const cursor=Number.isFinite(x.cursor)?x.cursor:p.cti;
+      if(![...a,cursor].every(Number.isFinite))return '';
+      const low=Math.min(...a,cursor),span=Math.max(...a,cursor)-low||1;
+      const pos=t=>2+96*(t-low)/span,bar=i=>'<i style="left:'+pos(a[i])+'%;width:'+Math.max(.7,pos(a[i+1])-pos(a[i]))+'%"></i>';
+      const label=x.layerLabel||0,extra=!expanded&&p.counts.changes>1?' +'+(p.counts.changes-1):'';
+      return '<div class="mini-track"><span>'+esc((x.index?'#'+x.index:'CTI')+extra)+'</span><div class="mini-axis" style="--label:'+aeLabels[Number.isInteger(label)&&label>=0&&label<=16?label:0]+'">'+bar(0)+bar(2)+'<b style="left:'+pos(cursor)+'%"></b></div></div>';
+    }).join('')+'</div>';
+  }
   function showPreview(result,retry=null,expanded=false,trigger=null){
     const p=result.preview;
     if(!p){
@@ -731,6 +760,7 @@
       pane.innerHTML='<header class="inline-plan-heading"><strong>'+esc(operation)+'</strong><span>'+esc(summary)+'</span>'+
         '<div class="plan-controls"><button type="button" id="expand-offset-plan" class="icon-button" aria-haspopup="dialog" aria-label="'+expandLabel+'" title="'+expandLabel+'">'+icons('expand')+'</button>'+
         '<button type="button" id="close-offset-plan" class="icon-button" aria-label="'+t('Close plan','Закрыть план')+'">'+icons('close')+'</button></div></header>'+
+        guardPills(p)+timeline(p,false)+
         (p.blocked?'<p class="inline-plan-notice error">'+esc(p.errors[0]||t('Writing blocked','Запись заблокирована'))+'</p>':
           !p.counts.changes?'<p class="inline-plan-notice">'+t('No matching changes','Подходящих изменений нет')+'</p>':'')+
         actions+'<details id="offset-plan-details"><summary>'+t('Details','Подробности')+'</summary><div id="offset-plan-details-body"></div></details>';
@@ -746,7 +776,7 @@
         if(event.target.open&&pane.contains(body)&&!body.innerHTML)body.innerHTML=intro+details()+footnote;
       });
     }else{
-      openDialog(t('Change Plan','План изменений'),intro+details()+actions+footnote);
+      openDialog(t('Change Plan','План изменений'),guardPills(p)+intro+timeline(p,true)+details()+actions+footnote);
       if(expanded&&trigger&&document.contains(trigger))dialogFocus=trigger;
       if(limited)U.attribute($('apply-preview'),'aria-describedby','plan-media-limit');
     }
@@ -884,11 +914,26 @@
   }
   function offsetContext(){
     const active=[];
+    if(prefs.cascade)active.push(t('Cascade','Каскад'));
+    if(state){
+      const selected=state.layers.filter(l=>l.selected);
+      const scope=prefs.scope==='all'||(prefs.scope==='auto'&&!selected.length)?state.layers:selected;
+      const guarded=scope.filter(l=>l.locked||l.audio||l.shy);
+      if(guarded.length)active.unshift(t('Guard · ','Защита · ')+guarded.length);
+      dom.offsetContext.classList.toggle('has-guard',!!guarded.length);
+    }
     if(prefs.depth!==0)active.push(prefs.depth===-1?t('All precomp levels','Все уровни прекомпозиций'):t('Precomp depth ','Глубина прекомпозиций ')+prefs.depth);
     if(prefs.labelFilter!=='off')active.push((prefs.labelFilter==='only'?t('Only labels ','Только метки '):t('Protect labels ','Защита меток '))+(prefs.labelIds.join(', ')||'—'));
     if(prefs.skipLocked||prefs.skipDisabled||prefs.skipUnsupported||prefs.skipProtected)active.push(t('Skip rules on','Правила пропуска'));
     if(state&&state.markerReference)active.push(t('Markers · ','Маркеры · ')+state.markerReference.name);
     return active;
+  }
+  function safetyOptions(){
+    return toggle('cascade',t('Precomp cascade shift','Каскадный сдвиг прекомпозиций'))+
+      '<p class="hint">'+t('Moves nested content once. Current uses all levels for Cascade. Preview required.','Содержимое сдвигается один раз. При выборе «Текущая» каскад охватит все уровни. Сначала откроется план.')+'</p>'+
+      toggle('protectAudio',t('Protect layers with audio','Защитить слои со звуком'))+
+      toggle('protectShy',t('Protect shy layers','Защитить скрытые слои (Shy)'))+
+      '<p class="hint">'+t('Locks are never changed. Check skipped layers before applying.','Блокировки остаются на месте. Перед применением проверьте пропущенные слои.')+'</p>';
   }
   function showOffsetOptions(){
     const compId=state?state.compId:null;
@@ -900,6 +945,7 @@
       '<div class="settings-choice depth-chips" role="group" aria-label="'+t('Include precomps','Включая прекомпозиции')+'">'+depthChips+'</div>'+
       '<button id="inspect-precomps" class="quiet-button">'+t('Inspect hierarchy…','Посмотреть вложения…')+'</button>'+
       '<p class="note">'+t('Editing nested sources always opens a preview.','Изменения во вложениях всегда открываются в плане.')+'</p>'+
+      '<h3>'+t('Cascade & safeguards','Каскад и защита')+'</h3>'+safetyOptions()+
       '<h3>'+t('Skip during offset','Пропускать при сдвиге')+'</h3><div class="settings-grid">'+
       toggle('skipLocked',t('Locked layers','Заблокированные слои'),false)+
       toggle('skipDisabled',t('Disabled layers and properties','Выключенные слои и свойства'),false)+
@@ -909,12 +955,13 @@
       '<p id="offset-labels-heading" class="note">'+t('Select keys in AE to sample their labels.','Выделите ключи в AE, чтобы взять их метки.')+'</p>'+
       '<div class="settings-actions-row"><button id="use-selected-labels" class="secondary-button">'+t('Read selected labels','Взять метки')+'</button>'+
       '<button id="clear-labels" type="button" class="quiet-button">'+t('Clear','Сбросить')+'</button></div>'+
-      '<p id="filter-hint" class="note"></p>'+choice('labelFilter',[['off',t('Off','Выкл.')],['protect',t('Protect','Защитить')],['only',t('Only these','Только эти')]],'offset-labels-heading')+
+      '<p id="filter-hint" class="note"></p><div id="ae-labels" class="label-swatches"></div>'+choice('labelFilter',[['off',t('Off','Выкл.')],['protect',t('Protect','Защитить')],['only',t('Only these','Только эти')]],'offset-labels-heading')+
       '<button id="offset-markers" class="quiet-button">'+t('Marker reference…','Опорные маркеры…')+'</button></details>'+
       '<p id="offset-options-status" class="settings-status" role="status"></p>');
     const body=$('dialog-body'),clearLabels=$('clear-labels');
     function sync(){
       const hasLabels=!!prefs.labelIds.length;
+      $('ae-labels').innerHTML=prefs.labelIds.map(id=>'<span style="background:'+aeLabels[id]+';color:'+(M.contrast(aeLabels[id],'#000000')>4.5?'#000000':'#ffffff')+'">'+id+'</span>').join('');
       $('filter-hint').textContent=hasLabels?t('AE labels · ','Метки AE · ')+prefs.labelIds.join(', '):t('No labels sampled','Метки не выбраны');
       body.querySelectorAll('[data-pref]').forEach(b=>{
         const active=b.dataset.value===prefs.labelFilter;
@@ -931,7 +978,7 @@
     body.querySelectorAll('[data-depth-chip]').forEach(b=>b.onclick=()=>{change('depth',Number(b.dataset.depthChip));sync();});
     clearLabels.onclick=()=>{change('labelFilter','off');change('labelIds',[]);sync();};
     body.querySelectorAll('[data-pref]').forEach(b=>b.onclick=()=>{change('labelFilter',b.dataset.value);sync();});
-    body.querySelectorAll('[data-toggle]').forEach(el=>el.onchange=()=>change(el.dataset.toggle,el.checked));
+    body.querySelectorAll('[data-toggle]').forEach(el=>el.onchange=()=>{if(el.hasAttribute('aria-checked'))el.setAttribute('aria-checked',String(el.checked));change(el.dataset.toggle,el.checked);});
     $('inspect-precomps').onclick=safe(()=>showPrecompHierarchy(compId,true));
     $('use-selected-labels').onclick=safe(async()=>{
       const revision=dialogRevision;
@@ -1133,6 +1180,7 @@
         toggle('compMarkers',t('Move composition markers','Переносить маркеры композиции'))+
         label(t('When source handles run out','Если закончились кадры исходника'),choice('mediaPolicy',[['skip',t('Use available frames','Взять доступные кадры')],['stop',t('Cancel all','Отменить всё')]],'lbl-media-policy'),'lbl-media-policy')+
         '<button id="open-offset-options" class="secondary-button">'+t('Shift filters and precomps…','Фильтры и прекомпозиции…')+'</button>')+
+      section(t('Cascade & safeguards','Каскад и защита'),safetyOptions())+
       section(t('After Effects sync','Связь с After Effects'),
         toggle('autoRefresh',t('Check while idle','Проверять в фоне'))+
         range('poll',t('Idle check interval','Интервал проверки'),'ms')+
@@ -1147,7 +1195,9 @@
         '<textarea id="appearance-json" class="appearance-json" aria-label="'+t('Appearance JSON','Внешний вид в JSON')+'" aria-describedby="copy-appearance-status" placeholder="'+t('Paste copied appearance JSON here','Вставьте скопированный JSON внешнего вида')+'" readonly hidden></textarea>'+
         '<p id="appearance-paste-preview" class="settings-status paste-preview" role="status" hidden></p>'+
         '<button id="apply-appearance-json" class="secondary-button" hidden>'+t('Apply pasted appearance','Применить вставленный вид')+'</button><p id="copy-appearance-status" class="settings-status" role="status"></p>')+
-      section(t('Settings backup & defaults','Копия настроек и умолчания'),
+      section(t('Settings backup & defaults','Снимок настроек и сброс'),
+        '<button id="import-clipboard" class="secondary-button">'+t('Import snapshot from clipboard','Применить снимок из буфера')+'</button>'+
+        '<p class="hint">'+t('Applies a copied settings snapshot. Your saved defaults stay unchanged.','Применяет скопированные настройки. Сохранённые значения по умолчанию не изменятся.')+'</p>'+
         '<div class="settings-choice"><button id="copy-settings">'+t('Copy settings','Скопировать всё')+'</button><button id="paste-settings">'+t('Paste settings','Вставить всё')+'</button><button id="export-settings">'+t('Export JSON','Экспорт JSON')+'</button><button id="import-settings">'+t('Import JSON','Импорт JSON')+'</button></div>'+
         '<div id="paste-settings-mode" class="settings-choice paste-mode" role="group" aria-label="'+t('Paste import mode','Режим применения снимка')+'" hidden><button type="button" data-paste-mode="merge" aria-pressed="false">'+t('Merge changed','Дополнить (Merge)')+'</button><button type="button" data-paste-mode="replace" aria-pressed="true">'+t('Replace all','Заменить всё')+'</button></div>'+
         '<textarea id="settings-json" class="appearance-json" aria-label="'+t('Settings JSON','Настройки в JSON')+'" aria-describedby="copy-settings-status" placeholder="'+t('Paste copied FrameFlow settings JSON here','Вставьте скопированный JSON настроек FrameFlow')+'" readonly hidden></textarea>'+
@@ -1478,6 +1528,28 @@
       if(raw.length>20000)throw Error(t('Settings file exceeds 20 KB.','Файл настроек превышает 20 КБ.'));
       return M.parseImportedSettings(JSON.parse(raw),{appearanceOnly:false,base:prefs,mode:pasteModePinned?pasteSettingsMode:undefined});
     };
+    $('import-clipboard').onclick=safe(async()=>{
+      const rev=dialogRevision,base=prefs,button=$('import-clipboard');
+      button.disabled=true;
+      try{
+        const raw=await navigator.clipboard.readText();
+        if(rev!==dialogRevision)return;
+        if(base!==prefs)throw Error(t('Settings changed. Retry import.','Настройки изменились. Повторите импорт.'));
+        if(raw.length>20000)throw Error(t('Settings file exceeds 20 KB.','Файл настроек превышает 20 КБ.'));
+        const value=JSON.parse(raw);
+        if(!value||value.type!=='FrameFlow settings'||value.version!==4)throw Error(t('Copy a FrameFlow settings snapshot first.','Сначала скопируйте снимок настроек FrameFlow.'));
+        const parsed=M.parseImportedSettings(value,{base:prefs});
+        commitImportedParsed(parsed);
+        showSettings('data','import-clipboard');
+        U.text($('copy-settings-status'),t('Snapshot applied','Снимок применён'));
+      }catch(error){
+        if(rev!==dialogRevision)return;
+        const field=$('settings-json');
+        if(field.hidden||field.readOnly)$('paste-settings').click();
+        U.text($('copy-settings-status'),t('Paste a valid settings snapshot below.','Вставьте корректный снимок настроек ниже.'));
+        field.focus();
+      }finally{button.disabled=false;}
+    });
     $('apply-settings-json').onclick=()=>{
       try{
         const parsed=readPastedSettings();

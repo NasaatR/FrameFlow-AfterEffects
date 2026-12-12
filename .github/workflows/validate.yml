@@ -28,7 +28,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/frameflow-browser" --ignore-scripts --no-audit --no-fund playwright@1.62.1
           node "$RUNNER_TEMP/frameflow-browser/node_modules/playwright/cli.js" install --with-deps chromium
       - name: Check browser layout and interactions
-        run: NODE_PATH="$RUNNER_TEMP/frameflow-browser/node_modules" node tools/browser-check.cjs
+        run: NODE_PATH="$RUNNER_TEMP/frameflow-browser/node_modules" npm run test:ui
       - name: Check source and build verified ZIP
         run: python3 tools/package.py --output-dir artifacts
       - name: Check generated source is current

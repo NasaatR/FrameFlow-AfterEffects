@@ -1368,7 +1368,10 @@ test('Selected scope re-reads after an in-flight pre-click poll that saw zero se
   const f=hostScene();
   f.comp.layer(1).selected=false;f.comp.layer(2).selected=false;
   let holdRead=false,release=null,reads=0;
-  const h=harness(f,{fresh:true,transport(script,cb){
+  // Focus starts the exact background read under test. Isolate that read from
+  // the periodic timer so a slow runner cannot insert an unrelated fourth RPC.
+  const savedPreferences={...require('../extension/js/model.js').defaults,autoRefresh:false};
+  const h=harness(f,{fresh:true,savedPreferences,transport(script,cb){
     const isRead=script.includes(encodeURIComponent('"op":"read"'));
     if(isRead)reads++;
     const out=vm.runInContext(script,f.ctx);
@@ -1381,6 +1384,7 @@ test('Selected scope re-reads after an in-flight pre-click poll that saw zero se
     await new Promise(r=>setTimeout(r,200));
     holdRead=true;h.focus();
     await h.until(()=>!!release);
+    assert.equal(reads,2);
     // User selects Layer 2 in AE AFTER the background poll captured zero selection, then clicks After +12
     f.comp.layer(2).selected=true;
     h.$('after-plus').click();
@@ -1392,7 +1396,7 @@ test('Selected scope re-reads after an in-flight pre-click poll that saw zero se
   } finally {h.dispose();}
 });
 
-// Astra r2. Keep the visual hint independent from both the mode and the live edit.
+// Astra r3. Keep the visual hint independent from both the mode and the live edit.
 const round2Fixture=()=>require('./host-fixture.cjs').fixture();
 const eventOn=(h,event,data={})=>{for(const fn of h.listeners.get(event)||[])fn(data);};
 test('All four shift buttons expose a hint without changing preferences, markup or sending an edit',async()=>{

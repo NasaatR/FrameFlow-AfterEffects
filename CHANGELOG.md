@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.0
+
+Optional cascade with fixed source clock, guarded live shift review, local timing strips, clipboard import and bilingual workflow settings.
+
 ## 2.6.0 · Astra r2
 
 - Hover or focus a shift arrow to discover Smart Shift. Hold Alt or Option to highlight the four arrows. An optional composition indicator distinguishes selected keys from Layers + Keys.

@@ -1,6 +1,6 @@
 (function(root) {
   'use strict';
-  const VERSION='2.6.0';
+  const VERSION='2.7.0';
   function uri(value) {return encodeURIComponent(value).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());}
   function encode(request) {return '$.global.FrameFlowCEP.dispatch("'+uri(JSON.stringify(request))+'")';}
   function problem(message,code,stage,op) {const e=Error(message);e.code=code;e.stage=stage;e.operation=op;return e;}
@@ -81,7 +81,7 @@
       '}',
       'try {',
       'h=$.global.FrameFlowCEP;',
-      'if (!h || h.version!==expected || h.revision!=="astra-r2" || typeof h.dispatch!=="function") {',
+      'if (!h || h.version!==expected || h.revision!=="astra-r3" || typeof h.dispatch!=="function") {',
       'stage="file"; fp=decodeURIComponent("'+uri(path+'/jsx/host.jsx')+'"); f=new File(typeof File.encode==="function"?File.encode(fp):fp); f.encoding="UTF-8";',
       'if (!f.exists) throw new Error("Host file missing: host.jsx");',
       'stage="load"; $.evalFile(f); h=$.global.FrameFlowCEP;',
@@ -90,7 +90,7 @@
       'if (h.version!==expected) return reply(false,"Host version mismatch: expected "+expected+", received "+String(h.version||"unknown"));',
       'if (typeof h.dispatch!=="function") return reply(false,"Host dispatch is not a function");',
       '}',
-      'if (h.revision!=="astra-r2") return reply(false,"Install the matching FrameFlow Astra host file.");',
+      'if (h.revision!=="astra-r3") return reply(false,"Install the matching FrameFlow Astra host file.");',
       'stage="ready"; return reply(true);',
       '} catch (e) { return reply(false,e.message||e,e); }',
       '}())'

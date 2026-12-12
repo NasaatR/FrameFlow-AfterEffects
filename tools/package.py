@@ -87,7 +87,7 @@ def main():
     source_hashes = {p.relative_to(ROOT).as_posix(): digest(p.read_bytes()) for p in selected
                      if p.name not in {'CHECKSUMS.sha256', 'VERIFICATION.json'}}
     browser_path = Path(os.environ.get('FRAMEFLOW_BROWSER_RESULT', str(ROOT / 'artifacts/browser-result.json')))
-    browser_evidence = 'not_run for this build'
+    browser_evidence = guard_evidence = 'not_run for this build'
     if browser_path.is_file():
         browser_evidence = json.loads(browser_path.read_text(encoding='utf-8'))
         assert browser_evidence['status'] == 'pass'
@@ -95,6 +95,13 @@ def main():
         assert browser_evidence['sourceHashes']
         for relative, expected in browser_evidence['sourceHashes'].items():
             assert digest((ROOT / relative).read_bytes()) == expected, 'Stale browser evidence: ' + relative
+        guard_path = browser_path.with_name('browser-guard.json')
+        guard_evidence = json.loads(guard_path.read_text(encoding='utf-8'))
+        assert guard_evidence['status'] == 'pass' and guard_evidence['version'] == version
+        assert guard_evidence['passed'] == len(guard_evidence['checks']) > 0 and not guard_evidence['failed']
+        assert 'tools/browser-guard.cjs' in guard_evidence['sourceHashes']
+        for relative, expected in guard_evidence['sourceHashes'].items():
+            assert digest((ROOT / relative).read_bytes()) == expected, 'Stale guard evidence: ' + relative
     report = {
         'product': 'FrameFlow AE', 'version': version,
         'checkedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -109,7 +116,8 @@ def main():
             'actualAE_CEP': 'not_run: no actual AE connection',
             'actualClipboard': 'not_run: DOM/API simulations only',
             'actualWindowsMacOSInstallers': 'not_run: source and shell syntax only',
-            'realBrowserLayout': browser_evidence, 'review': 'self-review only'
+            'realBrowserLayout': browser_evidence, 'realBrowserGuard': guard_evidence,
+            'review': 'self-review only'
         },
         'sourceFiles': source_hashes
     }

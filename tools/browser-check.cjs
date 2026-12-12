@@ -41,6 +41,13 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
     await page.setViewportSize({width:360,height:290});
     await check('20 frame edits retain segmented button nodes and avoid global style/HTML mutations',async()=>{const observed=await page.evaluate(async()=>{let styles=0,html=0;const scope=document.querySelector('#scope button'),mode=document.querySelector('#mode button'),a=new MutationObserver(records=>styles+=records.length),b=new MutationObserver(records=>html+=records.length);a.observe(document.documentElement,{attributes:true,attributeFilter:['style']});for(const id of ['scope','mode'])b.observe(document.getElementById(id),{childList:true,subtree:true});const slider=document.getElementById('frame-slider');for(let n=13;n<=32;n++){slider.value=String(n);slider.dispatchEvent(new Event('input',{bubbles:true}));}await new Promise(requestAnimationFrame);a.disconnect();b.disconnect();return {styles,html,same:scope===document.querySelector('#scope button')&&mode===document.querySelector('#mode button'),step:document.querySelector('#after-plus .step-value').textContent};});assert.deepEqual(observed,{styles:0,html:0,same:true,step:'32'});await page.locator('#frames').fill('12');});
     await preview('after-plus');await page.waitForSelector('#apply-preview');await screenshot(page,'plan-dark');
+    await check('Timeline plots native label, before and after without writing',async()=>{
+      const bars=page.locator('.mini-axis i');
+      assert.equal(await bars.count(),2);
+      assert.equal(await bars.nth(1).evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(103, 126, 215)');
+      assert.notEqual(await bars.first().getAttribute('style'),await bars.nth(1).getAttribute('style'));
+      assert.equal(host.groups(),0);
+    });
     await check('preview is read-only and Apply executes the captured plan once',async()=>{assert.equal(host.groups(),0);assert.equal(await page.locator('#overlay').isHidden(),true);assert.equal(await page.locator('#offset-plan-details-body .plan-target').count(),0);await page.locator('#offset-plan-details summary').click();await page.waitForSelector('#offset-plan-details-body .plan-target');assert.equal(await page.locator('#apply-preview').isEnabled(),true);await page.locator('#apply-preview').click();await page.waitForFunction(()=>document.getElementById('overlay').hidden&&document.getElementById('status').textContent.includes('Done'));assert.equal(host.groups(),1);assert.equal(host.comp.items[1].inPoint,6.5);});
     await preview('after-plus');await page.waitForSelector('#apply-preview');host.comp.time=9;
     await check('changed AE cursor rejects the captured plan without writing',async()=>{await page.locator('#apply-preview').click();await page.waitForFunction(()=>/expired|changed/i.test(document.getElementById('status').textContent));assert.equal(host.groups(),1);});host.comp.time=4;await page.locator('#preview-plan').click();
@@ -541,6 +548,11 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
           if(!el.getClientRects().length)continue;
           const style=getComputedStyle(el);
           for(const key of ['color','backgroundColor','borderLeftColor','outlineColor','fill','stroke','accentColor']){
+            if(key==='backgroundColor'&&el.matches('.mini-axis i + i')){
+              const color=style[key];
+              if(!/^rgb\(\d+, \d+, \d+\)$/.test(color))errors.push(['Missing layer label',color]);
+              continue;
+            }
             const m=/^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(style[key]);
             if(m&&(m[1]!==m[2]||m[2]!==m[3]))errors.push([el.id||el.className,key,style[key]]);
           }

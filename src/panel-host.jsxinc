@@ -1,6 +1,6 @@
 /* FrameFlow CEP host. Data-only RPC; no eval, command IDs, network or file writes. */
 var FFCEP = (function () {
-    var VERSION = "2.6.0", serial = 0, session = String(new Date().getTime()) + "-" + String(Math.random());
+    var VERSION = "2.7.0", serial = 0, session = String(new Date().getTime()) + "-" + String(Math.random());
     var saved = null, recent = [], busy = false, prepared = null, planSerial = 0;
     function fail(message) { throw new Error(message); }
     function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -116,7 +116,7 @@ var FFCEP = (function () {
             m = {id:l.id, index:i, name:l.name, kind:typeOfLayer(l), start:l.startTime, inPoint:l.inPoint, outPoint:l.outPoint,
                 stretch:l.stretch, locked:l.locked, selected:l.selected, enabled:l.enabled, label:l.label,
                 parentId:l.parent ? l.parent.id : null, remap:l.timeRemapEnabled === true,
-                matte:l.hasTrackMatte === true || l.isTrackMatte === true, audio:l.hasAudio === true,
+                matte:l.hasTrackMatte === true || l.isTrackMatte === true, audio:l.hasAudio === true, shy:l.shy === true, audioEnabled:l.audioEnabled === true,
                 sourceId:source ? source.id : null, sourceDuration:source ? source.duration : null,
                 still:source && source.mainSource ? source.mainSource.isStill === true : false};
             layers.push(m);
@@ -292,6 +292,11 @@ var FFCEP = (function () {
             for (j = 0; j < entry.times.length; j++) {
                 d = entry.times[j] - entry.snapshot.keys[j].time;
                 if (Math.abs(d) < item.frameDuration * 0.000001) continue;
+                if (!item.keySpan) item.keySpan = [entry.snapshot.keys[j].time,entry.snapshot.keys[j].time,entry.times[j],entry.times[j]];
+                item.keySpan[0] = Math.min(item.keySpan[0],entry.snapshot.keys[j].time);
+                item.keySpan[1] = Math.max(item.keySpan[1],entry.snapshot.keys[j].time);
+                item.keySpan[2] = Math.min(item.keySpan[2],entry.times[j]);
+                item.keySpan[3] = Math.max(item.keySpan[3],entry.times[j]);
                 if (typeof item.minKeyDelta === "undefined" || d < item.minKeyDelta) item.minKeyDelta = d;
                 if (typeof item.maxKeyDelta === "undefined" || d > item.maxKeyDelta) item.maxKeyDelta = d;
             }
@@ -320,7 +325,14 @@ var FFCEP = (function () {
                     if (last && typeof last.axis === "number") item.axes.push(last.axis);
                 }
             }
-            if (r.markerBinding && item.keys) keyDeltas(item,change);
+            item.layerLabel = change.layer ? change.layer.label : 0;
+            item.cursor = c.cti;
+            if (plan.nestedGraph) {
+                for (var ni = 0; ni < plan.nestedGraph.length; ni++) {
+                    if (plan.nestedGraph[ni].comp === owner) { item.cursor = plan.nestedGraph[ni].context.cti; break; }
+                }
+            }
+            if (item.keys) keyDeltas(item,change);
             if (change.kind === "property" && change.path && change.path.length) {
                 var lastStep = change.path[change.path.length-1];
                 if (typeof lastStep.axis === "number") item.axis = lastStep.axis;
@@ -335,7 +347,7 @@ var FFCEP = (function () {
             frameDuration:c.frameDuration,displayStart:plan.comp.displayStartTime,blocked:plan.errors.length > 0,
             counts:{layers:layers,keys:keys,properties:properties,changes:plan.changes.length,skipped:plan.skips.length,
                 outsideComposition:outside,conflictLayers:plan.conflictLayers || 0,protectedSkipped:plan.protectedSkipped || 0,mediaClamped:plan.mediaClamped || 0,mediaSkipped:plan.mediaLimits ? plan.mediaLimits.length : 0,errors:plan.errors.length,keptCrossing:plan.keptCrossing ? plan.keptCrossing.length : 0},targets:targets,
-            markerReference:r.markerBinding || null,nestedSources:plan.nestedSources || [],targetsOmitted:Math.max(0,plan.changes.length-targets.length),skips:plan.skips.slice(0,40),errors:plan.errors.slice(0,20),
+            guard:plan.guard || null,cascade:r.cascade === true,markerReference:r.markerBinding || null,nestedSources:plan.nestedSources || [],targetsOmitted:Math.max(0,plan.changes.length-targets.length),skips:plan.skips.slice(0,40),errors:plan.errors.slice(0,20),
             skipsOmitted:Math.max(0,plan.skips.length-40),gap:r.operation === "closeGap" ? {start:r.gap.start,end:r.gap.end} : null,
             interval:r.interval || null,keptTargets:plan.keptCrossing ? plan.keptCrossing.slice(0,100) : []};
     }
@@ -477,6 +489,6 @@ var FFCEP = (function () {
             output = stringify(output); recent.push({id:request.id, raw:raw, output:output}); if (recent.length > 16) recent.shift(); return output;
         } catch (outer) { return stringify(localized({id:request && typeof request.id === "string" ? request.id.slice(0,100) : null, ok:false, error:FFHost.errorInfo(outer)},request && request.language === "en" ? "en" : "ru")); }
     }
-    return {dispatch:dispatch, version:VERSION, revision:"astra-r2"};
+    return {dispatch:dispatch, version:VERSION, revision:"astra-r3"};
 }());
 

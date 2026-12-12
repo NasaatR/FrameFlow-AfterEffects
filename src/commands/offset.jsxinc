@@ -1,7 +1,7 @@
 /* Plan-only handler; included inside the private CEP dispatcher at build time. */
 registerPlan("offset", function (c,r) {
     var request, plan, smartSelection = null;
-    schema(r, "|op||token||ids||scope||deltaFrames||mode||frames||region||direction||compMarkers||mediaPolicy||preview||depth||labelIds||labelFilter||skipLocked||skipDisabled||skipUnsupported||skipProtected||skipKeyConflicts||live||smart||cursorToken|");
+    schema(r, "|op||token||ids||scope||deltaFrames||mode||frames||region||direction||compMarkers||mediaPolicy||preview||depth||labelIds||labelFilter||skipLocked||skipDisabled||skipUnsupported||skipProtected||skipKeyConflicts||live||smart||cascade||protectAudio||protectShy||cursorToken|");
     if (r.mode === "edges") r.mode = "offset"; // legacy panel requests
     if (own(r,"cursorToken") && r.cursorToken !== r.token+"@"+String(c.time)) fail("Composition changed. Reopen this action.");
     if (!FFCore.validMode(r.mode)) fail("Режим не распознан."); FFCore.parseFrames(String(r.frames));
@@ -14,7 +14,7 @@ registerPlan("offset", function (c,r) {
     }
     request.mode = r.mode;
     if (own(r,"smart") && bool(r.smart)) {
-        if (r.preview) smartSelection = [];
+        smartSelection = [];
         request.mode = FFHost.smartMode(c,request,smartSelection);
     }
     request.region = r.region; request.direction = r.direction;
@@ -29,8 +29,29 @@ registerPlan("offset", function (c,r) {
         request.compMarkers = false;
         request.depth = 0;
     }
+    request.cascade = own(r,"cascade") && bool(r.cascade) && request.mode !== "selectedKeys";
+    request.protectAudio = !own(r,"protectAudio") || bool(r.protectAudio);
+    request.protectShy = !own(r,"protectShy") || bool(r.protectShy);
+    if (request.cascade) {
+        if (!r.preview) fail("Cascade requires a preview.");
+        if (!request.depth) request.depth = -1;
+    }
     FFMarkerReference.attach(c,request,r.preview);
+    if (request.cascade && request.markerTimes) fail("Clear the marker reference before using Cascade.");
     plan = request.depth ? FFNestedOffset.prepare(c,request) : FFHost.prepare(request);
+    // A skip or an opt-in to move sound must be acknowledged against this exact scene.
+    var scan = plan.nestedGraph || [{layers:FFHost.selectedLayers(c,request.scope,request.layerIds)}];
+    var i, j, l, guard = {locked:0,shy:0,audio:0,protectAudio:request.protectAudio,protectShy:request.protectShy};
+    for (i = 0; i < scan.length; i++) {
+        for (j = 0; j < scan[i].layers.length; j++) {
+            l = scan[i].layers[j];
+            if (l.locked) guard.locked++;
+            if (l.shy) guard.shy++;
+            if (l.hasAudio) guard.audio++;
+        }
+    }
+    plan.guard = guard;
+    if (guard.audio || guard.shy || (guard.locked && (r.live || own(r,"protectAudio")))) r.preview = true;
     if (smartSelection) plan.smartSelection = smartSelection;
     return plan;
 }, true);

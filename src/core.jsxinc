@@ -246,9 +246,9 @@ var FFCore = (function () {
         parseFavorites:favorites, defaults:defaults, parseSettings:parseSettings, encodeSettings:encodeSettings};
 }());
 
-/* FrameFlow AE 2.6.0. AE adapter; native values never pass through JSON. */
+/* FrameFlow AE 2.7.0. AE adapter; native values never pass through JSON. */
 var FFHost = (function () {
-    var VERSION = "2.6.0";
+    var VERSION = "2.7.0";
     var LIMITS = {properties:20000, keys:50000, reportLines:300, textCharacters:2000};
     var ROOTS = ["ADBE Transform Group", "ADBE Mask Parade", "ADBE Effect Parade", "ADBE MTrackers",
         "ADBE Audio Group", "ADBE Text Properties", "ADBE Root Vectors Group", "ADBE Layer Styles",
@@ -565,6 +565,8 @@ var FFHost = (function () {
         plan.skips.push(subject ? subject+": "+reason : reason);
     }
     function excludedLayer(layer, request) {
+        if (request.protectAudio && layer.hasAudio) return "Audio guard";
+        if (request.protectShy && layer.shy) return "Shy guard";
         if (request.skipLocked && layer.locked) return "Excluded locked layer";
         if (request.skipDisabled && layer.enabled === false) return "Excluded disabled layer";
         return "";
@@ -1095,13 +1097,13 @@ var FFHost = (function () {
         if (interval && request.operation === "removeTime") context.cti = request.interval.end;
         function addCount(n) { count += n; if (count > LIMITS.keys) throw new Error("Более 50000 ключей: сузьте область."); }
         function relevant(prop) {
-            return regionHasKeys(prop,request.region,context.cti);
+            return regionHasKeys(prop,keyRequest.region,context.cti);
         }
         function partial(prop,path) {
             var snap = snapshotProperty(prop), info;
             addCount(snap.keys.length);
             if (snap.marker) for (var m = 0; m < snap.keys.length; m++) {
-                if (snap.keys[m].value.protectedRegion && FFCore.inRegion(snap.keys[m].time,{region:request.region,cti:context.cti})) throw new Error("Protected Region: перенос этой части слоя пропущен");
+                if (snap.keys[m].value.protectedRegion && FFCore.inRegion(snap.keys[m].time,{region:keyRequest.region,cti:context.cti})) throw new Error("Protected Region: перенос этой части слоя пропущен");
             }
             info = FFCore.keyPlan(snap.keys,context,keyRequest,false,snap.marker);
             if (info.error) throw keyPlanError(plan,info,snap.keys,layer,path);
@@ -1132,11 +1134,20 @@ var FFHost = (function () {
             clamped = false;
             keyRequest = request;
             // Only a traversed precomp instance or an explicit property policy may use keys alone.
-            if (request.nestedInstances && request.nestedInstances["l"+layer.id]) {
+            var windowShift = request.nestedInstances && request.nestedInstances["l"+layer.id] === "window";
+            if (!windowShift && request.nestedInstances && request.nestedInstances["l"+layer.id]) {
                 if (request.mode === "layers") continue;
                 keysOnly = true;
             }
-            if (keysOnly) {
+            if (windowShift) {
+                lp = FFCore.wholeLayerPlan({start:0,inPoint:layer.inPoint,outPoint:layer.outPoint,locked:layer.locked},
+                    context,{region:"all",direction:request.direction,frames:request.frames,deltaSeconds:request.deltaSeconds});
+                if (!lp.skip) {
+                    lp.kind = "edge"; lp.start = layer.startTime;
+                    keyRequest = {region:"all",direction:request.direction,deltaSeconds:lp.delta,frames:request.frames,
+                        labelFilter:request.labelFilter,labelIds:request.labelIds};
+                }
+            } else if (keysOnly) {
                 lp = layer.locked ? {skip:"Locked layer"} : {kind:"keys"};
             } else if (request.layerDeltas) {
                 var layerDelta = request.layerDeltas["k"+layer.id];
@@ -1157,7 +1168,7 @@ var FFHost = (function () {
                 }
                 var mediaLimit = mediaBoundaryLimit(layer,lp,context.frameDuration * 0.000001);
                 if (mediaLimit) {
-                    clamped = limitEdge(layer,lp,mediaLimit,request,context);
+                    clamped = !windowShift && limitEdge(layer,lp,mediaLimit,request,context);
                     if (!clamped) {
                         plan.mediaLimits.push(mediaLimit); plan.skips.push(labelFor(layer,[])+": "+mediaLimit.message); continue;
                     }
@@ -1168,6 +1179,7 @@ var FFHost = (function () {
             var entries = [], failed = "", moved = 0;
             try {
                 props = props || scanLayer(layer);
+                if (windowShift && nativeExclusion(layer,props,request)) throw new Error("Cascade cannot exclude keys on the precomp window.");
                 if (lp.kind === "layer" && policyActive(request)) {
                     policy = nativeExclusion(layer,props,request);
                     if (policy) {
@@ -1226,6 +1238,7 @@ var FFHost = (function () {
             plan.changes.push({kind:lp.kind,layer:layer,clamped:clamped,before:{start:layer.startTime,inPoint:layer.inPoint,outPoint:layer.outPoint},
                 after:{start:lp.start,inPoint:lp.inPoint,outPoint:lp.outPoint},properties:entries,delta:lp.delta,moved:moved,label:labelFor(layer,[]),intervalSignature:interval || request.layerDeltas ? intervalSignature(layer,props) : null});
         }
+        keyRequest = request;
         if (request.compMarkers && comp.markerProperty && comp.markerProperty.numKeys && (interval || relevant(comp.markerProperty))) {
             layer = null; keyRequest = request;
             try {

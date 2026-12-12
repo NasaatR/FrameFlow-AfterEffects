@@ -1,11 +1,22 @@
-# FrameFlow AE 2.6.0
+# FrameFlow AE 2.7.0
+
+## 2.7 · Cascade and safeguards
+
+Open Settings → Workflow → Cascade & safeguards. Cascade is off by default. With Cascade on, Current follows all levels. Choose Direct or a depth limit in Shift options to stop earlier. The four Before/After commands always preview a cascade. For whole instances, the source clock stays fixed and both trim edges move. A positive Stretch scales cursor and offset into the source. Crossing instances follow the original nested-offset rules. Selected Keys and Smart Shift on selected keys remain local. Clear any marker reference first.
+
+A gray range above the layer color shows the original timing. The lower range shows the plan. The tick marks the local cursor. The compact view shows the first change and count, the expanded view up to eight, with exact rows below. Labels use AE standard colors by number. User-customized AE palettes are not read.
+
+Audio (including video with sound) and Shy are protected by default. A guard badge opens Shift options. A mixed shift asks you to review skipped layers. Turn off the relevant protection to include those layers after preview. Locked layers are never unlocked. Explicit Skip locked allows a reviewed exclusion. A cascade through a guarded source, with inconsistent shared instances or insufficient handles, stops before writing. Review the report and inspect the scene before retrying after any recovery warning.
+
+Settings → Data copies and applies a FrameFlow v4 settings snapshot in one click with clipboard access. Manual paste, merge, JSON files and saved defaults remain available. Double-click a slider to restore your saved default.
+
 
 [![Validate and package FrameFlow](https://github.com/NasaatR/FrameFlow-AfterEffects/actions/workflows/validate.yml/badge.svg)](https://github.com/NasaatR/FrameFlow-AfterEffects/actions/workflows/validate.yml)
-![Version](https://img.shields.io/badge/version-2.6.0-171717)
+![Version](https://img.shields.io/badge/version-2.7.0-171717)
 ![Target](https://img.shields.io/badge/After%20Effects-25.x%E2%80%9327.x%20%C2%B7%20CEP%2012-292929)
 ![UI](https://img.shields.io/badge/UI-Monochrome%20R%3DG%3DB%20%C2%B7%20WCAG%202.2%20AA-292929)
 
-Compact CEP 12 timeline command panel for Adobe After Effects 25.x–27.x. This tree includes [Astra r2](ASTRA_CHANGES_R2.md) for FrameFlow 2.6.0. The AE menu shows **FrameFlow 2.6**.
+Compact CEP 12 timeline command panel for Adobe After Effects 25.x–27.x. This is the complete Astra r3 tree. The AE menu shows **FrameFlow 2.7**. The [previous release notes](ASTRA_CHANGES_R2.md) are historical.
 
 **[Инструкция на русском](README_RU.md)** · **[Interactive Browser Demo](PREVIEW.html)** · [Changelog](CHANGELOG.md) · [Handoff & Architecture](HANDOFF.md) · [KBar Setup](docs/KBAR.md)
 
@@ -16,7 +27,7 @@ FrameFlow keeps the native After Effects timeline as the single source of truth 
 ## Interactive Preview & Visual Verification
 
 - [PREVIEW.html](PREVIEW.html) runs a standalone, read-only demo of the real panel UI. Try the monochrome themes, the bilingual palette and step expressions.
-- Run `node tools/browser-check.cjs` with Playwright and Chromium to check dock sizes, keyboard navigation, dialogs and contrast. The script writes screenshots to `artifacts/`.
+- Run `npm run test:ui` with Playwright and Chromium to check dock sizes, keyboard navigation, dialogs and contrast. The scripts write screenshots to `artifacts/`.
 
 ## Features
 
@@ -63,11 +74,11 @@ FrameFlow keeps the native After Effects timeline as the single source of truth 
 
 ## Install & Build
 
-**Installing Astra r2**
+**Installing Astra r3**
 
-1. Quit After Effects. Extract `FrameFlow-AfterEffects_r2_input.zip` first. Merge `FrameFlow-AfterEffects_astra_r2.zip` into that same repository root and overwrite matching files. Keep the existing subfolders.
+1. Quit After Effects. Extract the full `FrameFlow_AE_2.7.0.zip` release from the artifacts folder or use this repository root directly.
 2. Run `install/Install-Windows.cmd` or `bash install/Install-macOS.command` (backs up prior versions and enables CEP 12 unsigned panels for the current account).
-3. Open **Window → Extensions (Legacy) → FrameFlow 2.6**. Check **Report** for `2.6.0 · Astra r2`, kernel `2.6.0` and `ready`.
+3. Open **Window → Extensions (Legacy) → FrameFlow 2.7**. Check **Report** for panel and kernel version `2.7.0` and `ready`.
 
 **Local maintainer commands (Node ≥ 20, Python 3)**
 
@@ -76,15 +87,15 @@ node tools/build.cjs                             # Regenerate extension/jsx/host
 node tools/preview.cjs                           # Regenerate the standalone demo
 node tools/check.cjs                             # Host, panel, bridge and behavior tests
 node tools/es3-check.cjs                         # Check all host sources and native scripts
-node tools/browser-check.cjs                     # Playwright with installed Chromium or FRAMEFLOW_CHROMIUM
+npm run test:ui                     # Playwright with installed Chromium or FRAMEFLOW_CHROMIUM
 python3 tools/package.py --output-dir artifacts  # Verify & package release ZIP + checksums
 ```
 
-## Verification for Astra r2
+## Verification for Astra r3
 
 | Layer | Command | Scope & Status |
 | --- | --- | --- |
-| **Source and behavior** | `node tools/check.cjs` | Strict ES3, browser JS syntax and simulated AE, CEP and DOM checks. See [Astra results](ASTRA_CHANGES_R2.md). |
-| **Chromium layout** | `node tools/browser-check.cjs` | 40 checks passed in Chromium with Playwright and a simulated AE connection. |
+| **Source and behavior** | `node tools/check.cjs` | Strict ES3, browser JS syntax and simulated AE, CEP and DOM checks. See [build evidence](VERIFICATION.json). |
+| **Chromium layout** | `npm run test:ui` | Chromium with Playwright and a simulated AE connection. See the realBrowserLayout and realBrowserGuard fields in the build evidence. |
 | **Release package** | `python3 tools/package.py --output-dir artifacts` | Regenerates release checksums and verification metadata for a full build. |
 | **Native After Effects** | [Manual checklist](docs/AE_SMOKE_TEST_RU.md) | Native Undo/Redo, host behavior and OS installation still need testing in AE. |

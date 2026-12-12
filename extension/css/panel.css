@@ -2744,3 +2744,18 @@ body:not(.motion) input[type=range]::-webkit-slider-thumb {
     scroll-behavior: auto !important;
   }
 }
+
+/* The host's label swatches are content. Keep surfaces and borders neutral. */
+.mini-timeline { display:grid; gap:4px; margin:4px 0 6px; font-size:var(--tiny); font-variant-numeric:tabular-nums }
+.mini-track { display:flex; align-items:center; gap:8px; color:var(--muted) }
+.mini-track span { min-width:32px }
+.mini-axis { position:relative; flex:1; height:15px; border-radius:3px; background:var(--bg); overflow:hidden }
+.mini-axis i,.mini-axis b { position:absolute; border-radius:2px }
+.mini-axis i { height:4px; top:2px; min-width:2px; background:var(--muted) }
+.mini-axis i + i { top:9px; background:var(--label); height:5px }
+.mini-axis b { top:0; bottom:0; width:1px; background:var(--text) }
+.guard-pills,.label-swatches { display:flex; flex-wrap:wrap; gap:4px }
+.guard-pills span,.label-swatches span { font-size:var(--tiny); font-weight:600; border-radius:10px; padding:2px 7px; margin:2px 0 }
+.guard-pills span,.offset-context.has-guard { background:var(--guard-bg); color:var(--guard-fg) }
+.settings-card .hint { line-height:1.42; margin-block:3px 7px }
+#import-clipboard { width:100% }

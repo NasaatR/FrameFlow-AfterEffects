@@ -1,12 +1,12 @@
 (function (root) {
   'use strict';
-  const VERSION = '2.6.0';
-  const defaults = {version:4, language:'en', theme:'dark', font:'system', fontSize:12, rowHeight:32, spacing:3, labelWidth:226, radius:6, accent:'#d7d7d7', motion:true, snap:true, autoRefresh:true, poll:1000, frames:12, mode:'offset', scope:'auto', compMarkers:false, mediaPolicy:'skip', depth:0, labelFilter:'off', labelIds:[], skipLocked:false, skipDisabled:false, skipUnsupported:false, skipProtected:false, rememberContext:true, units:'timecode', showKinds:true, contrast:'normal', quickSteps:[1,2,5,10,12,24,48]};
+  const VERSION = '2.7.0';
+  const defaults = {version:4, language:'en', theme:'dark', font:'system', fontSize:12, rowHeight:32, spacing:3, labelWidth:226, radius:6, accent:'#d7d7d7', motion:true, snap:true, autoRefresh:true, poll:1000, frames:12, mode:'offset', scope:'auto', compMarkers:false, mediaPolicy:'skip', depth:0, cascade:false, protectAudio:true, protectShy:true, labelFilter:'off', labelIds:[], skipLocked:false, skipDisabled:false, skipUnsupported:false, skipProtected:false, rememberContext:true, units:'timecode', showKinds:true, contrast:'normal', quickSteps:[1,2,5,10,12,24,48]};
   const sliderRanges = {depth:[0,10], fontSize:[11,16], rowHeight:[30,58], spacing:[0,12], labelWidth:[150,340], radius:[0,12], poll:[1000,5000], frames:[1,120]};
   const ranges = {depth:[-1,1000],fontSize:[8,48], rowHeight:[20,160], spacing:[0,64], labelWidth:[100,800], radius:[0,48], poll:[250,60000], frames:[1,1000000]};
   const choices = {labelFilter:['off','protect','only'],language:['en','ru'],theme:['dark','light','host'],font:['system','sans','mono'],mode:['offset','layers','keys','selectedKeys'],scope:['auto','selected','all'],mediaPolicy:['skip','stop'],units:['timecode','frames'],contrast:['normal','high']};
   const appearanceKeys = ['fontSize','rowHeight','spacing','radius','font','theme','accent','motion','contrast'];
-  const workflowKeys = ['rememberContext','compMarkers','mediaPolicy','autoRefresh','poll','depth','labelFilter','labelIds','skipLocked','skipDisabled','skipUnsupported','skipProtected'];
+  const workflowKeys = ['rememberContext','compMarkers','mediaPolicy','autoRefresh','poll','depth','cascade','protectAudio','protectShy','labelFilter','labelIds','skipLocked','skipDisabled','skipUnsupported','skipProtected'];
   const units = {fontSize:'px', rowHeight:'px', spacing:'px', radius:'px', poll:'ms', frames:'frames'};
   function luminance(hex) { const channels=[1,3,5].map(n=>parseInt(hex.slice(n,n+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)); return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722; }
   function contrast(a,b) { const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
