@@ -34,7 +34,7 @@ test('After -5 from between keys honors both protected labels and inverse labels
     assert.equal(result.movedKeys, 1);
     assert.deepEqual(layer.keys.map(k => k.time), [1, 2, 3].map((t,i) => i === movedIndex ? t - 5/24 : t));
     assert.deepEqual(layer.keys.map(k => k.label), [0,2,7]);
-    assert.equal(layer.outPoint, 6);
+    assert.equal(layer.outPoint, 6-5/24);
   }
 });
 

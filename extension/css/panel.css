@@ -597,8 +597,8 @@ input[type=number]::-webkit-inner-spin-button {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--small);
-  flex: 1 1 70px;
-  min-width: 50px;
+  flex: 1 1 34px;
+  min-width: 26px;
   font-weight: 600;
   color: var(--text);
 }
@@ -608,6 +608,19 @@ input[type=number]::-webkit-inner-spin-button {
   color: var(--muted);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.selection-count {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--tiny);
+  font-variant-numeric: tabular-nums;
+}
+.composition [data-stale=true] {
+  color: var(--muted);
+}
+.motion .composition strong, .motion .selection-count {
+  transition: color .18s ease;
 }
 
 /* Segmented controls */
@@ -687,7 +700,7 @@ input[type=number]::-webkit-inner-spin-button {
 .modes button {
   flex: 1 1 auto;
   max-width: 100%;
-  padding: 2px 5px;
+  padding: 2px 4px;
 }
 
 #scope {
@@ -806,8 +819,6 @@ input[type=number]::-webkit-inner-spin-button {
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   border: 0;
-  border-left: 1px solid var(--border);
-  border-right: 1px solid var(--border);
   border-radius: 0;
   background: transparent;
   padding: 2px 4px;
@@ -893,7 +904,6 @@ input[type=number]::-webkit-inner-spin-button {
   max-width: 100%;
   gap: min(var(--gap), 8px);
   padding-left: 6px;
-  border-left: 1px solid var(--border);
 }
 
 .time-presets .small-button {
@@ -1682,38 +1692,22 @@ label.setting-row:hover {
   padding: 2px 6px;
 }
 
-.label-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
-  gap: 4px;
-  margin: 8px 0;
+.advanced-filters {
+  margin-top: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
 }
-
-.label-grid button {
-  border: 1px solid var(--control-border);
-  background: var(--raised);
-  color: var(--muted);
+.advanced-filters summary {
+  cursor: pointer;
   font-size: var(--small);
-  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
 }
-
-.label-grid button:not(:disabled):hover {
-  color: var(--text);
-  border-color: var(--muted);
+.advanced-filters[open] .settings-choice {
+  margin: 6px 0;
 }
-
-.label-grid button[aria-pressed=true] {
-  color: var(--text);
-  border-color: var(--accent);
-  background: var(--selected);
-  font-weight: 550;
+.advanced-filters .note {
+  overflow-wrap: anywhere;
 }
-
-.label-grid button[aria-pressed=true]:not(:disabled):hover {
-  border-color: var(--accent);
-  background: var(--selected);
-}
-
 /* Settings screen */
 .settings-screen {
   width: 820px;
@@ -2439,6 +2433,49 @@ label.setting-row:hover {
 
 .motion .status-dot.busy {
   animation: pulse .9s ease-in-out infinite;
+}
+
+.motion [data-settings-page]:not([hidden]),
+.motion .tool-actions:not([hidden]),
+.motion .advanced-filters[open] > :not(summary) {
+  animation: slide-down .13s var(--ease-out);
+}
+
+.motion .segment button, .motion .presets button, .motion .settings-nav button {
+  transition: background-color .13s ease, color .13s ease, border-color .13s ease, transform .12s var(--ease-out);
+}
+
+.motion .segment button:not(:disabled):active,
+.motion .presets button:not(:disabled):active {
+  transform: scale(.965);
+}
+
+body:not(.motion) *, body:not(.motion) *::before, body:not(.motion) *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+::selection {
+  color: var(--bg);
+  background: var(--accent);
+}
+
+.settings-card .setting-row + .setting-row {
+  border-top: 1px solid var(--border);
+}
+.settings-nav button[aria-selected=true] {
+  background: var(--raised);
+  color: var(--text);
+  border-color: var(--control-border);
+}
+.settings-screen .dialog-footer {
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 340px) {
+  .modes button { padding: 2px 3px; }
+  .composition { gap: 4px; }
+  #scope button { padding: 2px 5px; }
+  .presets button { padding: 2px 3px; }
 }
 
 /* Spacious vertical rhythm when docked taller than compact 290px */

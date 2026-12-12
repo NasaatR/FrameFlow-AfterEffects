@@ -84,10 +84,10 @@ test('read recovers when AE invalidates a cached project reference and rejects t
   const applied=applyPreview(f,previewMove(f).data.preview);
   assert.equal(applied.ok,true);assert.equal(applied.data.result.ok,true);assert.equal(f.groups(),1);
 });
-test('a failed read discards the preview even when the same composition returns',()=>{
+test('an inactive viewer safely discards preview even if the same composition returns',()=>{
   const f=separated(fixture()),writes=f.writes(),preview=previewMove(f).data.preview,token=f.state().token;
   f.app.project.activeItem=null;
-  assert.equal(f.call({op:'read'}).ok,false);
+  assert.equal(f.call({op:'read'}).data.inactive,true);
   f.app.project.activeItem=f.comp;
   assert.notEqual(f.state().token,token);
   assert.equal(applyPreview(f,preview).ok,false);
@@ -129,15 +129,15 @@ test('English diagnostics preserve artist-authored names and reject unknown lang
 
 for(const region of ['before','after'])for(const preview of [false,true]){
   test('between keys at frame 141: '+region+' -5, preview='+preview,()=>{
-    const f=fixture(),l=f.comp.items[0];f.comp.time=141/24;l.outPoint=15;
+    const f=fixture(),l=f.comp.items[0];f.comp.time=141/24;l.outPoint=15;l.source=null;
     l.keys.forEach((k,i)=>{k.time=[120,144,168][i]/24;});
     const stationary=l.keys[region==='after'?0:2];
     const initial=f.writes(),r=timing(f,{mode:'offset',ids:[l.id],region,direction:-1,frames:5,preview});
-    if(preview){assert.equal(f.writes(),initial);assert.equal(r.data.preview.targets[0].kind,'property');}
+    if(preview){assert.equal(f.writes(),initial);assert.equal(r.data.preview.targets[0].kind,'edge');}
     const applied=preview?applyPreview(f,r.data.preview):r;
     assert.equal(applied.data.result.ok,true);
     assert.deepEqual(l.keys.map(k=>Math.round(k.time*24)),region==='after'?[120,139,163]:[115,144,168]);
-    assert.deepEqual([l.startTime,l.inPoint,l.outPoint],[0,0,15]);
+    assert.deepEqual([l.startTime,l.inPoint,l.outPoint],[0,region==='before'?-5*f.comp.frameDuration:0,region==='after'?15-5/24:15]);
     assert.ok(l.keys.includes(stationary));assert.equal(f.groups(),1);
   });
 }
@@ -148,7 +148,7 @@ test('After -5 moves a later layer and the later keys of a crossing layer in one
   cross.keys.forEach((k,i)=>{k.time=[5,6,7][i];});
   const r=timing(f,{scope:'all',mode:'offset',direction:-1,frames:5});
   assert.equal(r.data.result.ok,true);assert.equal(f.groups(),1);
-  assert.equal(later.startTime,7-5/24);assert.equal(cross.outPoint,12);
+  assert.equal(later.startTime,7-5/24);assert.equal(cross.outPoint,12-5/24);
   assert.deepEqual(cross.keys.map(k=>k.time),[5,6-5/24,7-5/24]);
 });
 
@@ -175,7 +175,7 @@ for(const dimensions of [2,3])test('separated Position axes are found once throu
   f.comp.items=[layer];layer.selectedProperties=[leader,followers[0]];f.comp.time=2.5;
   const r=timing(f,{mode:'offset',frames:5,direction:-1,preview:true});
   assert.equal(r.data.preview.counts.keys,dimensions);assert.equal(r.data.preview.counts.properties,dimensions);
-  assert.deepEqual(r.data.preview.targets.map(t=>t.axis),Array.from({length:dimensions},(_,i)=>i));
+  assert.deepEqual(r.data.preview.targets[0].axes,Array.from({length:dimensions},(_,i)=>i));
   const applied=applyPreview(f,r.data.preview);assert.equal(applied.data.result.ok,true);
   for(const owner of axes)assert.deepEqual(owner.keys.map(k=>k.time),[1,2,3-5/24]);
   assert.ok(lookups>0);assert.equal(f.groups(),1);
@@ -192,12 +192,14 @@ test('properties without Bezier support move with Hold interpolation and retain 
   assert.equal(r.data.result.ok,true);assert.deepEqual(l.keys.map(k=>k.time),[1,2,3-5/24]);assert.equal(l.keys[2].label,7);
 });
 
-for (const region of ['before','after']) test('In/Out + Keys previews and moves the '+region+' edge and only that side’s keys',()=>{
+for (const region of ['before','after']) test('legacy edges alias previews and moves the '+region+' edge and only that side’s keys',()=>{
   const f=fixture(),layer=f.comp.layer(1);
   f.comp.time=2.5;
   const direction=region==='before'?1:-1;
   const request={ids:[layer.id],mode:'edges',frames:6,region,direction};
-  assert.match(timing(f,request).error.message,/requires a preview/);
+  const direct=fixture();direct.comp.time=2.5;
+  assert.equal(timing(direct,request).data.result.ok,true);
+  assert.equal(direct.comp.layer(1)[region==='before'?'inPoint':'outPoint'],region==='before'?0.25:5.75);
   const r=timing(f,{...request,preview:true});
   assert.equal(r.data.preview.blocked,false);
   const change=r.data.preview.targets[0];

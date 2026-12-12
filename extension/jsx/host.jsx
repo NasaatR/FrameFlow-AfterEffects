@@ -1,7 +1,15 @@
 $.global.FrameFlowCEP = (function () {
 /* Shared ES3 diagnostic catalog. Snapshot names and native values are never localized. */
 var FFText = (function () {
-    var pairs = [["Frames: enter a positive whole number.","Кадры: введите положительное целое число."],["Frames: expected 1 to 1000000.","Кадры: допустимо от 1 до 1000000."],["Range: enter a frame number, e.g. 24 or 24.5.","Диапазон: нужен номер кадра, например 24 или 24.5."],["Range: number is outside the allowed limits.","Диапазон: число вне допустимого предела."],["Direction is required","Не задано направление"],["Invalid shift interval","Некорректный интервал сдвига"],["Place the cursor inside the composition","Курсор должен быть внутри композиции"],["There are no layers in this scope","В выбранной области нет слоёв"],["Invalid layer time bounds","У слоя некорректные границы времени"],["The cursor overlaps a layer; there is no empty gap","Курсор находится на слое; пустого промежутка нет"],["There is no next layer inside the composition","После курсора нет следующего слоя внутри композиции"],["There is no gap between the layers","Между слоями нет паузы"],["A layer after the gap is locked","После паузы есть заблокированный слой (Locked)"],["Version","Версия"],["Format","Формат"],["Scope","Область"],["Markers","Маркеры"],["Unknown field","Неизвестное поле"],["Saved panel preferences were not recognized and were preserved. Changes apply to this session.","Сохранённые параметры панели не распознаны и оставлены без изменений. Значения действуют в этой сессии."],["Unknown scope","Неизвестная область"],["Mode","Режим"],["Strict preflight","Строгая проверка"],["Saved mode preferences were not recognized and were preserved. Session values are in use.","Параметры режимов не распознаны и сохранены без изменений. Используются значения этой сессии."],["Unknown mode parameters","Неизвестные параметры режима"],["Invalid layer bounds","Некорректные границы слоя"],["Layer bounds would exceed AE limits of ±10800 s","Границы слоя выйдут за диапазон AE ±10800 s"],["Choose a cursor side","Выберите сторону курсора"],["The shift would reverse or empty a layer","Сдвиг обнулит или перевернёт длительность слоя"],["Roving: all keys of this property must move uniformly","Roving: требуется равномерный перенос всех ключей свойства"],["Key time is outside AE bounds","Время ключа вне границ AE"],["Key collision: operation blocked","Коллизия ключей: операция заблокирована"],["Key order would change: operation blocked","Меняется порядок ключей: операция заблокирована"],["Favorites: at most 8 values.","Избранное: максимум 8 значений."],["Unknown settings version preserved. New settings apply to this session only.","Неизвестная версия настроек сохранена. Новые настройки действуют только в этой сессии."],["Invalid format","Повреждённый формат"],["Unknown parameter","Неизвестный параметр"],["Invalid settings preserved. Session defaults are in use.","Повреждённые настройки сохранены. Используются сессионные значения по умолчанию."],["Source Text: CharacterRange is required to verify formatting","Source Text: требуется CharacterRange для проверки форматирования"],["Source Text: over 2000 characters in a key; property excluded to bound verification cost","Source Text: более 2000 символов в ключе; свойство исключено для ограниченной стоимости проверки"],["Source Text: ParagraphRange is required to verify paragraphs","Source Text: требуется ParagraphRange для проверки абзацев"],["Unexpected Temporal Ease dimensions","Неожиданная размерность Temporal Ease"],["Time Remap: no key available for safe writing","Time Remap: нет ключа для безопасной записи"],["Time Remap: no free time for a temporary key","Time Remap: нет свободного времени для временного ключа"],["Expression text changed outside the operation","Текст Expression изменился вне операции"],["AE merged keys during the write","AE объединил ключи при записи"],["Key type or count changed","Изменились тип или число ключей"],["Expression changed","Изменился Expression"],["Key time ","Время ключа "],[" differs from the plan"," не совпадает с расчётом"],["Key value ","Значение ключа "],[" was not preserved"," не сохранилось"],["Key interpolation ","Interpolation ключа "],[" was not preserved"," не сохранилась"],[" key "," ключа "],["Cannot resolve property path","Не удалось определить путь свойства"],["Property unavailable: ","Свойство недоступно: "],["Too many properties; narrow the scope.","Слишком большой набор свойств; сузьте область."],["layer","слой"],["Open a composition in AE.","Откройте композицию в AE."],["Native key count changed","Изменилось число нативных ключей"],["Native key movement differs from the plan","Нативный перенос ключей не совпал с расчётом"],["Select layers or choose Auto / All layers.","Выделите слои или выберите Авто / Всю композицию."],["A composition marker is inside the gap. Disable marker movement or edit the markers.","В удаляемой паузе есть маркер композиции. Отключите их перенос или измените маркеры."],["Gap not removed: some targets are unavailable. See skipped targets for details.","Пауза не удалена: не все цели доступны. Причины — в пропусках."],["No available targets after the gap.","После паузы нет доступных целей."],["The cursor or gap scope changed; try again","Курсор или область паузы изменились; повторите действие"],["Layers around the gap changed; try again","Слои около паузы изменились; повторите действие"],["Source media limit: requested Out ","Предел исходного медиа: Out запрошен "],[" s, available until "," s, доступен до "],[" s. Entire layer skipped."," s. Весь слой пропущен."],["Source media limit: requested In ","Предел исходного медиа: In запрошен "],[" s, available from "," s, доступен от "],["Special property keys ","Специальные ключи свойства "],[" are not supported yet"," пока не поддержаны"],["Essential Properties: key movement is not supported yet","Essential Properties: перенос ключей пока не поддержан"],["Over 50000 keys: narrow the scope.","Более 50000 ключей: сузьте область."],["Protected Region: marker movement skipped","Protected Region: перенос маркера пропущен"],["Composition markers","Маркеры композиции"],[": entire layer skipped — ",": весь слой пропущен — "],["Composition markers: ","Маркеры композиции: "],["Strict preflight: some targets were skipped. Entire operation cancelled before writing.","Строгая проверка: есть пропуски. Вся операция отменена до записи."],["Only keys move; Start/In/Out remain unchanged. Expressions are preserved, but their visual results depend on time and external objects.","Переносятся только ключи; Start/In/Out не меняются. Expressions сохранены, но их визуальный результат зависит от времени и внешних объектов."],["Cursor side is required","Не задана сторона курсора"],["Unknown operation mode","Неизвестный режим операции"],["Invalid strict preflight setting","Некорректная строгая проверка"],["Unknown source media limit policy","Неизвестное правило предела исходника"],["Protected Region: partial layer movement skipped","Protected Region: перенос этой части слоя пропущен"],["Key time would exceed AE bounds","Время ключа выйдет за диапазон AE"],["Essential Properties: partial movement is not supported yet","Essential Properties: частичный перенос пока не поддержан"],["Layer bounds differ from the plan","Границы слоя не совпадают с расчётом"],["Failure: phase=","Сбой: phase="],["before target selection","до выбора цели"],["Before operation","До операции"],["Expected","Ожидалось"],["Actual at failure, BEFORE recovery","Фактически в момент сбоя, ДО отката"],["Deviation ","Отклонение "],["Layer structure changed","Состав слоёв изменился"],["Layer selection differs from the original","Выделение слоя не совпало с исходным"],["Active composition changed; try again","Активная композиция изменилась; повторите действие"],["Layer unavailable or locked","Слой недоступен или заблокирован"],["Date: ","Дата: "],[": unknown",": неизвестно"],["Planned changes: ","К изменению: "],["; Skipped: ","; Пропуски: "],["; Blockers: ","; Блокировки: "],["Insufficient source handles: ","Без запаса исходника: "],["These layers and all their keys remain unchanged; other targets pass strict preflight.","Эти слои и все их ключи оставлены без изменений; остальные цели проходят строгую проверку."],["Entire operation cancelled before writing.","Вся операция отменяется до записи."],["Close gap [","Удаление паузы ["],[") s; cursor before operation=",") s; курсор до операции="],["Range [","Диапазон ["],[") s; frames from the internal composition start",") s; кадры от внутреннего начала композиции"],["Shift plan — Layers: ","План сдвига — Слоёв: "],["; keys: ","; ключей: "],["; layers in scope: ","; слоёв в области: "],["Scene unchanged. Panel actions verify the current scene again before writing.","Сцена не изменена. Действие в панели заново проверит текущую сцену перед записью."],["Error: ","Ошибка: "],["unknown","неизвестно"],["Original data passed recovery readback verification.","Восстановление исходных данных прошло readback-проверку."],["Layer selection preserved.","Выделение слоёв сохранено."],["SELECTION NOT RESTORED: ","ВЫДЕЛЕНИЕ НЕ ВОССТАНОВЛЕНО: "],["Undo Group close error: ","Ошибка закрытия Undo Group: "],["RECOVERY NOT CONFIRMED: ","ВОССТАНОВЛЕНИЕ НЕ ПОДТВЕРЖДЕНО: "],["Target: ","Цель: "],["; keys ","; ключей "],["BLOCK: ","БЛОК: "],["SKIP: ","ПРОПУСК: "],["Details limited to 300 lines; narrow the scope for a full list.","Подробности ограничены 300 строками; сузьте область для полного списка."],["Readback verifies available data; visual results, unavailable attributes and external Expressions require a separate test in AE.","Readback проверяет доступные данные; визуальный результат, недоступные атрибуты и внешние Expressions требуют отдельного теста в AE."],["Invalid numeric value.","Некорректное числовое значение."],["Invalid layer list.","Некорректный список слоёв."],["Duplicate target.","Повтор цели."],["Open a composition in After Effects.","Откройте композицию в After Effects."],["Over 2000 layers: open a smaller composition.","Более 2000 слоёв: откройте меньшую композицию."],["Composition changed. Refresh the panel and try again.","Композиция изменилась. Обновите панель и повторите действие."],["Select at least one layer.","Выделите хотя бы один слой."],["Target layer no longer exists.","Целевой слой больше не существует."],["Locked layer: #","Заблокированный слой: #"],[". Unlock it in AE.",". Снимите блокировку в AE."],["Write verification differs from the plan.","Проверка записи не совпала с расчётом."],["Over 20000 properties: narrow the scope.","Более 20000 свойств: сузьте область."],["Choose In or Out.","Укажите In или Out."],["Reversed layer bounds are not supported yet.","Обратные границы слоя пока не поддержаны."],["Keep at least one frame of the layer.","Оставьте не менее одного кадра слоя."],["Time Remap and reverse Stretch only support shortening.","Для Time Remap и обратного Stretch доступно только укорачивание."],["The edge exceeds available source media.","Край выходит за доступное исходное медиа."],["Split: the cursor must leave at least one frame on each side of each selected layer.","Split: курсор должен оставлять хотя бы кадр с обеих сторон каждого выбранного слоя."],["Split: Parent and Track Matte relationships require a manual split in AE.","Split: связи Parent и Track Matte требуют ручного разделения в AE."],["Split: a selected layer has child layers.","Split: у выбранного слоя есть дочерние слои."],["Scope not recognized.","Область не распознана."],["Shift equals zero.","Сдвиг равен нулю."],["Mode not recognized.","Режим не распознан."],["Side not recognized.","Сторона не распознана."],["Direction not recognized.","Направление не распознано."],["Choose Auto, Selected or All layers.","Выберите Авто, выделенные слои или всю композицию."],["Unknown source media limit policy.","Неизвестное правило предела исходника."],["Selection updated","Выделение обновлено"],["Plan expired or changed. Run a new preview before applying.","План устарел. Повторите проверку перед применением."],["Apply checked plan","Применить проверенный план"],["PREVIEW","ПРОВЕРКА"],["Plan: ","План: "],["; skipped: ","; пропусков: "],[" · no handles: "," · без запаса: "],["Unknown operation.","Неизвестная операция."],["Write verification could not complete. Open the report.","Не удалось завершить проверку записи. Откройте отчёт."],["Done · changes: ","Готово · изменений: "],["Scene unchanged","Сцена не изменена"],[" · no matching targets"," · подходящих целей нет"],["Host busy. Wait for the operation to finish.","Host занят. Дождитесь завершения операции."],["Incompatible request version.","Несовместимая версия запроса."],["Panel closed.","Панель закрыта."],["Wait for the operation to finish.","Дождитесь завершения операции."],["The previous action has an unknown result. Click Refresh.","Результат предыдущего действия неизвестен. Нажмите «Обновить»."],["AE read timed out. No changes were sent. Click Refresh.","AE не ответил на чтение вовремя. Изменения не отправлялись. Нажмите «Обновить»."],["AE timed out. The operation may have completed. Click Refresh before the next action.","AE не ответил вовремя. Операция могла выполниться. Нажмите «Обновить» перед следующим действием."],["AE returned no FrameFlow data. Click Refresh to check the host loader.","AE не вернул данные FrameFlow. Нажмите «Обновить» для проверки загрузки ядра."],["AE returned a response outside the FrameFlow protocol (length ","AE вернул ответ вне протокола FrameFlow (длина "],["). Click Refresh.","). Нажмите «Обновить»."],["AE response does not match the request.","Ответ AE не соответствует запросу."],["AE error","Ошибка AE"],["AE response contains no data.","В ответе AE нет данных."],["CEP did not provide the extension folder.","CEP не сообщил папку расширения."],["CEP returned a relative extension path.","CEP вернул относительный путь расширения."],["not received","не получен"],["not received","не получена"],["AE loader check timed out. Scene unchanged. Close modal dialogs in AE and click Refresh.","AE не ответил на проверку загрузчика. Сцена не изменялась. Закройте модальные окна AE и нажмите «Обновить»."],["AE did not execute the FrameFlow loader. Click Refresh.","AE не выполнил загрузчик FrameFlow. Нажмите «Обновить»."],["AE returned an invalid loader response (length ","AE вернул некорректный ответ загрузчика (длина "],["Unknown AE loader response.","Неизвестный ответ загрузчика AE."],["Could not load the AE core: ","Не удалось загрузить ядро AE: "],["Panel and core versions differ. Reinstall FrameFlow ","Версии панели и ядра различаются. Переустановите FrameFlow "],["Click Refresh to connect to AE first.","Сначала нажмите «Обновить» для подключения к AE."],["Settings version unsupported. Original data preserved.","Версия настроек не поддерживается. Исходные данные сохранены."],["Unknown parameter: ","Неизвестный параметр: "],["Value out of range: ","Значение вне диапазона: "],["Invalid choice: ","Недопустимый вариант: "],["Choose a lighter accent color.","Выберите более светлый акцентный цвет."],["Invalid type: ","Неверный тип: "],["Quick steps: 1 to 8 whole numbers, each from 1 to 1000000.","Быстрые шаги: от 1 до 8 целых чисел, каждое от 1 до 1000000."],["Unknown scope.","Неизвестная область."],["Saved settings were not recognized; changes apply to this session. Export them to keep a copy.","Сохранённые настройки не распознаны; изменения действуют в этой сессии. Экспортируйте их для сохранения."],["Settings changed in another window. Restart the panel; current values apply to this session.","Настройки изменились в другом окне. Перезапустите панель; текущие значения действуют в этой сессии."],["Storage did not confirm the settings write.","Хранилище не подтвердило запись настроек."],["Time: HH:MM:SS:FF or a number of ","Время: HH:MM:SS:FF или число "],["frames","кадров"],["seconds","секунд"],["Choose Insert Time or Remove Time.","Выберите вставку или удаление времени."],["Choose a crossing-layer policy.","Выберите правило пересекающих слоёв."],["The interval must fit inside the composition.","Интервал должен помещаться в композицию."],["Composition duration is unchanged. No layers or keys are deleted. Kept crossing layers: ","Длительность композиции не меняется. Слои и ключи не удаляются. Оставлено пересекающих слоёв: "],["The interval or scope changed. Preview again.","Интервал или область изменились. Повторите проверку."],["An interval target changed. Preview again.","Цель интервала изменилась. Повторите проверку."],["Keyed properties changed after preview. Preview again.","Свойства с ключами изменились после проверки. Проверьте заново."],["Composition markers changed. Preview again.","Маркеры композиции изменились. Повторите проверку."],["A key lies inside the removed interval. No keys are deleted; move it or keep crossing layers.","Ключ внутри удаляемого интервала. Ключи не удаляются: перенесите его или оставьте пересекающие слои."],["A duration marker overlaps the interval. Adjust it in AE first.","Маркер с длительностью пересекает интервал. Сначала измените его в AE."],["Unknown interface language.","Неизвестный язык интерфейса."],["A layer boundary lies inside the removed interval. Split it in AE or keep crossing layers.","Граница слоя внутри удаляемого интервала. Разделите его в AE или оставьте пересекающие слои."],["Crossing video, audio, precomp, Time Remap or reverse-stretch layers require a manual split in AE.","Пересекающие видео, аудио, прекомпозиции, Time Remap или обратный Stretch требуют ручного разделения в AE."],["Layer is locked.","Слой заблокирован."],["Invalid interval layer bounds.","Некорректные границы слоя интервала."],["The interval would empty or reverse a layer.","Интервал обнулит или перевернёт длительность слоя."],["Interval actions require a preview.","Для интервала требуется план изменений."],["Interval","Интервал"],["originalCTI","исходный курсор"],["Layers + Keys","Слои и ключи"],["Whole Layers","Слои целиком"],["All Keys","Все ключи"],["Selected Keys","Выделенные ключи"],["Whole layers on the chosen side; edge and keys for layers crossing the cursor.","Слой целиком на выбранной стороне; край и ключи у пересекающего курсор слоя."],["Move the entire layer with all keys. The side is determined by its In point.","Перенос целого слоя со всеми ключами. Сторона определяется по In."],["Move keys on the chosen side. Layer bounds stay unchanged.","Перенос ключей выбранной стороны без изменения границ слоя."],["Only selected AE keys on the chosen side.","Только выделенные в AE ключи на выбранной стороне."],["Auto","Авто"],["Selected","Выделенные"],["All Layers","Все слои"],["DEMO · AE disconnected\n","ДЕМО · AE не подключён\n"],["AE: no confirmed connection\n","AE: нет подтверждённого соединения\n"],["Scope: ","Область: "],["mode: ","режим: "],["step: ","шаг: "],["media: ","исходник: "],["Loader: ","Загрузчик: "],[" / core: "," / ядро: "],["unconfirmed","не подтверждено"],["Auto refresh paused until Refresh.\n","Автообновление приостановлено до «Обновить».\n"],["Recent events:\n","Последние события:\n"],["Settings saved.","Настройки сохранены."],["Invalid composition state from AE.","Некорректное состояние композиции от AE."],["Invalid layer data.","Некорректные данные слоя."],["frames","кадров"],["Enter 1–1000000 whole frames.","Введите от 1 до 1000000 целых кадров."],["Before cursor","До курсора"],["After cursor","После курсора"],["frames","кадров"],["Quick range: 1–120 frames. Current step: ","Быстрый диапазон: 1–120 кадров. Текущий шаг: "],["Selected AE layers, or all layers if none are selected.","Выделенные в AE слои; без выделения — все слои."],["All composition layers.","Все слои композиции."],["Selected AE layers.","Выделенные в AE слои."],["No selected layers. Select them in AE or choose Auto.","Нет выделенных слоёв. Выделите их в AE или выберите Авто."],["Scope: ","Область: "],["Move: ","Переносить: "],["Demo","Демо"],["Offline","Сбой связи"],["No AE","Нет AE"],["No composition","Нет композиции"],["Click Refresh to connect to AE.","Нажмите «Обновить» для подключения к AE."],["Reading AE…","Читаем AE…"],["Checking AE…","Проверяем AE…"],["Demo · AE disconnected","Демо · AE не подключён"],["Synced with AE","Синхронизировано с AE"],["confirmed","подтверждено"],["FrameFlow Report","Отчёт FrameFlow"],["The report stays on your computer. Review it before sharing.","Отчёт остаётся на вашем компьютере. Просмотрите его перед отправкой."],["Report text","Текст отчёта"],["Copy","Скопировать"],["Save TXT","Сохранить TXT"],["Copied","Скопировано"],["Copied","Скопировано"],["Copy blocked. Text selected: Ctrl/Cmd+C.","Копирование заблокировано. Текст выделен: Ctrl/Cmd+C."],["Preview","Предпросмотр"],["Interface demo. Connect After Effects to calculate a real plan.","Демо интерфейса. Подключите After Effects для расчёта плана."],["AE returned no plan. Try again.","AE не вернул план. Повторите проверку."],["frames","кадров"],["Whole layer","Слой целиком"],["Edge + keys","Край и ключи"],["Keys","Ключи"],["Close Gap","Убрать паузу"],["Insert Time","Вставить время"],["Remove Time","Удалить время"],["Before cursor","До курсора"],["After cursor","После курсора"],["Composition markers","Маркеры композиции"],["keys","кл."],["Keep crossing layers","Оставить пересекающие слои"],["Retime crossing animation","Изменить тайминг анимации"],["Composition duration unchanged. No layers or keys are deleted.","Длительность композиции не меняется. Слои и ключи не удаляются."],["Change Plan","План изменений"],["layers","слоёв"],["keys","ключей"],["skipped","пропусков"],["kept","оставлено"],["Writing blocked. See the reasons below.","Запись заблокирована. Причины ниже."],["Nothing changed yet.","Пока ничего не изменено."],["No matching changes. Scene stays unchanged.","Подходящих изменений нет. Сцена останется прежней."],["Insufficient source handles: ","Без запаса исходника: "],["These layers and their keys stay in place.","Эти слои и все их ключи останутся на месте."],["More targets: ","Ещё целей: "],["See the report.","Подробности — в отчёте."],["Reasons & skipped targets","Причины и пропуски"],["More skipped: ","Ещё пропусков: "],["Apply Plan","Применить план"],["Technical Report","Технический отчёт"],["Valid for 2 minutes. AE rechecks the same targets before writing. Changes require a new preview.","План действует 2 минуты. AE повторно проверит те же цели перед записью. При изменениях потребуется новая проверка."],["Insert Time","Вставить время"],["Remove Time","Удалить время"],["frames at the AE cursor","кадров от курсора AE"],["Layers crossing the interval","Слои на пересечении интервала"],["Keep","Оставить"],["Retime Animation","Изменить анимацию"],["Later layers move with all their keys. Composition duration stays unchanged. No layers or keys are deleted.","Слои после интервала сдвигаются со всеми ключами. Длительность композиции не меняется. Слои и ключи не удаляются."],["Preview Changes","Показать план"],["Crossing layers and their keys remain entirely in place.","Пересекающие слои и все их ключи остаются на месте."],["Extends or shortens crossing animation. Video, audio, precomps and Time Remap need a manual split in AE. Keys inside a removed interval block writing.","Удлиняет или сокращает пересекающую анимацию. Видео, аудио, прекомпозиции и Time Remap требуют ручного разделения в AE. Ключи внутри удаляемого интервала блокируют запись."],["Settings","Настройки"],["Language","Язык"],["Workflow","Работа"],["Remember scope and mode","Запоминать область и режим"],["Refresh from AE automatically","Обновлять сведения из AE"],["Move composition markers","Переносить маркеры композиции"],["Starts in Auto · Layers + Keys unless remembered. Step and appearance are always saved.","Без запоминания открывается Авто · Слои и ключи. Шаг и внешний вид сохраняются всегда."],["When video source handles run out","Если закончились исходные кадры видео"],["Keep This Layer","Оставить этот слой"],["Cancel All","Отменить всё"],["Skipped layers keep all their keys. Other available targets move.","Пропущенный слой и все его ключи остаются на месте. Остальные доступные цели сдвигаются."],["Appearance","Внешний вид"],["Theme","Тема"],["Dark","Тёмная"],["Light","Светлая"],["Follow AE","Как в AE"],["Font","Шрифт"],["System","Системный"],["Mono","Моно"],["Text size","Размер текста"],["Shift button height","Размер кнопок сдвига"],["Button spacing","Интервал кнопок"],["Corner radius","Скругление"],["Accent","Акцент"],["Window animation","Анимация окон"],["High contrast","Повышенный контраст"],["Density","Плотность"],["Compact","Компактно"],["Balanced","Обычно"],["Large","Крупнее"],["Quick Steps","Быстрые шаги"],["Up to 8 frame values, separated by commas","До 8 значений в кадрах, через запятую"],["Changes save automatically.","Изменения сохраняются автоматически."],["Export JSON","Экспорт JSON"],["Import","Импорт"],["Reset Appearance","Сбросить вид"],["How FrameFlow Works","Как работает FrameFlow"],["1. Place the cursor in AE.","1. Поставьте курсор в таймлайне AE."],["Choose a frame step using presets, slider or − / +. Shift changes it by 10; the wheel works over the focused number.","Выберите шаг кнопкой, ползунком или − / +. Shift меняет шаг на 10 кадров; колесо работает над активным числом."],["2. Scope defaults to Auto.","2. По умолчанию — Авто."],["Auto uses selected AE layers, or all layers when none are selected. Selected never expands an empty selection.","Авто использует выделенные в AE слои; без выделения — всю композицию. «Выделенные» без выделения не расширяет область."],["3. Choose Before or After cursor, then an arrow.","3. Выберите До или После курсора и стрелку."],["Left moves earlier; right moves later. Before excludes a key at the cursor; After includes it. Each action reads the current AE cursor and selection.","Влево — раньше, вправо — позже. «До» не включает ключ на курсоре; «После» включает. Перед действием курсор и выделение перечитываются из AE."],["Close Gap","Убрать паузу"],["removes the empty gap under the cursor, independent of step and mode. Plan offers a preview for any direction or Close Gap. Apply Plan executes only the checked targets.","удаляет пустой промежуток под курсором независимо от шага и режима. Меню «План» проверяет любое направление или удаление паузы. «Применить план» выполняет только проверенные изменения."],["Time → Insert / Remove","Время → Вставить / Удалить"],["shifts later layers by the frame step. Keep leaves crossing layers intact; Retime Animation changes eligible animation only. Footage crossings need a manual AE split. No layers or keys are deleted; composition duration stays unchanged. Always preview the interval before applying.","сдвигает последующие слои на выбранный шаг. «Оставить» сохраняет пересекающие слои целиком. «Изменить анимацию» меняет только доступную анимацию. Видео и аудио на пересечении требуют ручного разделения в AE. Слои и ключи не удаляются; длительность композиции не меняется. Перед применением всегда показывается план."],["Insufficient video handles keep that entire layer in place by default. Settings can cancel the entire operation instead. Locked targets and key collisions block writing. Undo / Redo in AE. R refreshes; ? opens Help. Report opens and copies the diagnostics.","Если исходных кадров не хватает, весь этот слой по умолчанию остаётся на месте. В настройках можно выбрать «Отменить всё». Блокировки и коллизии ключей запрещают запись. Undo / Redo выполняйте в AE. R обновляет сведения; ? открывает справку. «Отчёт» открывает и копирует диагностику."],["Storage unavailable. Settings apply to this session.","Хранилище недоступно. Настройки действуют в этой сессии."],["Open FrameFlow via Window → Extensions in After Effects.","Откройте FrameFlow через Window → Extensions в After Effects."],["Open the panel in After Effects","Откройте панель в After Effects"],["Enter 1–1000000 whole frames.","Введите от 1 до 1000000 целых кадров."],["Close Gap","Убрать паузу"],["Insert Time","Вставить время"],["Remove Time","Удалить время"],["Settings file exceeds 20 KB.","Файл настроек превышает 20 KB."],["A layer starts or ends inside the interval. Trim/split it in AE or keep crossing layers.","Слой начинается или заканчивается внутри интервала. Разделите его в AE или оставьте пересекающие слои."],["Crossing video, audio, precomps, Time Remap and reverse Stretch require a split in AE. Choose Keep crossing layers to leave them unchanged.","Видео, аудио, прекомпозиции, Time Remap и обратный Stretch на пересечении требуют разделения в AE. Выберите «Оставить», чтобы сохранить их целиком."],["The interval would create invalid layer bounds.","Интервал создаст недопустимые границы слоя."],["Locked layer","Слой заблокирован"]];
+    var pairs = [["Frames: enter a positive whole number.","Кадры: введите положительное целое число."],["Frames: expected 1 to 1000000.","Кадры: допустимо от 1 до 1000000."],["Range: enter a frame number, e.g. 24 or 24.5.","Диапазон: нужен номер кадра, например 24 или 24.5."],["Range: number is outside the allowed limits.","Диапазон: число вне допустимого предела."],["Direction is required","Не задано направление"],["Invalid shift interval","Некорректный интервал сдвига"],["Place the cursor inside the composition","Курсор должен быть внутри композиции"],["There are no layers in this scope","В выбранной области нет слоёв"],["Invalid layer time bounds","У слоя некорректные границы времени"],["The cursor overlaps a layer; there is no empty gap","Курсор находится на слое; пустого промежутка нет"],["There is no next layer inside the composition","После курсора нет следующего слоя внутри композиции"],["There is no gap between the layers","Между слоями нет паузы"],["A layer after the gap is locked","После паузы есть заблокированный слой (Locked)"],["Version","Версия"],["Format","Формат"],["Scope","Область"],["Markers","Маркеры"],["Unknown field","Неизвестное поле"],["Saved panel preferences were not recognized and were preserved. Changes apply to this session.","Сохранённые параметры панели не распознаны и оставлены без изменений. Значения действуют в этой сессии."],["Unknown scope","Неизвестная область"],["Mode","Режим"],["Strict preflight","Строгая проверка"],["Saved mode preferences were not recognized and were preserved. Session values are in use.","Параметры режимов не распознаны и сохранены без изменений. Используются значения этой сессии."],["Unknown mode parameters","Неизвестные параметры режима"],["Invalid layer bounds","Некорректные границы слоя"],["Layer bounds would exceed AE limits of ±10800 s","Границы слоя выйдут за диапазон AE ±10800 s"],["Choose a cursor side","Выберите сторону курсора"],["The shift would reverse or empty a layer","Сдвиг обнулит или перевернёт длительность слоя"],["Roving: all keys of this property must move uniformly","Roving: требуется равномерный перенос всех ключей свойства"],["Key time is outside AE bounds","Время ключа вне границ AE"],["Key collision: operation blocked","Коллизия ключей: операция заблокирована"],["Key order would change: operation blocked","Меняется порядок ключей: операция заблокирована"],["Favorites: at most 8 values.","Избранное: максимум 8 значений."],["Unknown settings version preserved. New settings apply to this session only.","Неизвестная версия настроек сохранена. Новые настройки действуют только в этой сессии."],["Invalid format","Повреждённый формат"],["Unknown parameter","Неизвестный параметр"],["Invalid settings preserved. Session defaults are in use.","Повреждённые настройки сохранены. Используются сессионные значения по умолчанию."],["Source Text: CharacterRange is required to verify formatting","Source Text: требуется CharacterRange для проверки форматирования"],["Source Text: over 2000 characters in a key; property excluded to bound verification cost","Source Text: более 2000 символов в ключе; свойство исключено для ограниченной стоимости проверки"],["Source Text: ParagraphRange is required to verify paragraphs","Source Text: требуется ParagraphRange для проверки абзацев"],["Unexpected Temporal Ease dimensions","Неожиданная размерность Temporal Ease"],["Time Remap: no key available for safe writing","Time Remap: нет ключа для безопасной записи"],["Time Remap: no free time for a temporary key","Time Remap: нет свободного времени для временного ключа"],["Expression text changed outside the operation","Текст Expression изменился вне операции"],["AE merged keys during the write","AE объединил ключи при записи"],["Key type or count changed","Изменились тип или число ключей"],["Expression changed","Изменился Expression"],["Key time ","Время ключа "],[" differs from the plan"," не совпадает с расчётом"],["Key value ","Значение ключа "],[" was not preserved"," не сохранилось"],["Key interpolation ","Interpolation ключа "],[" was not preserved"," не сохранилась"],[" key "," ключа "],["Cannot resolve property path","Не удалось определить путь свойства"],["Property unavailable: ","Свойство недоступно: "],["Too many properties; narrow the scope.","Слишком большой набор свойств; сузьте область."],["layer","слой"],["Open a composition in AE.","Откройте композицию в AE."],["Native key count changed","Изменилось число нативных ключей"],["Native key movement differs from the plan","Нативный перенос ключей не совпал с расчётом"],["Select layers or choose Auto / All layers.","Выделите слои или выберите Авто / Всю композицию."],["A composition marker is inside the gap. Disable marker movement or edit the markers.","В удаляемой паузе есть маркер композиции. Отключите их перенос или измените маркеры."],["Gap not removed: some targets are unavailable. See skipped targets for details.","Пауза не удалена: не все цели доступны. Причины — в пропусках."],["No available targets after the gap.","После паузы нет доступных целей."],["The cursor or gap scope changed; try again","Курсор или область паузы изменились; повторите действие"],["Layers around the gap changed; try again","Слои около паузы изменились; повторите действие"],["Source media limit: requested Out ","Предел исходного медиа: Out запрошен "],[" s, available until "," s, доступен до "],[" s. Entire layer skipped."," s. Весь слой пропущен."],["Source media limit: requested In ","Предел исходного медиа: In запрошен "],[" s, available from "," s, доступен от "],["Special property keys ","Специальные ключи свойства "],[" are not supported yet"," пока не поддержаны"],["Essential Properties: key movement is not supported yet","Essential Properties: перенос ключей пока не поддержан"],["Over 50000 keys: narrow the scope.","Более 50000 ключей: сузьте область."],["Protected Region: marker movement skipped","Protected Region: перенос маркера пропущен"],["Composition markers","Маркеры композиции"],[": entire layer skipped — ",": весь слой пропущен — "],["Composition markers: ","Маркеры композиции: "],["Strict preflight: some targets were skipped. Entire operation cancelled before writing.","Строгая проверка: есть пропуски. Вся операция отменена до записи."],["Only keys move; Start/In/Out remain unchanged. Expressions are preserved, but their visual results depend on time and external objects.","Переносятся только ключи; Start/In/Out не меняются. Expressions сохранены, но их визуальный результат зависит от времени и внешних объектов."],["Cursor side is required","Не задана сторона курсора"],["Unknown operation mode","Неизвестный режим операции"],["Invalid strict preflight setting","Некорректная строгая проверка"],["Unknown source media limit policy","Неизвестное правило предела исходника"],["Protected Region: partial layer movement skipped","Protected Region: перенос этой части слоя пропущен"],["Key time would exceed AE bounds","Время ключа выйдет за диапазон AE"],["Essential Properties: partial movement is not supported yet","Essential Properties: частичный перенос пока не поддержан"],["Layer bounds differ from the plan","Границы слоя не совпадают с расчётом"],["Failure: phase=","Сбой: phase="],["before target selection","до выбора цели"],["Before operation","До операции"],["Expected","Ожидалось"],["Actual at failure, BEFORE recovery","Фактически в момент сбоя, ДО отката"],["Deviation ","Отклонение "],["Layer structure changed","Состав слоёв изменился"],["Layer selection differs from the original","Выделение слоя не совпало с исходным"],["Active composition changed; try again","Активная композиция изменилась; повторите действие"],["Layer unavailable or locked","Слой недоступен или заблокирован"],["Date: ","Дата: "],[": unknown",": неизвестно"],["Planned changes: ","К изменению: "],["; Skipped: ","; Пропуски: "],["; Blockers: ","; Блокировки: "],["Insufficient source handles: ","Без запаса исходника: "],["These layers and all their keys remain unchanged; other targets pass strict preflight.","Эти слои и все их ключи оставлены без изменений; остальные цели проходят строгую проверку."],["Entire operation cancelled before writing.","Вся операция отменяется до записи."],["Close gap [","Удаление паузы ["],[") s; cursor before operation=",") s; курсор до операции="],["Range [","Диапазон ["],[") s; frames from the internal composition start",") s; кадры от внутреннего начала композиции"],["Shift plan — Layers: ","План сдвига — Слоёв: "],["; keys: ","; ключей: "],["; layers in scope: ","; слоёв в области: "],["Scene unchanged. Panel actions verify the current scene again before writing.","Сцена не изменена. Действие в панели заново проверит текущую сцену перед записью."],["Error: ","Ошибка: "],["unknown","неизвестно"],["Original data passed recovery readback verification.","Восстановление исходных данных прошло readback-проверку."],["Layer selection preserved.","Выделение слоёв сохранено."],["SELECTION NOT RESTORED: ","ВЫДЕЛЕНИЕ НЕ ВОССТАНОВЛЕНО: "],["Undo Group close error: ","Ошибка закрытия Undo Group: "],["RECOVERY NOT CONFIRMED: ","ВОССТАНОВЛЕНИЕ НЕ ПОДТВЕРЖДЕНО: "],["Target: ","Цель: "],["; keys ","; ключей "],["BLOCK: ","БЛОК: "],["SKIP: ","ПРОПУСК: "],["Details limited to 300 lines; narrow the scope for a full list.","Подробности ограничены 300 строками; сузьте область для полного списка."],["Readback verifies available data; visual results, unavailable attributes and external Expressions require a separate test in AE.","Readback проверяет доступные данные; визуальный результат, недоступные атрибуты и внешние Expressions требуют отдельного теста в AE."],["Invalid numeric value.","Некорректное числовое значение."],["Invalid layer list.","Некорректный список слоёв."],["Duplicate target.","Повтор цели."],["Open a composition in After Effects.","Откройте композицию в After Effects."],["Over 2000 layers: open a smaller composition.","Более 2000 слоёв: откройте меньшую композицию."],["Composition changed. Check the selection and try again.","Композиция изменилась. Проверьте выделение и повторите действие."],["Select at least one layer.","Выделите хотя бы один слой."],["Target layer no longer exists.","Целевой слой больше не существует."],["Locked layer: #","Заблокированный слой: #"],[". Unlock it in AE.",". Снимите блокировку в AE."],["Write verification differs from the plan.","Проверка записи не совпала с расчётом."],["Over 20000 properties: narrow the scope.","Более 20000 свойств: сузьте область."],["Choose In or Out.","Укажите In или Out."],["Reversed layer bounds are not supported yet.","Обратные границы слоя пока не поддержаны."],["Keep at least one frame of the layer.","Оставьте не менее одного кадра слоя."],["Time Remap and reverse Stretch only support shortening.","Для Time Remap и обратного Stretch доступно только укорачивание."],["The edge exceeds available source media.","Край выходит за доступное исходное медиа."],["Split: the cursor must leave at least one frame on each side of each selected layer.","Split: курсор должен оставлять хотя бы кадр с обеих сторон каждого выбранного слоя."],["Split: Parent and Track Matte relationships require a manual split in AE.","Split: связи Parent и Track Matte требуют ручного разделения в AE."],["Split: a selected layer has child layers.","Split: у выбранного слоя есть дочерние слои."],["Scope not recognized.","Область не распознана."],["Shift equals zero.","Сдвиг равен нулю."],["Mode not recognized.","Режим не распознан."],["Side not recognized.","Сторона не распознана."],["Direction not recognized.","Направление не распознано."],["Choose Auto, Selected or All layers.","Выберите Авто, выделенные слои или всю композицию."],["Unknown source media limit policy.","Неизвестное правило предела исходника."],["Selection updated","Выделение обновлено"],["Plan expired or changed. Run a new preview before applying.","План устарел. Повторите проверку перед применением."],["Apply checked plan","Применить проверенный план"],["PREVIEW","ПРОВЕРКА"],["Plan: ","План: "],["; skipped: ","; пропусков: "],[" · no handles: "," · без запаса: "],["Unknown operation.","Неизвестная операция."],["Write verification could not complete. Open the report.","Не удалось завершить проверку записи. Откройте отчёт."],["Done · changes: ","Готово · изменений: "],["Scene unchanged","Сцена не изменена"],[" · no matching targets"," · подходящих целей нет"],["Host busy. Wait for the operation to finish.","Host занят. Дождитесь завершения операции."],["Incompatible request version.","Несовместимая версия запроса."],["Panel closed.","Панель закрыта."],["Wait for the operation to finish.","Дождитесь завершения операции."],["The previous action has an unknown result. Click Refresh.","Результат предыдущего действия неизвестен. Нажмите «Обновить»."],["AE read timed out. No changes were sent. Click Refresh.","AE не ответил на чтение вовремя. Изменения не отправлялись. Нажмите «Обновить»."],["AE timed out. The operation may have completed. Click Refresh before the next action.","AE не ответил вовремя. Операция могла выполниться. Нажмите «Обновить» перед следующим действием."],["AE returned no FrameFlow data. Click Refresh to check the host loader.","AE не вернул данные FrameFlow. Нажмите «Обновить» для проверки загрузки ядра."],["AE returned a response outside the FrameFlow protocol (length ","AE вернул ответ вне протокола FrameFlow (длина "],["). Click Refresh.","). Нажмите «Обновить»."],["AE response does not match the request.","Ответ AE не соответствует запросу."],["AE error","Ошибка AE"],["AE response contains no data.","В ответе AE нет данных."],["CEP did not provide the extension folder.","CEP не сообщил папку расширения."],["CEP returned a relative extension path.","CEP вернул относительный путь расширения."],["not received","не получен"],["not received","не получена"],["AE loader check timed out. Scene unchanged. Close modal dialogs in AE and click Refresh.","AE не ответил на проверку загрузчика. Сцена не изменялась. Закройте модальные окна AE и нажмите «Обновить»."],["AE did not execute the FrameFlow loader. Click Refresh.","AE не выполнил загрузчик FrameFlow. Нажмите «Обновить»."],["AE returned an invalid loader response (length ","AE вернул некорректный ответ загрузчика (длина "],["Unknown AE loader response.","Неизвестный ответ загрузчика AE."],["Could not load the AE core: ","Не удалось загрузить ядро AE: "],["Panel and core versions differ. Reinstall FrameFlow ","Версии панели и ядра различаются. Переустановите FrameFlow "],["Click Refresh to connect to AE first.","Сначала нажмите «Обновить» для подключения к AE."],["Settings version unsupported. Original data preserved.","Версия настроек не поддерживается. Исходные данные сохранены."],["Unknown parameter: ","Неизвестный параметр: "],["Value out of range: ","Значение вне диапазона: "],["Invalid choice: ","Недопустимый вариант: "],["Choose a lighter accent color.","Выберите более светлый акцентный цвет."],["Invalid type: ","Неверный тип: "],["Quick steps: 1 to 8 whole numbers, each from 1 to 1000000.","Быстрые шаги: от 1 до 8 целых чисел, каждое от 1 до 1000000."],["Unknown scope.","Неизвестная область."],["Saved settings were not recognized; changes apply to this session. Export them to keep a copy.","Сохранённые настройки не распознаны; изменения действуют в этой сессии. Экспортируйте их для сохранения."],["Settings changed in another window. Restart the panel; current values apply to this session.","Настройки изменились в другом окне. Перезапустите панель; текущие значения действуют в этой сессии."],["Storage did not confirm the settings write.","Хранилище не подтвердило запись настроек."],["Time: HH:MM:SS:FF or a number of ","Время: HH:MM:SS:FF или число "],["frames","кадров"],["seconds","секунд"],["Choose Insert Time or Remove Time.","Выберите вставку или удаление времени."],["Choose a crossing-layer policy.","Выберите правило пересекающих слоёв."],["The interval must fit inside the composition.","Интервал должен помещаться в композицию."],["Composition duration is unchanged. No layers or keys are deleted. Kept crossing layers: ","Длительность композиции не меняется. Слои и ключи не удаляются. Оставлено пересекающих слоёв: "],["The interval or scope changed. Preview again.","Интервал или область изменились. Повторите проверку."],["An interval target changed. Preview again.","Цель интервала изменилась. Повторите проверку."],["Keyed properties changed after preview. Preview again.","Свойства с ключами изменились после проверки. Проверьте заново."],["Composition markers changed. Preview again.","Маркеры композиции изменились. Повторите проверку."],["A key lies inside the removed interval. No keys are deleted; move it or keep crossing layers.","Ключ внутри удаляемого интервала. Ключи не удаляются: перенесите его или оставьте пересекающие слои."],["A duration marker overlaps the interval. Adjust it in AE first.","Маркер с длительностью пересекает интервал. Сначала измените его в AE."],["Unknown interface language.","Неизвестный язык интерфейса."],["A layer boundary lies inside the removed interval. Split it in AE or keep crossing layers.","Граница слоя внутри удаляемого интервала. Разделите его в AE или оставьте пересекающие слои."],["Crossing video, audio, precomp, Time Remap or reverse-stretch layers require a manual split in AE.","Пересекающие видео, аудио, прекомпозиции, Time Remap или обратный Stretch требуют ручного разделения в AE."],["Layer is locked.","Слой заблокирован."],["Invalid interval layer bounds.","Некорректные границы слоя интервала."],["The interval would empty or reverse a layer.","Интервал обнулит или перевернёт длительность слоя."],["Interval actions require a preview.","Для интервала требуется план изменений."],["Interval","Интервал"],["originalCTI","исходный курсор"],["Layers + Keys","Слои и ключи"],["Whole Layers","Слои целиком"],["All Keys","Все ключи"],["Selected Keys","Выделенные ключи"],["Whole layers on the chosen side; edge and keys for layers crossing the cursor.","Слой целиком на выбранной стороне; край и ключи у пересекающего курсор слоя."],["Move the entire layer with all keys. The side is determined by its In point.","Перенос целого слоя со всеми ключами. Сторона определяется по In."],["Move keys on the chosen side. Layer bounds stay unchanged.","Перенос ключей выбранной стороны без изменения границ слоя."],["Only selected AE keys on the chosen side.","Только выделенные в AE ключи на выбранной стороне."],["Auto","Авто"],["Selected","Выделенные"],["All Layers","Все слои"],["DEMO · AE disconnected\n","ДЕМО · AE не подключён\n"],["AE: no confirmed connection\n","AE: нет подтверждённого соединения\n"],["Scope: ","Область: "],["mode: ","режим: "],["step: ","шаг: "],["media: ","исходник: "],["Loader: ","Загрузчик: "],[" / core: "," / ядро: "],["unconfirmed","не подтверждено"],["Auto refresh paused until Refresh.\n","Автообновление приостановлено до «Обновить».\n"],["Recent events:\n","Последние события:\n"],["Settings saved.","Настройки сохранены."],["Invalid composition state from AE.","Некорректное состояние композиции от AE."],["Invalid layer data.","Некорректные данные слоя."],["frames","кадров"],["Enter 1–1000000 whole frames.","Введите от 1 до 1000000 целых кадров."],["Before cursor","До курсора"],["After cursor","После курсора"],["frames","кадров"],["Quick range: 1–120 frames. Current step: ","Быстрый диапазон: 1–120 кадров. Текущий шаг: "],["Selected AE layers, or all layers if none are selected.","Выделенные в AE слои; без выделения — все слои."],["All composition layers.","Все слои композиции."],["Selected AE layers.","Выделенные в AE слои."],["No selected layers. Select them in AE or choose Auto.","Нет выделенных слоёв. Выделите их в AE или выберите Авто."],["Scope: ","Область: "],["Move: ","Переносить: "],["Demo","Демо"],["Offline","Сбой связи"],["No AE","Нет AE"],["No composition","Нет композиции"],["Click Refresh to connect to AE.","Нажмите «Обновить» для подключения к AE."],["Reading AE…","Читаем AE…"],["Checking AE…","Проверяем AE…"],["Demo · AE disconnected","Демо · AE не подключён"],["Synced with AE","Синхронизировано с AE"],["confirmed","подтверждено"],["FrameFlow Report","Отчёт FrameFlow"],["The report stays on your computer. Review it before sharing.","Отчёт остаётся на вашем компьютере. Просмотрите его перед отправкой."],["Report text","Текст отчёта"],["Copy","Скопировать"],["Save TXT","Сохранить TXT"],["Copied","Скопировано"],["Copied","Скопировано"],["Copy blocked. Text selected: Ctrl/Cmd+C.","Копирование заблокировано. Текст выделен: Ctrl/Cmd+C."],["Preview","Предпросмотр"],["Interface demo. Connect After Effects to calculate a real plan.","Демо интерфейса. Подключите After Effects для расчёта плана."],["AE returned no plan. Try again.","AE не вернул план. Повторите проверку."],["frames","кадров"],["Whole layer","Слой целиком"],["Edge + keys","Край и ключи"],["Keys","Ключи"],["Close Gap","Убрать паузу"],["Insert Time","Вставить время"],["Remove Time","Удалить время"],["Before cursor","До курсора"],["After cursor","После курсора"],["Composition markers","Маркеры композиции"],["keys","кл."],["Keep crossing layers","Оставить пересекающие слои"],["Retime crossing animation","Изменить тайминг анимации"],["Composition duration unchanged. No layers or keys are deleted.","Длительность композиции не меняется. Слои и ключи не удаляются."],["Change Plan","План изменений"],["layers","слоёв"],["keys","ключей"],["skipped","пропусков"],["kept","оставлено"],["Writing blocked. See the reasons below.","Запись заблокирована. Причины ниже."],["Nothing changed yet.","Пока ничего не изменено."],["No matching changes. Scene stays unchanged.","Подходящих изменений нет. Сцена останется прежней."],["Insufficient source handles: ","Без запаса исходника: "],["These layers and their keys stay in place.","Эти слои и все их ключи останутся на месте."],["More targets: ","Ещё целей: "],["See the report.","Подробности — в отчёте."],["Reasons & skipped targets","Причины и пропуски"],["More skipped: ","Ещё пропусков: "],["Apply Plan","Применить план"],["Technical Report","Технический отчёт"],["Valid for 2 minutes. AE rechecks the same targets before writing. Changes require a new preview.","План действует 2 минуты. AE повторно проверит те же цели перед записью. При изменениях потребуется новая проверка."],["Insert Time","Вставить время"],["Remove Time","Удалить время"],["frames at the AE cursor","кадров от курсора AE"],["Layers crossing the interval","Слои на пересечении интервала"],["Keep","Оставить"],["Retime Animation","Изменить анимацию"],["Later layers move with all their keys. Composition duration stays unchanged. No layers or keys are deleted.","Слои после интервала сдвигаются со всеми ключами. Длительность композиции не меняется. Слои и ключи не удаляются."],["Preview Changes","Показать план"],["Crossing layers and their keys remain entirely in place.","Пересекающие слои и все их ключи остаются на месте."],["Extends or shortens crossing animation. Video, audio, precomps and Time Remap need a manual split in AE. Keys inside a removed interval block writing.","Удлиняет или сокращает пересекающую анимацию. Видео, аудио, прекомпозиции и Time Remap требуют ручного разделения в AE. Ключи внутри удаляемого интервала блокируют запись."],["Settings","Настройки"],["Language","Язык"],["Workflow","Работа"],["Remember scope and mode","Запоминать область и режим"],["Refresh from AE automatically","Обновлять сведения из AE"],["Move composition markers","Переносить маркеры композиции"],["Starts in Auto · Layers + Keys unless remembered. Step and appearance are always saved.","Без запоминания открывается Авто · Слои и ключи. Шаг и внешний вид сохраняются всегда."],["When video source handles run out","Если закончились исходные кадры видео"],["Keep This Layer","Оставить этот слой"],["Cancel All","Отменить всё"],["Skipped layers keep all their keys. Other available targets move.","Пропущенный слой и все его ключи остаются на месте. Остальные доступные цели сдвигаются."],["Appearance","Внешний вид"],["Theme","Тема"],["Dark","Тёмная"],["Light","Светлая"],["Follow AE","Как в AE"],["Font","Шрифт"],["System","Системный"],["Mono","Моно"],["Text size","Размер текста"],["Shift button height","Размер кнопок сдвига"],["Button spacing","Интервал кнопок"],["Corner radius","Скругление"],["Accent","Акцент"],["Window animation","Анимация окон"],["High contrast","Повышенный контраст"],["Density","Плотность"],["Compact","Компактно"],["Balanced","Обычно"],["Large","Крупнее"],["Quick Steps","Быстрые шаги"],["Up to 8 frame values, separated by commas","До 8 значений в кадрах, через запятую"],["Changes save automatically.","Изменения сохраняются автоматически."],["Export JSON","Экспорт JSON"],["Import","Импорт"],["Reset Appearance","Сбросить вид"],["How FrameFlow Works","Как работает FrameFlow"],["1. Place the cursor in AE.","1. Поставьте курсор в таймлайне AE."],["Choose a frame step using presets, slider or − / +. Shift changes it by 10; the wheel works over the focused number.","Выберите шаг кнопкой, ползунком или − / +. Shift меняет шаг на 10 кадров; колесо работает над активным числом."],["2. Scope defaults to Auto.","2. По умолчанию — Авто."],["Auto uses selected AE layers, or all layers when none are selected. Selected never expands an empty selection.","Авто использует выделенные в AE слои; без выделения — всю композицию. «Выделенные» без выделения не расширяет область."],["3. Choose Before or After cursor, then an arrow.","3. Выберите До или После курсора и стрелку."],["Left moves earlier; right moves later. Before excludes a key at the cursor; After includes it. Each action reads the current AE cursor and selection.","Влево — раньше, вправо — позже. «До» не включает ключ на курсоре; «После» включает. Перед действием курсор и выделение перечитываются из AE."],["Close Gap","Убрать паузу"],["removes the empty gap under the cursor, independent of step and mode. Plan offers a preview for any direction or Close Gap. Apply Plan executes only the checked targets.","удаляет пустой промежуток под курсором независимо от шага и режима. Меню «План» проверяет любое направление или удаление паузы. «Применить план» выполняет только проверенные изменения."],["Time → Insert / Remove","Время → Вставить / Удалить"],["shifts later layers by the frame step. Keep leaves crossing layers intact; Retime Animation changes eligible animation only. Footage crossings need a manual AE split. No layers or keys are deleted; composition duration stays unchanged. Always preview the interval before applying.","сдвигает последующие слои на выбранный шаг. «Оставить» сохраняет пересекающие слои целиком. «Изменить анимацию» меняет только доступную анимацию. Видео и аудио на пересечении требуют ручного разделения в AE. Слои и ключи не удаляются; длительность композиции не меняется. Перед применением всегда показывается план."],["Insufficient video handles keep that entire layer in place by default. Settings can cancel the entire operation instead. Locked targets and key collisions block writing. Undo / Redo in AE. R refreshes; ? opens Help. Report opens and copies the diagnostics.","Если исходных кадров не хватает, весь этот слой по умолчанию остаётся на месте. В настройках можно выбрать «Отменить всё». Блокировки и коллизии ключей запрещают запись. Undo / Redo выполняйте в AE. R обновляет сведения; ? открывает справку. «Отчёт» открывает и копирует диагностику."],["Storage unavailable. Settings apply to this session.","Хранилище недоступно. Настройки действуют в этой сессии."],["Open FrameFlow via Window → Extensions in After Effects.","Откройте FrameFlow через Window → Extensions в After Effects."],["Open the panel in After Effects","Откройте панель в After Effects"],["Enter 1–1000000 whole frames.","Введите от 1 до 1000000 целых кадров."],["Close Gap","Убрать паузу"],["Insert Time","Вставить время"],["Remove Time","Удалить время"],["Settings file exceeds 20 KB.","Файл настроек превышает 20 KB."],["A layer starts or ends inside the interval. Trim/split it in AE or keep crossing layers.","Слой начинается или заканчивается внутри интервала. Разделите его в AE или оставьте пересекающие слои."],["Crossing video, audio, precomps, Time Remap and reverse Stretch require a split in AE. Choose Keep crossing layers to leave them unchanged.","Видео, аудио, прекомпозиции, Time Remap и обратный Stretch на пересечении требуют разделения в AE. Выберите «Оставить», чтобы сохранить их целиком."],["The interval would create invalid layer bounds.","Интервал создаст недопустимые границы слоя."],["Locked layer","Слой заблокирован"]];
+    pairs.push(
+        ["AE did not answer the read in time. No changes were sent.","AE не ответил на чтение вовремя. Изменения не отправлялись."],
+        ["AE did not reply in time. The edit may have completed. Check the timeline.","AE не ответил вовремя. Операция могла выполниться. Проверьте таймлайн."],
+        ["No FrameFlow data from AE. Reconnecting.","AE не вернул данные FrameFlow. Повторяем подключение."],
+        ["Wait for AE to connect.","Сначала дождитесь подключения к AE."],
+        ["The last edit is unconfirmed.","Результат предыдущего действия неизвестен."]
+    );
+    pairs.push(["limited by source: ","ограничено исходником: "],["Source limit, applied frames = ","Предел исходника, сдвиг в кадрах = "]);
     pairs.push(["Choose a supported arrangement.", "Выберите поддержанную раскладку."],["Choose a layer order.", "Выберите порядок слоёв."],["Choose a layout anchor.", "Выберите начало раскладки."],["Align uses the AE cursor.", "Выравнивание использует курсор AE."],["Invalid arrangement frame count.", "Недопустимое число кадров раскладки."],["Invalid composition timing.", "Некорректные параметры времени композиции."],["Choose at least two layers for Stagger or Sequence.", "Выберите минимум два слоя для лесенки или последовательности."],["Invalid arrangement layer data.", "Некорректные данные слоя для раскладки."],["Arrangement exceeds AE time limits.", "Раскладка выходит за временные границы AE."],["Arrangement targets changed. Preview again.", "Цели раскладки изменились. Повторите проверку."],["Keyed properties changed after preview. Preview again.", "Набор свойств с ключами изменился. Повторите проверку."],["Arrange requires a preview before applying.", "Перед применением раскладки нужен предпросмотр."]);
     pairs.push(["Choose a scope with 1 to 2000 layers.","Выберите область от 1 до 2000 слоёв."]);
     pairs.push(["Command requires a preview before applying.","Перед применением команды нужен предпросмотр."],["Invalid or duplicate plan command registration.","Некорректная или повторная регистрация команды."],["Unknown plan command.","Неизвестная команда плана."]);
@@ -32,7 +40,7 @@ var FFText = (function () {
     var cache = {};
     pairs.push(
         ["In/Out + Keys requires a preview.","Для In/Out и ключей нужен предпросмотр."],
-        ["This edge would hide a visible key. Shorten the shift or use All Keys.","Край скроет видимый ключ. Уменьшите шаг или выберите «Все ключи»."],
+        ["This edge would hide a visible key. Shorten the shift or use Keys.","Край скроет видимый ключ. Уменьшите шаг или выберите «Ключи»."],
         ["Keep at least one frame of the layer.","Оставьте хотя бы один кадр слоя."],
         ["this trim would cut a protected source region.","обрезка затронет защищённую зону."],
         ["Protected region: layer and keys kept in place.","Защищённая зона: слой и ключи сохранились на месте."],
@@ -221,7 +229,7 @@ var FFCore = (function () {
         if (s.scope !== "auto" && s.scope !== "all" && s.scope !== "selected") throw new Error("Неизвестная область");
         return "v1|frames="+frames(s.frames)+"|scope="+s.scope+"|compMarkers="+(s.compMarkers ? "1" : "0");
     }
-    function validMode(mode) { return mode === "offset" || mode === "edges" || mode === "keys" || mode === "selectedKeys" || mode === "layers"; }
+    function validMode(mode) { return mode === "offset" || mode === "keys" || mode === "selectedKeys" || mode === "layers"; }
     function parseAdvancedState(raw) {
         var result = {settings:{mode:"offset",strict:false},storageProtected:false,note:""}, parts, pair, seen = {}, i;
         if (raw === null || typeof raw === "undefined" || raw === "") return result;
@@ -231,7 +239,7 @@ var FFCore = (function () {
                 pair = parts[i].split("=");
                 if (pair.length !== 2 || seen["k:"+pair[0]]) throw new Error("Формат");
                 seen["k:"+pair[0]] = true;
-                if (pair[0] === "mode") { if (!validMode(pair[1])) throw new Error("Режим"); result.settings.mode = pair[1]; }
+                if (pair[0] === "mode") { if (pair[1] === "edges") pair[1] = "offset"; if (!validMode(pair[1])) throw new Error("Режим"); result.settings.mode = pair[1]; }
                 else if (pair[0] === "strict") {
                     if (pair[1] !== "0" && pair[1] !== "1") throw new Error("Строгая проверка");
                     result.settings.strict = pair[1] === "1";
@@ -390,8 +398,8 @@ var FFHost = (function () {
             for (i = 0; i < a.length; i++) if (!equal(a[i],b[i],tolerance)) return false;
             return true;
         }
-        for (k in a) if (a.hasOwnProperty(k)) { countA++; if (!b.hasOwnProperty(k) || !equal(a[k], b[k], tolerance)) return false; }
-        for (k in b) if (b.hasOwnProperty(k)) countB++;
+        for (k in a) if (Object.prototype.hasOwnProperty.call(a,k)) { countA++; if (!Object.prototype.hasOwnProperty.call(b,k) || !equal(a[k], b[k], tolerance)) return false; }
+        for (k in b) if (Object.prototype.hasOwnProperty.call(b,k)) countB++;
         return countA === countB;
     }
     function readableTextFields(value, fallback) {
@@ -412,7 +420,7 @@ var FFHost = (function () {
             for (i = 0; i < reflected.length; i++) names[String(reflected[i].name)] = true;
         } catch (noReflection) { }
         for (name in value) names[name] = true;
-        for (name in names) if (names.hasOwnProperty(name) && name !== "reflect" && name !== "__proto__") {
+        for (name in names) if (Object.prototype.hasOwnProperty.call(names,name) && name !== "reflect" && name !== "__proto__") {
             try {
                 v = value[name];
                 if (typeof v === "undefined") out[name] = {state:"undefined"};
@@ -458,7 +466,7 @@ var FFHost = (function () {
         return s;
     }
     function copyParameters(v) {
-        var s = {}, k; for (k in v) if (v.hasOwnProperty(k)) s[k] = v[k]; return s;
+        var s = {}, k; for (k in v) if (Object.prototype.hasOwnProperty.call(v,k)) s[k] = v[k]; return s;
     }
     function easeList(a) {
         var b = [], i; for (i = 0; i < a.length; i++) b.push({speed:a[i].speed, influence:a[i].influence}); return b;
@@ -778,6 +786,21 @@ var FFHost = (function () {
         if (!layers.length && scope === "selected") throw new Error("Выделите слои или выберите Авто / Всю композицию.");
         return layers;
     }
+    function smartMode(comp, request) {
+        // Use the physical AE selection. Even keys on the *opposite* side prevent widening to layers.
+        var layers = selectedLayers(comp,request.scope,request.layerIds), i, j, k, props, p, keys;
+        for (i = 0; i < layers.length; i++) {
+            props = layers[i].selectedProperties || [];
+            for (j = 0; j < props.length; j++) {
+                p = props[j];
+                if (p.propertyType !== PropertyType.PROPERTY || !p.numKeys || p.isSeparationLeader && p.dimensionsSeparated) continue;
+                keys = p.selectedKeys;
+                if (keys && keys.length) return "selectedKeys";
+                if (!keys) for (k = 1; k <= p.numKeys; k++) if (p.keySelected(k)) return "selectedKeys";
+            }
+        }
+        return "offset";
+    }
     function inspectGap(scope) {
         var context = readContext(), layers = selectedLayers(context.comp,scope), models = [], i, l;
         for (i = 0; i < layers.length; i++) {
@@ -858,7 +881,7 @@ var FFHost = (function () {
                 if (oldTime < layer.inPoint-eps || oldTime > layer.outPoint+eps) continue;
                 newTime = edit ? edit.times[j-1] : oldTime;
                 if (newTime < after.inPoint-eps || newTime > after.outPoint+eps)
-                    throw new Error("This edge would hide a visible key. Shorten the shift or use All Keys.");
+                    throw new Error("This edge would hide a visible key. Shorten the shift or use Keys.");
             }
         }
     }
@@ -1115,20 +1138,24 @@ var FFHost = (function () {
         }
         for (i = 0; i < plan.changes.length; i++) if (intervalSignature(plan.changes[i].layer) !== plan.changes[i].intervalSignature) throw new Error("Keyed properties changed after preview. Preview again.");
     }
-    function keysSpanCursor(props, time) {
-        var before = false, after = false, i, p;
-        for (i = 0; i < props.length; i++) {
-            p = props[i];
-            if (!p.numKeys || (p.isSeparationLeader && p.dimensionsSeparated)) continue;
-            before = before || p.keyTime(1) < time;
-            after = after || p.keyTime(p.numKeys) >= time;
-            if (before && after) return true;
-        }
-        return false;
+    /* One effective delta per crossing layer. Never slide its keys farther than its source permits. */
+    function limitEdge(layer, edge, limit, request, context) {
+        if (request.mediaPolicy !== "skip" || request.markerTimes || request.operation) return false;
+        var head = limit.field === "In", available = limit.available - (head ? layer.inPoint : layer.outPoint);
+        var fd = context.frameDuration, sign = request.direction;
+        if (available * sign <= 0) return false;
+        // A whole-frame request must stay on the original frame grid. A nested source can be subframe.
+        var amount = request.deltaSeconds ? Math.abs(available) : Math.floor(Math.abs(available)/fd+0.000001)*fd;
+        if (amount < fd*0.000001 || amount >= Math.abs(edge.delta)) return false;
+        edge.delta = sign*amount;
+        if (head) edge.inPoint = layer.inPoint + edge.delta;
+        else edge.outPoint = layer.outPoint + edge.delta;
+        return true;
     }
     function prepare(request, nestedContext) {
         var context = nestedContext || readContext(), comp = context.comp, layers = [], i, j, k, layer, props, p, path, s, kp, lp, count = 0;
         var plan = {comp:comp,context:context,request:request,changes:[],skips:[],errors:[],notes:[],layerCount:0,mediaLimits:[],keptCrossing:[]};
+        var keyRequest = request, clamped = false;
         var interval = request.operation === "insertTime" || request.operation === "removeTime";
         if (request.markerTimes) {
             context.cti = request.region === "after" ? request.markerTimes[0] : request.markerTimes[request.markerTimes.length-1];
@@ -1155,7 +1182,7 @@ var FFHost = (function () {
             if (snap.marker) for (var m = 0; m < snap.keys.length; m++) {
                 if (snap.keys[m].value.protectedRegion && FFCore.inRegion(snap.keys[m].time,{region:request.region,cti:context.cti})) throw new Error("Protected Region: перенос этой части слоя пропущен");
             }
-            info = FFCore.keyPlan(snap.keys,context,request,false,snap.marker);
+            info = FFCore.keyPlan(snap.keys,context,keyRequest,false,snap.marker);
             if (info.error) throw keyPlanError(plan,info,snap.keys,layer,path);
             if (info.skip && request.skipUnsupported) { policySkip(plan,layer ? labelFor(layer,pathOf(prop,layer)) : "Composition markers",info.skip); return {snapshot:snap,times:originalTimes(snap),moved:0}; }
             if (info.skip) throw new Error(info.skip);
@@ -1181,13 +1208,9 @@ var FFHost = (function () {
             if (request.operation === "closeGap" && layer.inPoint < context.cti) continue;
             props = null;
             var keysOnly = false;
-            if (!request.operation && request.mode === "offset" && (request.markerTimes ?
-                FFMarkerReference.crosses(request,layer.inPoint,layer.outPoint,false) : layer.inPoint < context.cti && layer.outPoint > context.cti)) {
-                props = scanLayer(layer);
-                keysOnly = request.markerTimes ? FFMarkerReference.spansKeys(props,request,layer) : keysSpanCursor(props,context.cti);
-                if (!plan.offsetSpans) plan.offsetSpans = [];
-                plan.offsetSpans.push({layer:layer,signature:intervalSignature(layer,props,true)});
-            }
+            clamped = false;
+            keyRequest = request;
+            // Only a traversed precomp instance or an explicit property policy may use keys alone.
             if (request.nestedInstances && request.nestedInstances["l"+layer.id]) {
                 if (request.mode === "layers") continue;
                 keysOnly = true;
@@ -1213,7 +1236,12 @@ var FFHost = (function () {
                 }
                 var mediaLimit = mediaBoundaryLimit(layer,lp,context.frameDuration * 0.000001);
                 if (mediaLimit) {
-                    plan.mediaLimits.push(mediaLimit); plan.skips.push(labelFor(layer,[])+": "+mediaLimit.message); continue;
+                    clamped = limitEdge(layer,lp,mediaLimit,request,context);
+                    if (!clamped) {
+                        plan.mediaLimits.push(mediaLimit); plan.skips.push(labelFor(layer,[])+": "+mediaLimit.message); continue;
+                    }
+                    keyRequest = {region:request.region,direction:request.direction,deltaSeconds:lp.delta,
+                        labelFilter:request.labelFilter,labelIds:request.labelIds};
                 }
             }
             var entries = [], failed = "", moved = 0;
@@ -1249,7 +1277,7 @@ var FFHost = (function () {
                     }
                     entries.push({path:path,snapshot:kp.snapshot,times:kp.times,moved:kp.moved}); moved += kp.moved;
                 }
-                if (lp.kind === "edge" && request.mode === "edges") {
+                if (lp.kind === "edge" && !interval) {
                     if (lp.outPoint-lp.inPoint < context.frameDuration*(1-0.000001)) throw new Error("Keep at least one frame of the layer.");
                     verifyEdgeKeyVisibility(layer,lp,entries,props,context.frameDuration*0.000001);
                 }
@@ -1266,11 +1294,19 @@ var FFHost = (function () {
                 }
                 continue;
             }
-            plan.changes.push({kind:lp.kind,layer:layer,before:{start:layer.startTime,inPoint:layer.inPoint,outPoint:layer.outPoint},
+            if (clamped) {
+                plan.mediaClamped = (plan.mediaClamped || 0)+1;
+                plan.notes.push(labelFor(layer,[])+": "+mediaLimit.field+" · Source limit, applied frames = "+(Math.round((lp.delta/context.frameDuration)*1000)/1000));
+            }
+            if (!request.operation && !request.layerDeltas) {
+                if (!plan.offsetSpans) plan.offsetSpans = [];
+                plan.offsetSpans.push({layer:layer,signature:intervalSignature(layer,props,true)});
+            }
+            plan.changes.push({kind:lp.kind,layer:layer,clamped:clamped,before:{start:layer.startTime,inPoint:layer.inPoint,outPoint:layer.outPoint},
                 after:{start:lp.start,inPoint:lp.inPoint,outPoint:lp.outPoint},properties:entries,delta:lp.delta,moved:moved,label:labelFor(layer,[]),intervalSignature:interval || request.layerDeltas ? intervalSignature(layer,props) : null});
         }
         if (request.compMarkers && comp.markerProperty && comp.markerProperty.numKeys && (interval || relevant(comp.markerProperty))) {
-            layer = null;
+            layer = null; keyRequest = request;
             try {
                 guardInterval(comp.markerProperty);
                 kp = partial(comp.markerProperty,[]);
@@ -1305,13 +1341,20 @@ var FFHost = (function () {
             verifyEntry(change.layer,entry,after ? entry.times : originalTimes(entry.snapshot),tolerance,movedTolerance);
         }
     }
-    function setBounds(layer, bounds, moveStart) {
+    function setBounds(layer, bounds, moveStart, tolerance) {
         if (moveStart && layer.startTime !== bounds.start) layer.startTime = bounds.start;
-        /* Expand before trimming to avoid a transient reversed interval during a large whole-layer move. */
-        if (bounds.outPoint > layer.outPoint) layer.outPoint = bounds.outPoint;
-        if (bounds.inPoint < layer.inPoint) layer.inPoint = bounds.inPoint;
-        if (layer.inPoint !== bounds.inPoint) layer.inPoint = bounds.inPoint;
-        if (layer.outPoint !== bounds.outPoint) layer.outPoint = bounds.outPoint;
+        // A native setter can also change the opposite edge. Expand first, then reconcile both.
+        var pass;
+        for (pass = 0; pass < 2; pass++) {
+            if (bounds.outPoint > layer.outPoint) layer.outPoint = bounds.outPoint;
+            if (bounds.inPoint < layer.inPoint) layer.inPoint = bounds.inPoint;
+            if (layer.inPoint !== bounds.inPoint) layer.inPoint = bounds.inPoint;
+            if (layer.outPoint !== bounds.outPoint) layer.outPoint = bounds.outPoint;
+            if (matchesTime(layer.startTime,bounds.start,tolerance) && matchesTime(layer.inPoint,bounds.inPoint,tolerance) &&
+                    matchesTime(layer.outPoint,bounds.outPoint,tolerance)) return;
+        }
+        // Never acknowledge moved animation with a missing edge. The owned transaction restores it.
+        throw new Error("Границы слоя не совпадают с расчётом");
     }
     function restoreChangeExpressions(change, comp) {
         var j, entry;
@@ -1429,7 +1472,7 @@ var FFHost = (function () {
         if (errors.length) throw new Error(errors.join("\n"));
     }
     function applyPlan(plan) {
-        var result = {ok:false,partial:false,selectionRestored:null,changed:0,changedLayers:0,movedKeys:0,attempted:0,restored:false,recoveryErrors:[],skipped:plan.skips.length,mediaSkipped:plan.mediaLimits ? plan.mediaLimits.length : 0,protectedSkipped:plan.protectedSkipped || 0,conflictSkipped:plan.request.skipKeyConflicts ? plan.conflictLayers || 0 : 0};
+        var result = {ok:false,partial:false,selectionRestored:null,changed:0,changedLayers:0,movedKeys:0,attempted:0,restored:false,recoveryErrors:[],skipped:plan.skips.length,mediaClamped:plan.mediaClamped || 0,mediaSkipped:plan.mediaLimits ? plan.mediaLimits.length : 0,protectedSkipped:plan.protectedSkipped || 0,conflictSkipped:plan.request.skipKeyConflicts ? plan.conflictLayers || 0 : 0};
         var phase = "preflight", currentChange = null, layerSelection = null, recovering = false;
         var opened = false, touched = [], tolerance, written, i, j, c, p, entry;
         function useTiming(change) {
@@ -1461,7 +1504,7 @@ var FFHost = (function () {
                 }
                 if (c.kind !== "property") {
                     checkLayer(c,false,tolerance); verifyLayerProperties(c,false,tolerance);
-                    if (c.kind === "edge" && plan.request.mode === "edges") verifyEdgeKeyVisibility(c.layer,c.after,c.properties,null,tolerance);
+                    if (c.kind === "edge" && !plan.request.interval) verifyEdgeKeyVisibility(c.layer,c.after,c.properties,null,tolerance);
                 }
                 else verifyProperty(target(c,plan.comp),c.snapshot,originalTimes(c.snapshot),tolerance);
             }
@@ -1469,12 +1512,12 @@ var FFHost = (function () {
             for (i = 0; i < plan.changes.length; i++) {
                 phase = "apply"; c = plan.changes[i]; currentChange = c; useTiming(c); touched.push(c); result.attempted++;
                 if (c.kind === "layer") {
-                    setBounds(c.layer,c.after,true);
+                    setBounds(c.layer,c.after,true,written);
                 } else if (c.kind === "edge") {
+                    setBounds(c.layer,c.after,false,written);
                     for (j = 0; j < c.properties.length; j++) {
                         entry = c.properties[j]; if (entry.moved) restoreProperty(resolve(c.layer,entry.path),entry.snapshot,entry.times,true);
                     }
-                    setBounds(c.layer,c.after,false);
                 } else {
                     p = target(c,plan.comp); restoreProperty(p,c.snapshot,c.times,true);
                 }
@@ -1497,7 +1540,7 @@ var FFHost = (function () {
             for (i = touched.length-1; i >= 0; i--) {
                 c = touched[i]; useTiming(c);
                 if (c.kind !== "property") {
-                    try { setBounds(c.layer,c.before,c.kind === "layer"); checkLayer(c,false,tolerance,written); }
+                    try { setBounds(c.layer,c.before,c.kind === "layer",written); checkLayer(c,false,tolerance,written); }
                     catch (boundaryRecoveryError) { result.recoveryErrors.push(c.label+": "+errorInfo(boundaryRecoveryError).message); }
                     /* One failed boundary/property recovery must not prevent the remaining recoveries. */
                     for (j = 0; j < c.properties.length; j++) {
@@ -1599,11 +1642,11 @@ var FFHost = (function () {
         for (i = 0; i < plan.errors.length && lines.length < LIMITS.reportLines; i++) lines.push("БЛОК: "+plan.errors[i]);
         for (i = 0; i < plan.skips.length && lines.length < LIMITS.reportLines; i++) lines.push("ПРОПУСК: "+plan.skips[i]);
         if (lines.length >= LIMITS.reportLines) lines.push("Подробности ограничены 300 строками; сузьте область для полного списка.");
-        if (plan.notes.length) lines.push(plan.notes[0]);
+        for (i = 0; i < plan.notes.length && i < 40; i++) lines.push(plan.notes[i]);
         lines.push("Readback проверяет доступные данные; визуальный результат, недоступные атрибуты и внешние Expressions требуют отдельного теста в AE.");
         return lines.join("\n");
     }
-    return {readContext:readContext,selectedLayers:selectedLayers,inspectGap:inspectGap,prepareGap:prepareGap,prepareInterval:prepareInterval,prepareArrange:prepareArrange, prepare:prepare, applyPlan:applyPlan, report:report, environment:environment,
+    return {readContext:readContext,smartMode:smartMode,selectedLayers:selectedLayers,inspectGap:inspectGap,prepareGap:prepareGap,prepareInterval:prepareInterval,prepareArrange:prepareArrange, prepare:prepare, applyPlan:applyPlan, report:report, environment:environment,
         offsetOptions:offsetOptions, readSelectedKeyLabels:readSelectedKeyLabels,labelSelectedKeys:labelSelectedKeys, snapshotProperty:snapshotProperty, restoreProperty:restoreProperty, verifyProperty:verifyProperty,
         scanLayer:scanLayer, pathOf:pathOf, resolve:resolve, errorInfo:errorInfo, originalTimes:originalTimes};
 }());
@@ -1702,16 +1745,6 @@ var FFMarkerReference = (function () {
         return {kind:whole ? "layer" : "edge",delta:whole ? a : request.region === "after" ? b : a,
             start:start,inPoint:ip,outPoint:op};
     }
-    function spansKeys(props,request,layer) {
-        var i, p, first = Infinity, last = -Infinity, a = request.markerTimes, pos;
-        for (i = 0; i < props.length; i++) {
-            p = props[i];
-            if (!p.numKeys || p.isSeparationLeader && p.dimensionsSeparated) continue;
-            first = Math.min(first,p.keyTime(1)); last = Math.max(last,p.keyTime(p.numKeys));
-        }
-        pos = boundary(a,Math.max(first,layer.inPoint),true);
-        return pos < a.length && a[pos] <= last && a[pos] < layer.outPoint;
-    }
     function guides(comp) {
         var result = [], i, layer, prop;
         for (i = 1; i <= comp.numLayers; i++) {
@@ -1721,7 +1754,7 @@ var FFMarkerReference = (function () {
         return result;
     }
     return {guides:guides,set:set,clear:clear,describe:describe,attach:attach,validate:validate,steps:steps,crosses:crosses,
-        layerPlan:layerPlan,spansKeys:spansKeys};
+        layerPlan:layerPlan};
 }());
 
 /* Nested source time is local to the precomp; its display start is a UI offset. */
@@ -1860,6 +1893,8 @@ var FFNestedOffset = (function () {
             root.changes = root.changes.concat(part.changes);
             for (j = 0; j < part.errors.length; j++) root.errors.push(prefix+part.errors[j]);
             for (j = 0; j < part.skips.length; j++) root.skips.push(prefix+part.skips[j]);
+            root.mediaClamped = (root.mediaClamped || 0)+(part.mediaClamped || 0);
+            for (j = 0; j < part.notes.length; j++) root.notes.push(prefix+part.notes[j]);
             root.mediaLimits = root.mediaLimits.concat(part.mediaLimits);
             root.policySkipped = (root.policySkipped || 0)+(part.policySkipped || 0);
             root.protectedSkipped = (root.protectedSkipped || 0)+(part.protectedSkipped || 0);
@@ -2025,7 +2060,7 @@ var FFTimeTools = (function () {
     function count(c) { return counters["c" + c.id] || 0; }
     function reset(c) { delete counters["c" + c.id]; }
     function record(c, plan, result) {
-        if (!plan || !result.ok || !result.changed || result.partial || plan.entryOp !== "offset") return;
+        if (!plan || !result.ok || !result.changed || result.partial || result.mediaClamped || plan.entryOp !== "offset") return;
         counters["c" + c.id] = count(c) + plan.request.frames * plan.request.direction;
     }
     function measure(c) {
@@ -2185,9 +2220,12 @@ var FFCEP = (function () {
         for (i = 0; i < v.length; i++) { number(v[i], 1, 2147483647, true); if (seen["k" + v[i]]) fail("Повтор цели."); seen["k" + v[i]] = true; }
         return v;
     }
-    function getComp(project) {
+    function getComp(project, allowInactive) {
         var c = project ? project.activeItem : null;
-        if (!(c instanceof CompItem) || !isValid(c)) fail("Откройте композицию в After Effects.");
+        if (!(c instanceof CompItem) || !isValid(c)) {
+            if (allowInactive) return null;
+            fail("Откройте композицию в After Effects.");
+        }
         if (c.numLayers > 2000) fail("Более 2000 слоёв: откройте меньшую композицию.");
         return c;
     }
@@ -2222,14 +2260,23 @@ var FFCEP = (function () {
             return saved && isValid(saved.root) && isValid(saved.comp) && saved.root === root && saved.comp === comp;
         } catch (invalidReference) { return false; }
     }
-    function captureContext() {
+    function captureContext(allowInactive) {
         var project, root, comp, state, signature;
         try {
             project = app.project;
-            comp = getComp(project);
+            // The Project/Footage viewer may briefly own focus. Never write into a cached comp.
+            comp = getComp(project,allowInactive);
+            if (!comp) {
+                saved = null; prepared = null;
+                return null;
+            }
             root = project.rootFolder;
             state = model(comp);
+            // CTI is live metadata, not target identity. A captured plan pins its cursor separately.
+            var time = state.time;
+            delete state.time;
             signature = stringify(state);
+            state.time = time;
         } catch (readError) {
             saved = null;
             prepared = null;
@@ -2245,14 +2292,14 @@ var FFCEP = (function () {
         state.markerReference = FFMarkerReference.describe(comp,root);
         FFTimeTools.useProject(root);
         state.offsetCounter = FFTimeTools.count(comp);
-        state.token = saved.token; state.version = VERSION;
+        state.token = saved.token; state.cursorToken = saved.token+"@"+String(state.time); state.version = VERSION;
         state.environment = {ae:String(app.version), build:String(app.buildNumber), os:String($.os)};
         return {comp:comp, state:state};
     }
     function snapshot() { return captureContext().state; }
     function current(token) {
         var context = captureContext();
-        if (typeof token !== "string" || token !== context.state.token) fail("Композиция изменилась. Обновите панель и повторите действие.");
+        if (typeof token !== "string" || token !== context.state.token) fail("Композиция изменилась. Проверьте выделение и повторите действие.");
         return context.comp;
     }
     function targets(c, list, allowEmpty) {
@@ -2393,7 +2440,9 @@ registerPlan("move", function (c,r) {
 /* Plan-only handler; included inside the private CEP dispatcher at build time. */
 registerPlan("offset", function (c,r) {
     var request;
-    schema(r, "|op||token||ids||scope||deltaFrames||mode||frames||region||direction||compMarkers||mediaPolicy||preview||depth||labelIds||labelFilter||skipLocked||skipDisabled||skipUnsupported||skipProtected||skipKeyConflicts||live|");
+    schema(r, "|op||token||ids||scope||deltaFrames||mode||frames||region||direction||compMarkers||mediaPolicy||preview||depth||labelIds||labelFilter||skipLocked||skipDisabled||skipUnsupported||skipProtected||skipKeyConflicts||live||smart||cursorToken|");
+    if (r.mode === "edges") r.mode = "offset"; // legacy panel requests
+    if (own(r,"cursorToken") && r.cursorToken !== r.token+"@"+String(c.time)) fail("Composition changed. Reopen this action.");
     if (!FFCore.validMode(r.mode)) fail("Режим не распознан."); FFCore.parseFrames(String(r.frames));
     if (r.region !== "before" && r.region !== "after") fail("Сторона не распознана.");
     if (r.direction !== 1 && r.direction !== -1) fail("Направление не распознано."); bool(r.compMarkers);
@@ -2402,15 +2451,18 @@ registerPlan("offset", function (c,r) {
         if (r.scope !== "auto" && r.scope !== "all" && r.scope !== "selected") fail("Выберите Авто, выделенные слои или всю композицию.");
         request = {scope:r.scope};
     }
-    request.mode = r.mode; request.region = r.region; request.direction = r.direction;
+    request.mode = own(r,"smart") && bool(r.smart) ? FFHost.smartMode(c,request) : r.mode; request.region = r.region; request.direction = r.direction;
     if (typeof r.mediaPolicy !== "undefined" && r.mediaPolicy !== "skip" && r.mediaPolicy !== "stop") fail("Неизвестное правило предела исходника.");
     request.mediaPolicy = r.mediaPolicy || "stop";
     request.frames = r.frames; request.strict = true; request.compMarkers = r.compMarkers;
     FFHost.offsetOptions(r,request);
     if (own(r,"skipKeyConflicts")) request.skipKeyConflicts = bool(r.skipKeyConflicts);
     if (request.skipKeyConflicts && r.preview !== true) fail("Skipping conflicting layers requires a preview.");
-    if (request.mode === "edges" && r.preview !== true) fail("In/Out + Keys requires a preview.");
     request.depth = own(r,"depth") ? number(r.depth,-1,1000,true) : 0;
+    if (r.smart && request.mode === "selectedKeys") {
+        request.compMarkers = false;
+        request.depth = 0;
+    }
     FFMarkerReference.attach(c,request,r.preview);
     return request.depth ? FFNestedOffset.prepare(c,request) : FFHost.prepare(request);
 }, true);
@@ -2443,11 +2495,20 @@ registerPlan("offset", function (c,r) {
             keys += change.moved || 0;
             if (plan.arrangement && (change.after.inPoint < 0 || change.after.outPoint > c.duration)) outside++;
             if (change.kind === "property") properties++;
+            else if (change.properties) properties += change.properties.length;
             if (change.layer && !seen["k"+change.layer.id]) { seen["k"+change.layer.id] = true; layers++; }
             if (targets.length >= 100) continue;
             item = {layerId:change.layer ? change.layer.id : null,index:change.layer ? change.layer.index : null,
                 compId:owner.id,compName:owner.name,layerName:change.layer ? change.layer.name : null,
                 frameDuration:owner.frameDuration,displayStart:owner.displayStartTime,kind:change.kind,label:String(change.label).slice(0,500),keys:change.moved || 0,delta:typeof change.delta === "number" ? change.delta : FFCore.offsetSeconds(c,r)};
+            if (change.clamped) item.clamped = true;
+            if (change.kind === "edge") {
+                item.axes = [];
+                for (var entryIndex = 0; entryIndex < change.properties.length; entryIndex++) {
+                    var path = change.properties[entryIndex].path, last = path[path.length-1];
+                    if (last && typeof last.axis === "number") item.axes.push(last.axis);
+                }
+            }
             if (r.markerBinding && item.keys) keyDeltas(item,change);
             if (change.kind === "property" && change.path && change.path.length) {
                 var lastStep = change.path[change.path.length-1];
@@ -2462,7 +2523,7 @@ registerPlan("offset", function (c,r) {
             delta:plan.arrangement ? 0 : FFCore.offsetSeconds(c,r),cti:r.operation === "closeGap" || r.interval ? r.originalCTI : r.markerBinding ? plan.comp.time : c.cti,
             frameDuration:c.frameDuration,displayStart:plan.comp.displayStartTime,blocked:plan.errors.length > 0,
             counts:{layers:layers,keys:keys,properties:properties,changes:plan.changes.length,skipped:plan.skips.length,
-                outsideComposition:outside,conflictLayers:plan.conflictLayers || 0,protectedSkipped:plan.protectedSkipped || 0,mediaSkipped:plan.mediaLimits ? plan.mediaLimits.length : 0,errors:plan.errors.length,keptCrossing:plan.keptCrossing ? plan.keptCrossing.length : 0},targets:targets,
+                outsideComposition:outside,conflictLayers:plan.conflictLayers || 0,protectedSkipped:plan.protectedSkipped || 0,mediaClamped:plan.mediaClamped || 0,mediaSkipped:plan.mediaLimits ? plan.mediaLimits.length : 0,errors:plan.errors.length,keptCrossing:plan.keptCrossing ? plan.keptCrossing.length : 0},targets:targets,
             markerReference:r.markerBinding || null,nestedSources:plan.nestedSources || [],targetsOmitted:Math.max(0,plan.changes.length-targets.length),skips:plan.skips.slice(0,40),errors:plan.errors.slice(0,20),
             skipsOmitted:Math.max(0,plan.skips.length-40),gap:r.operation === "closeGap" ? {start:r.gap.start,end:r.gap.end} : null,
             interval:r.interval || null,keptTargets:plan.keptCrossing ? plan.keptCrossing.slice(0,100) : []};
@@ -2470,11 +2531,15 @@ registerPlan("offset", function (c,r) {
     function action(r) {
         var c, layers, i, on = {}, plan, result, report, state, id, pending, context;
         if (prepared && new Date().getTime()-prepared.created > 120000) prepared = null;
-        if (r.op === "read") { schema(r, "|op|"); return {state:snapshot()}; }
+        if (r.op === "read") {
+            schema(r, "|op|"); context = captureContext(true);
+            return context ? {state:context.state} : {inactive:true};
+        }
         if (r.op === "offset" && own(r,"live")) {
             if (r.live !== true || own(r,"token")) fail("Live offset requests must use the current AE context.");
             if (own(r,"preview")) bool(r.preview);
-            context = captureContext();
+            context = captureContext(true);
+            if (!context) return {inactive:true};
             c = context.comp;
             r.token = context.state.token;
             if (context.state.markerReference) r.preview = true;
@@ -2514,7 +2579,7 @@ registerPlan("offset", function (c,r) {
         }
         if (r.op === "resetCounter" || r.op === "setZone") {
             schema(r,r.op === "setZone" ? "|op||token||baseToken||endFrame|" : "|op||token||baseToken|");
-            if (r.baseToken !== r.token) fail("Composition changed. Reopen this action.");
+            if (r.baseToken !== (r.op === "setZone" ? r.token+"@"+String(c.time) : r.token)) fail("Composition changed. Reopen this action.");
             if (r.op === "resetCounter") {
                 FFTimeTools.reset(c);
                 return {state:snapshot()};
@@ -2535,7 +2600,7 @@ registerPlan("offset", function (c,r) {
         }
         if (r.op === "applyPreview") {
             schema(r, "|op||token||previewId|"); pending = prepared; prepared = null;
-            if (!pending || typeof r.previewId !== "string" || pending.id !== r.previewId || pending.token !== r.token) fail("План устарел. Повторите проверку перед применением.");
+            if (!pending || typeof r.previewId !== "string" || pending.id !== r.previewId || pending.token !== r.token || Math.abs(c.time-pending.cti) > c.frameDuration*0.000001) fail("План устарел. Повторите проверку перед применением.");
             plan = pending.plan; result = FFHost.applyPlan(plan); report = FFHost.report(plan,result,"Применить проверенный план");
         } else if (hasPlan(r.op)) {
             if (typeof r.preview !== "undefined") bool(r.preview);
@@ -2544,9 +2609,9 @@ registerPlan("offset", function (c,r) {
             if (r.preview) {
                 report = FFHost.report(plan, null, "ПРОВЕРКА");
                 state = snapshot();
-                if (state.token !== r.token) fail("Композиция изменилась. Обновите панель и повторите действие.");
+                if (state.token !== r.token) fail("Композиция изменилась. Проверьте выделение и повторите действие.");
                 id = session + ":plan:" + (++planSerial);
-                prepared = {id:id,token:state.token,created:new Date().getTime(),plan:plan};
+                prepared = {id:id,token:state.token,cti:state.time,created:new Date().getTime(),plan:plan};
                 return {state:state,preview:planSummary(plan,id),report:report,blocked:plan.errors.length > 0,
                     message:"План: " + plan.changes.length + "; пропусков: " + plan.skips.length + (plan.mediaLimits && plan.mediaLimits.length ? " · без запаса: " + plan.mediaLimits.length : "")};
             }
@@ -2560,7 +2625,7 @@ registerPlan("offset", function (c,r) {
         if (!result.ok && plan && r.op === "offset" && plan.conflictLayers && plan.changes.length && result.attempted === 0)
             return {state:snapshot(),failure:result,preview:planSummary(plan,null),report:report,message:plan.errors[0]};
         if (!result.ok) return {state:snapshot(), failure:result, report:report, message:(result.error ? result.error.message : plan && plan.errors.length ? plan.errors[0] : "Не удалось завершить проверку записи. Откройте отчёт.") + (plan && plan.errors.length && plan.skips.length ? " " + plan.skips[0] : "") + (result.partial && !result.restored ? " · Recovery not confirmed. Check the timeline before retrying." : "")};
-        return {state:snapshot(), result:result, report:report, warning:result.mediaSkipped > 0 || result.protectedSkipped > 0 || result.conflictSkipped > 0, message:(result.changed ? "Готово · изменений: " + result.changed : "Сцена не изменена") + (plan && (plan.request.mode === "offset" || plan.request.mode === "edges") && result.changed ? " · ключей сдвинуто: " + result.movedKeys : "") + (result.mediaSkipped ? " · без запаса: " + result.mediaSkipped : result.changed ? "" : " · подходящих целей нет") + (result.protectedSkipped ? " · protected layers kept: "+result.protectedSkipped : "") + (result.conflictSkipped ? " · conflicting layers kept: "+result.conflictSkipped : "")};
+        return {state:snapshot(), result:result, report:report, warning:result.mediaClamped > 0 || result.mediaSkipped > 0 || result.protectedSkipped > 0 || result.conflictSkipped > 0, message:(result.changed ? "Готово · изменений: " + result.changed : "Сцена не изменена") + (plan && plan.request.mode === "offset" && result.changed ? " · ключей сдвинуто: " + result.movedKeys : "") + (result.mediaClamped ? " · limited by source: "+result.mediaClamped : "") + (result.mediaSkipped ? " · без запаса: " + result.mediaSkipped : result.changed ? "" : " · подходящих целей нет") + (result.protectedSkipped ? " · protected layers kept: "+result.protectedSkipped : "") + (result.conflictSkipped ? " · conflicting layers kept: "+result.conflictSkipped : "")};
     }
     // Localize diagnostics only. Artist-authored names and native values in state stay intact.
     function localized(output, language) {
@@ -2599,7 +2664,7 @@ registerPlan("offset", function (c,r) {
             output = stringify(output); recent.push({id:request.id, raw:raw, output:output}); if (recent.length > 16) recent.shift(); return output;
         } catch (outer) { return stringify(localized({id:request ? request.id : null, ok:false, error:FFHost.errorInfo(outer)},request && request.language === "en" ? "en" : "ru")); }
     }
-    return {dispatch:dispatch, version:VERSION};
+    return {dispatch:dispatch, version:VERSION, revision:"astra-r1"};
 }());
 
 

@@ -122,7 +122,10 @@ function harness(host,options={}){
     for(const token of tokens){if(token.startsWith('<!--')||token.startsWith('<!'))continue;if(token.startsWith('</')){if(stack.length>1)stack.pop();continue;}if(token.startsWith('<')){const tag=token.match(/^<([\w:-]+)/);if(!tag)continue;const attrs={};const rest=token.slice(tag[0].length,-1).replace(/\/$/,'');for(const m of rest.matchAll(/([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s]+)))?/g))attrs[m[1]]=decode(m[2]??m[3]??m[4]??'');const node=new Element(tag[1],attrs);stack[stack.length-1].append(node);if(!voids.has(node.tagName)&&!token.endsWith('/>'))stack.push(node);}else stack[stack.length-1]._text+=decode(token);}
   }
   const root=new Element('root');document={root,hidden:false,activeElement:null,createElement:tag=>new Element(tag),getElementById:id=>root.querySelector('#'+id),querySelector:sel=>root.querySelector(sel),querySelectorAll:sel=>root.querySelectorAll(sel),contains:node=>root.contains(node),hasFocus:()=>true,addEventListener(type,fn){(listeners.get(type)||listeners.set(type,[]).get(type)).push(fn);},removeEventListener(type,fn){const a=listeners.get(type);if(a)listeners.set(type,a.filter(x=>x!==fn));},execCommand:()=>{if(options.syncCopy===false)return false;copies.push(document.activeElement.value);return true;}};
-  const extension=path.resolve(__dirname,'../extension');parse(fs.readFileSync(path.join(extension,'index.html'),'utf8'),root);document.documentElement=root.querySelector('html');document.body=root.querySelector('body');document.activeElement=document.body;
+  const extension=path.resolve(__dirname,'../extension');
+  const html=fs.readFileSync(path.join(extension,options.standalone?'../PREVIEW.html':'index.html'),'utf8');
+  const scripts=options.standalone?[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m=>m[1]):null;
+  parse(options.standalone?html.replace(/<(style|script)>[\s\S]*?<\/\1>/gi,''):html,root);document.documentElement=root.querySelector('html');document.body=root.querySelector('body');document.activeElement=document.body;
   const ctx={document,location:{search:options.search!==undefined?options.search:(host?'':'?demo=1')},innerWidth:1180,innerHeight:650,URLSearchParams,URL,Blob,console,navigator:{clipboard:{writeText:async()=>{}}},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>{metrics.storageWrites++;storage.set(k,v);}},setTimeout,clearTimeout,requestAnimationFrame:fn=>setTimeout(fn,0),ResizeObserver:class{observe(){}},addEventListener(type,fn){(listeners.get(type)||listeners.set(type,[]).get(type)).push(fn);},removeEventListener(type,fn){const a=listeners.get(type);if(a)listeners.set(type,a.filter(x=>x!==fn));}};
   if(options.clipboard)ctx.navigator.clipboard=options.clipboard;
   if(host)ctx.__adobe_cep__={getSystemPath:()=>'/test/FrameFlow',evalScript(script,cb){if(options.transport)return options.transport(script,cb);const result=vm.runInContext(script,host.ctx);setTimeout(()=>cb(result),0);},getHostEnvironment(){return JSON.stringify({appSkinInfo:{panelBackgroundColor:{color:{red:20,green:20,blue:20}}}});}};
@@ -142,7 +145,9 @@ function harness(host,options={}){
     };
     options._downloads=downloads;
   }
-  ctx.window=ctx;vm.createContext(ctx);for(const file of ['i18n.js','model.js','bridge.js','demo.js','commands.js','ui.js','panel.js']){vm.runInContext(fs.readFileSync(path.join(extension,'js',file),'utf8'),ctx,{filename:file});if(file==='commands.js'&&(options.extraCommands||options.extraGroups)){ctx.__extraCommands=JSON.stringify(options.extraCommands||[]);ctx.__extraGroups=JSON.stringify(options.extraGroups||[]);vm.runInContext('FFCommands=FFCommands.create(FFCommands.groups().concat(JSON.parse(__extraGroups)),FFCommands.all().concat(JSON.parse(__extraCommands)));',ctx);}}
+  ctx.window=ctx;vm.createContext(ctx);
+  if(scripts){for(const code of scripts)vm.runInContext(code,ctx,{filename:'PREVIEW.html'});}
+  else for(const file of ['i18n.js','model.js','bridge.js','demo.js','commands.js','ui.js','panel.js']){vm.runInContext(fs.readFileSync(path.join(extension,'js',file),'utf8'),ctx,{filename:file});if(file==='commands.js'&&(options.extraCommands||options.extraGroups)){ctx.__extraCommands=JSON.stringify(options.extraCommands||[]);ctx.__extraGroups=JSON.stringify(options.extraGroups||[]);vm.runInContext('FFCommands=FFCommands.create(FFCommands.groups().concat(JSON.parse(__extraGroups)),FFCommands.all().concat(JSON.parse(__extraCommands)));',ctx);}}
   const $=id=>document.getElementById(id),until=async predicate=>{const deadline=Date.now()+3000;while(!predicate()){if(Date.now()>deadline)throw Error('UI did not reach the expected state: '+$('status').textContent);await new Promise(r=>setTimeout(r,5));}},settle=async()=>{await new Promise(r=>setTimeout(r,0));await until(()=>$('app').getAttribute('aria-busy')!=='true');};
   return {$,document,ctx,listeners,storage,copies,metrics,settle,until,dispose(){for(const fn of listeners.get('beforeunload')||[])fn();},focus(){for(const fn of listeners.get('focus')||[])fn();},key(key,extra={}){for(const fn of listeners.get('keydown')||[])fn({key,target:document.body,preventDefault(){},...extra});}};
 }
@@ -150,6 +155,11 @@ function hostScene(){const f=require('./host-fixture.cjs').fixture();f.comp.item
 function tool(h,owner,value){
   if(h.$(owner).getAttribute('aria-expanded')!=='true')h.$(owner).click();
   h.$(owner+'-'+value).click();
+}
+function viaPalette(h,query){
+  h.key('k',{code:'KeyK',ctrlKey:true});
+  const field=h.$('palette-search');field.value=query;field.dispatch('input');
+  field.dispatch('keydown',{key:'Enter'});
 }
 function scope(h,value){h.$('scope').querySelector('[data-scope="'+value+'"]').click();}
 function mode(h,value){h.$('mode').querySelector('[data-mode="'+value+'"]').click();}
@@ -171,7 +181,18 @@ for(const region of ['before','after'])for(const direction of [-1,1])test('UI '+
 test('Auto commands work with no selection and gap uses the same automatic scope',async()=>{const f=hostScene();f.comp.items.forEach(l=>l.selected=false);const h=harness(f);try{await h.settle();assert.match(h.$('scope').textContent,/Авто/);assert.equal(h.$('after-plus').disabled,false);h.$('gap').click();await h.settle();assert.equal(f.comp.items[1].inPoint,2);assert.equal(f.groups(),1);}finally{h.dispose();}});
 test('commands refresh CTI before calculating the region without demanding manual refresh',async()=>{const f=hostScene(),h=harness(f);try{await h.settle();mode(h,'layers');scope(h,'all');f.comp.time=9;h.$('before-plus').click();await h.settle();assert.equal(f.comp.items[0].inPoint,.5);assert.equal(f.comp.items[1].inPoint,6.5);assert.equal(f.groups(),1);assert.doesNotMatch(h.$('status').textContent,/Обновите/);}finally{h.dispose();}});
 test('Auto resolves a changed AE selection at action time, never cached UI IDs',async()=>{const f=hostScene(),h=harness(f);try{await h.settle();mode(h,'layers');f.comp.items[0].selected=false;f.comp.items[1].selected=true;h.$('after-plus').click();await h.settle();assert.equal(f.comp.items[0].inPoint,0);assert.equal(f.comp.items[1].inPoint,6.5);assert.equal(f.groups(),1);}finally{h.dispose();}});
-test('Selected with empty selection is visibly unavailable without widening scope',async()=>{const f=hostScene();f.comp.items.forEach(l=>l.selected=false);const h=harness(f);try{await h.settle();scope(h,'selected');assert.equal(h.$('after-plus').disabled,true);assert.equal(h.$('gap').disabled,true);assert.match(h.$('scope').querySelector('[data-scope="selected"]').title,/Нет выделенных/);h.$('after-plus').click();await h.settle();assert.equal(f.groups(),0);scope(h,'auto');assert.equal(h.$('after-plus').disabled,false);}finally{h.dispose();}});
+test('Selected remains actionable, never widens scope, and consumes the first click after a selection',async()=>{
+  const f=hostScene();f.comp.items.forEach(l=>l.selected=false);const h=harness(f);
+  try{
+    await h.settle();scope(h,'selected');
+    assert.equal(h.$('after-plus').disabled,false);assert.equal(h.$('gap').disabled,false);
+    assert.match(h.$('scope').querySelector('[data-scope="selected"]').title,/Нет выделенных/);
+    h.$('after-plus').click();await h.settle();assert.equal(f.groups(),0);
+    f.comp.items[1].selected=true;h.$('after-plus').click();await h.settle();
+    assert.equal(f.groups(),1);assert.equal(f.comp.items[1].inPoint,6.5);
+    assert.equal(f.comp.items[0].inPoint,0);assert.equal(h.$('selection-count').textContent,'1/2');
+  }finally{h.dispose();}
+});
 test('invalid frame drafts survive; gap remains independent of step input',async()=>{const f=hostScene(),h=harness(f);try{await h.settle();h.$('frames').focus();h.$('frames').value='';h.$('frames').dispatch('input');assert.equal(h.$('frames').value,'');assert.equal(h.$('after-plus').disabled,true);assert.equal(h.$('gap').disabled,false);h.$('gap').click();await h.settle();assert.equal(f.comp.items[1].inPoint,2);}finally{h.dispose();}});
 test('Preview can choose any side and never creates an Undo group',async()=>{const f=hostScene(),h=harness(f);try{await h.settle();mode(h,'layers');scope(h,'all');h.$('before-plus').click();await h.settle();const groups=f.groups(),before=f.comp.items[0].inPoint;preview(h,'before:1');await h.settle();assert.equal(f.groups(),groups);assert.equal(f.comp.items[0].inPoint,before);assert.equal(h.$('overlay').hidden,true);assert.equal(h.$('offset-plan').hidden,false);assert.match(h.$('offset-plan').textContent,/До курсора/);assert.ok(h.$('apply-preview'));assert.equal(h.copies.length,0);}finally{h.dispose();}});
 test('removed timeline shortcuts cannot trigger whole-composition moves',async()=>{const f=hostScene(),h=harness(f);try{await h.settle();h.key('ArrowRight');h.key('ArrowLeft',{shiftKey:true});h.key('s');h.key('[');await h.settle();assert.equal(f.groups(),0);}finally{h.dispose();}});
@@ -234,10 +255,20 @@ test('inline tools close with Escape and Help restores focus',async()=>{
   }finally{h.dispose();}
 });
 test('cold startup works with scoped evalFile and a detached global namespace',async()=>{const version=require('../package.json').version,f=require('./host-fixture.cjs').fixture({unloaded:true,detachedGlobal:true}),h=harness(f);try{await h.settle();assert.equal(h.$('connection').textContent,'AE');assert.equal(f.ctx.FrameFlowCEP,undefined);assert.equal(f.ctx.$.global.FrameFlowCEP.version,version);h.$('open-report').click();assert.match(h.copies[0],new RegExp('Загрузчик: ready / ядро: '+version.replace(/\./g,'\\.')));assert.match(h.copies[0],/build 99/);assert.equal(f.writes(),0);}finally{h.dispose();}});
-test('connection failure stops background retries; explicit Refresh restores the compact controls',async()=>{const f=hostScene();let broken=true,calls=0;const h=harness(f,{transport(script,cb){calls++;if(broken)cb('EvalScript error.');else cb(vm.runInContext(script,f.ctx));}});try{await h.settle();assert.equal(calls,1);assert.equal(h.$('after-plus').disabled,true);h.focus();await new Promise(r=>setTimeout(r,2000));assert.equal(calls,1);h.$('open-report').click();assert.match(h.copies[0],/BOOT_EMPTY/);h.$('close-dialog').click();broken=false;h.$('refresh').click();await h.settle();assert.equal(h.$('connection').textContent,'AE');assert.equal(h.$('after-plus').disabled,false);}finally{h.dispose();}});
+test('cold bootstrap failure automatically recovers on heartbeat and retains the original diagnostic',async()=>{
+  const f=hostScene();let broken=true,calls=0;
+  const h=harness(f,{transport(script,cb){calls++;cb(broken?'EvalScript error.':vm.runInContext(script,f.ctx));}});
+  try{
+    await h.settle();assert.equal(calls,1);assert.equal(h.$('after-plus').disabled,false);
+    broken=false;
+    await h.until(()=>h.$('connection').textContent==='AE');
+    assert.equal(calls,3);assert.equal(f.groups(),0);
+    h.$('open-report').click();assert.match(h.copies[0],/BOOT_EMPTY/);
+  }finally{h.dispose();}
+});
 test('invalid frame draft survives losing focus and a metadata refresh',async()=>{const f=hostScene(),h=harness(f);try{await h.settle();h.$('frames').focus();h.$('frames').value='';h.$('frames').dispatch('input');h.$('refresh').focus();h.$('refresh').click();await h.settle();assert.equal(h.$('frames').value,'');assert.equal(h.$('after-plus').disabled,true);h.document.querySelector('[data-step="5"]').click();assert.equal(Number(h.$('frames').value),5);assert.equal(h.$('after-plus').disabled,false);}finally{h.dispose();}});
 
-test('an upgraded panel visibly starts Auto and layers-and-keys while preserving the frame step',async()=>{const M=require('../extension/js/model.js'),h=harness(null,{savedPreferences:{...M.defaults,version:2,scope:'selected',mode:'keys',frames:5}});try{await h.settle();assert.equal(selectedOption(h,'scope','scope'),'auto');assert.equal(selectedOption(h,'mode','mode'),'offset');assert.equal(Number(h.$('frames').value),5);h.$('open-settings').click();assert.equal(h.$('dialog-body').querySelector('[data-toggle="rememberContext"]').checked,false);}finally{h.dispose();}});
+test('explicit opt-out starts Auto and Layers + Keys while preserving the frame step',async()=>{const M=require('../extension/js/model.js'),h=harness(null,{savedPreferences:{...M.defaults,version:2,rememberContext:false,scope:'selected',mode:'keys',frames:5}});try{await h.settle();assert.equal(selectedOption(h,'scope','scope'),'auto');assert.equal(selectedOption(h,'mode','mode'),'offset');assert.equal(Number(h.$('frames').value),5);h.$('open-settings').click();assert.equal(h.$('dialog-body').querySelector('[data-toggle="rememberContext"]').checked,false);}finally{h.dispose();}});
 test('remember-context is explicit and preserves a selected-only startup',async()=>{const M=require('../extension/js/model.js'),h=harness(null,{savedPreferences:{...M.defaults,scope:'selected',mode:'selectedKeys',rememberContext:true}});try{await h.settle();assert.equal(selectedOption(h,'scope','scope'),'selected');assert.equal(selectedOption(h,'mode','mode'),'selectedKeys');}finally{h.dispose();}});
 test('default media skip is visible in status, report and history and can be changed to stop',async()=>{const f=require('./host-fixture.cjs').fixture(),l=f.comp.items[0];l.source.duration=6;f.comp.items[1].inPoint=7;const original=JSON.stringify(l.keys),h=harness(f);try{await h.settle();h.document.querySelector('[data-step="5"]').click();h.$('after-plus').click();await h.settle();assert.match(h.$('status').textContent,/без запаса: 1/);assert.equal(h.$('status-icon').classList.contains('warning'),true);assert.equal(l.outPoint,6);assert.equal(JSON.stringify(l.keys),original);assert.ok(Math.abs(f.comp.items[1].inPoint-7-5/24)<1e-10);h.$('open-report').click();assert.match(h.copies[0],/MediaPolicy=skip/);assert.match(h.copies[0],/Последние события:[\s\S]*offset Готово · изменений: 1 · ключей сдвинуто: 3 · без запаса: 1/);h.$('close-dialog').click();h.$('open-settings').click();settingsTab(h,'workflow');h.$('dialog-body').querySelectorAll('[data-pref]').find(b=>b.dataset.pref==='mediaPolicy'&&b.dataset.value==='stop').click();h.$('close-dialog').click();const writes=f.writes();h.$('after-plus').click();await h.settle();assert.match(h.$('status').textContent,/Строгая проверка/);assert.equal(f.writes(),writes);assert.equal(f.groups(),1);}finally{h.dispose();}});
 
@@ -248,7 +279,7 @@ test('blocked media preview has no enabled Apply and gives reasons without copyi
 test('preview escapes composition layer titles as text',async()=>{const f=hostScene();f.comp.items[1].name='<img src=x onerror=boom> Very long layer name';const h=harness(f);try{await h.settle();mode(h,'layers');preview(h);await h.settle();assert.equal(h.$('offset-plan-details-body').innerHTML,'');const details=offsetDetails(h);assert.match(details.textContent,/<img src=x onerror=boom>/);assert.equal(details.querySelector('img'),null);assert.equal(f.groups(),0);}finally{h.dispose();}});
 
 test('fresh English UI is compact and removes redundant visible controls',async()=>{const h=harness(null,{fresh:true});try{await h.settle();assert.equal(h.document.documentElement.getAttribute('lang'),'en');assert.match(h.$('scope').textContent,/Auto/);assert.equal(selectedOption(h,'mode','mode'),'offset');for(const id of ['scope-hint','cti-label','preview-toggle','mode-note'])assert.equal(h.$(id),null);assert.equal(h.document.querySelectorAll('[data-scope]').length,3);assert.equal(h.document.querySelectorAll('.shift-label').length,0);assert.equal(h.$('before-plus').textContent,'12');h.$('open-settings').click();assert.equal(h.$('dialog-title').textContent,'Settings');assert.match(h.$('dialog-body').textContent,/Language/);}finally{h.dispose();}});
-test('language switch immediately updates main UI, settings, help and report and persists v4',async()=>{const f=hostScene();f.comp.name='Маркеры композиции';const h=harness(f,{fresh:true});try{await h.settle();assert.equal(h.$('comp-name').textContent,'Маркеры композиции');h.$('open-settings').click();settingsTab(h,'data');h.$('dialog-body').querySelectorAll('[data-pref]').find(b=>b.dataset.pref==='language'&&b.dataset.value==='ru').click();assert.equal(h.document.documentElement.getAttribute('lang'),'ru');assert.equal(h.$('dialog-title').textContent,'Настройки');h.$('close-dialog').click();assert.match(h.$('scope').textContent,/Авто/);h.$('open-help').click();assert.match(h.$('dialog-body').textContent,/Перенос/);h.$('close-dialog').click();h.$('open-report').click();assert.match(h.$('report-text').value,/Область:/);await h.until(()=>{const raw=[...h.storage.values()][0];return raw&&JSON.parse(raw).language==='ru';});const saved=JSON.parse([...h.storage.values()][0]);assert.equal(saved.language,'ru');assert.equal(saved.version,4);assert.equal(h.$('comp-name').textContent,'Маркеры композиции');}finally{h.dispose();}});
+test('language switch immediately updates main UI, settings, help and report and persists v4',async()=>{const f=hostScene();f.comp.name='Маркеры композиции';const h=harness(f,{fresh:true});try{await h.settle();assert.equal(h.$('comp-name').textContent,'Маркеры композиции');h.$('open-settings').click();settingsTab(h,'data');h.$('dialog-body').querySelectorAll('[data-pref]').find(b=>b.dataset.pref==='language'&&b.dataset.value==='ru').click();assert.equal(h.document.documentElement.getAttribute('lang'),'ru');assert.equal(h.$('dialog-title').textContent,'Настройки');h.$('close-dialog').click();assert.match(h.$('scope').textContent,/Авто/);h.$('open-help').click();assert.match(h.$('dialog-body').textContent,/Умный сдвиг/);h.$('close-dialog').click();h.$('open-report').click();assert.match(h.$('report-text').value,/Область:/);await h.until(()=>{const raw=[...h.storage.values()][0];return raw&&JSON.parse(raw).language==='ru';});const saved=JSON.parse([...h.storage.values()][0]);assert.equal(saved.language,'ru');assert.equal(saved.version,4);assert.equal(h.$('comp-name').textContent,'Маркеры композиции');}finally{h.dispose();}});
 test('English host status, report and blocked reasons contain no own Russian text',async()=>{const f=require('./host-fixture.cjs').fixture();f.comp.items[0].source.duration=6;f.comp.items[1].inPoint=7;const h=harness(f,{fresh:true});try{await h.settle();h.$('after-plus').click();await h.settle();assert.match(h.$('status').textContent,/Done/);h.$('open-report').click();assert.doesNotMatch(h.$('report-text').value,/[А-Яа-яЁё]/);h.$('close-dialog').click();h.$('open-settings').click();settingsTab(h,'workflow');h.$('dialog-body').querySelectorAll('[data-pref]').find(b=>b.dataset.pref==='mediaPolicy'&&b.dataset.value==='stop').click();h.$('close-dialog').click();preview(h);await h.settle();const details=offsetDetails(h);assert.match(details.textContent,/Writing blocked/);assert.doesNotMatch(details.textContent,/[А-Яа-яЁё]/);}finally{h.dispose();}});
 test('Insert and Remove Time route through an explicit interval plan without immediate writes',async()=>{for(const action of ['insert','remove']){const f=hostScene(),h=harness(f,{fresh:true});try{await h.settle();tool(h,'time-menu',action);assert.equal(f.groups(),0);assert.match(h.$('dialog-title').textContent,action==='insert'?/Insert/:/Remove/);h.$('interval-preview').click();await h.settle();assert.equal(f.groups(),0);assert.equal(h.$('apply-preview').disabled,false);assert.match(h.$('dialog-body').textContent,/No layers or keys are deleted/);h.$('apply-preview').click();await h.settle();assert.equal(f.groups(),1);assert.equal(f.comp.items[1].inPoint,action==='insert'?6.5:5.5);}finally{h.dispose();}}});
 
@@ -359,9 +390,9 @@ test('time tools calculate exact steps and preview the cursor range before writi
     await h.settle();
     const field=h.$('frames');field.focus();field.value='(24+6)/2';field.dispatch('input');assert.equal(h.$('after-plus').disabled,true);
     field.dispatch('keydown',{key:'Enter',preventDefault(){}});assert.equal(Number(field.value),15);assert.equal(h.$('after-plus').disabled,false);
-    tool(h,'time-menu','time-zone');const end=h.$('zone-end');end.value='120';end.dispatch('input');
+    viaPalette(h,'Range from cursor');const end=h.$('zone-end');end.value='120';end.dispatch('input');
     assert.equal(f.comp.workAreaStart,0);h.$('use-zone').click();assert.equal(Number(field.value),24);assert.equal(f.groups(),0);
-    tool(h,'time-menu','time-zone');h.$('apply-zone').click();await h.settle();assert.equal(f.comp.workAreaStart,4);assert.equal(f.comp.workAreaDuration,1);
+    viaPalette(h,'Range from cursor');h.$('apply-zone').click();await h.settle();assert.equal(f.comp.workAreaStart,4);assert.equal(f.comp.workAreaDuration,1);
     tool(h,'time-menu','measure-time');await h.settle();h.$('use-seam').click();assert.equal(Number(field.value),96);
   }finally{h.dispose();}
 });
@@ -377,11 +408,12 @@ test('offset options inspect nested sources and import the actual selected key l
     await h.settle();
     h.$('open-settings').click();settingsTab(h,'workflow');h.$('open-offset-options').click();
     h.$('use-selected-labels').click();await h.settle();
-    assert.equal(h.$('dialog-body').querySelector('[data-label-id="9"]').getAttribute('aria-pressed'),'true');
+    assert.match(h.$('filter-hint').textContent,/AE labels · 9/);
+    assert.equal(h.document.querySelectorAll('[data-label-id]').length,0);
     h.$('inspect-precomps').click();await h.settle();
     assert.match(h.$('dialog-body').innerHTML,/Child &lt;comp&gt;/);
     h.$('hierarchy-depth').querySelectorAll('input').forEach(input=>input.checked=input.value==='1');h.$('use-hierarchy-depth').click();
-    assert.equal(Number(h.$('offset-depth').value),1);
+    assert.equal(h.document.querySelector('[data-depth-chip="1"]').getAttribute('aria-pressed'),'true');
     assert.equal(f.writes(),0);
   }finally{h.dispose();}
 });
@@ -393,13 +425,13 @@ test('the reference picker lists only layers with markers and can clear an unava
   const h=harness(f,{fresh:true}),writes=f.writes();
   try{
     await h.settle();
-    tool(h,'time-menu','markerReference');await h.settle();
+    viaPalette(h,'Marker reference');await h.settle();
     assert.equal(h.$('marker-layer').querySelectorAll('input').find(input=>input.checked).value,String(source.id));
     assert.doesNotMatch(h.$('dialog-body').innerHTML, /Layer 101/);
     h.$('set-marker-reference').click();await h.settle();
     assert.equal(f.state().markerReference.layerId,source.id);
     count=0;
-    tool(h,'time-menu','markerReference');await h.settle();
+    viaPalette(h,'Marker reference');await h.settle();
     assert.equal(h.$('set-marker-reference').disabled,true);
     h.$('clear-marker-reference').click();await h.settle();
     assert.equal(f.state().markerReference,null);
@@ -407,18 +439,16 @@ test('the reference picker lists only layers with markers and can clear an unava
   }finally{h.dispose();}
 });
 
-test('In/Out + Keys uses the same arrows and opens a plan before editing the edge',async()=>{
+test('four shift modes with no extra edge mode, direct edge and key move on first click',async()=>{
   const {fixture}=require('./host-fixture.cjs');
   const f=fixture(),layer=f.comp.layer(1);
   f.comp.layer(2).selected=false;f.comp.time=2.5;
   const h=harness(f,{fresh:true});
   try{
     await h.settle();
-    mode(h,'edges');
+    assert.deepEqual(h.document.querySelectorAll('[data-mode]').map(node=>node.dataset.mode),['offset','layers','keys','selectedKeys']);
     h.$('after-minus').click();await h.settle();
-    assert.equal(h.$('apply-preview').disabled,false);
-    assert.equal(f.groups(),0);
-    h.$('apply-preview').click();await h.settle();
+    assert.equal(h.$('apply-preview'),null);
     assert.equal(f.groups(),1);
     assert.equal(layer.outPoint,5.5);
     assert.deepEqual(layer.keys.map(k=>k.time),[1,2,2.5]);
@@ -524,7 +554,7 @@ test('Time Inspect precomps opens expanded read-only conflict analysis without w
   const h=harness(f,{fresh:true});
   try{
     await h.settle();
-    tool(h,'time-menu','inspect-precomps');await h.settle();
+    viaPalette(h,'Inspect precomps');await h.settle();
     assert.equal(h.$('dialog-title').textContent,'Precomp hierarchy');
     const text=h.$('dialog-body').textContent;
     assert.match(text,/Shared Precomp/);
@@ -732,11 +762,11 @@ test('Wave 2 color formats, extreme settings Escape recovery, save-defaults sync
     h.key('6');assert.equal(h.$('frames').value,'24');
     h.key(']');assert.equal(h.$('frames').value,'25');
     h.key('[',{shiftKey:true});assert.equal(h.$('frames').value,'15');
-    h.key('m');assert.equal(selectedOption(h,'mode','mode'),'edges');
+    h.key('m');assert.equal(selectedOption(h,'mode','mode'),'layers');
     h.key('s');assert.equal(selectedOption(h,'scope','scope'),'selected');
     h.key('s');assert.equal(selectedOption(h,'scope','scope'),'all');
     h.key('s');assert.equal(selectedOption(h,'scope','scope'),'auto');
-    h.key('m');h.key('m');h.key('m');h.key('m');
+    h.key('m');h.key('m');h.key('m');
     assert.equal(selectedOption(h,'mode','mode'),'offset');
 
     h.$('open-settings').click();
@@ -863,7 +893,7 @@ test('Wave 4 RU-layout physical shortcuts, Quick Command Palette, Paste Merge/Di
     assert.equal(h.$('refresh').getAttribute('aria-keyshortcuts'),'R');
     assert.equal(h.$('gap').getAttribute('aria-keyshortcuts'),'G');
     h.key('ь',{code:'KeyM'});
-    assert.equal(selectedOption(h,'mode','mode'),'edges');
+    assert.equal(selectedOption(h,'mode','mode'),'layers');
     h.key('ы',{code:'KeyS'});
     assert.equal(selectedOption(h,'scope','scope'),'selected');
     h.key('ъ',{code:'BracketRight'});
@@ -875,7 +905,7 @@ test('Wave 4 RU-layout physical shortcuts, Quick Command Palette, Paste Merge/Di
     assert.equal(h.$('overlay').hidden,true);
     // Restore default context for palette checks
     h.key('ы',{code:'KeyS'});h.key('ы',{code:'KeyS'});
-    h.key('ь',{code:'KeyM'});h.key('ь',{code:'KeyM'});h.key('ь',{code:'KeyM'});h.key('ь',{code:'KeyM'});
+    h.key('ь',{code:'KeyM'});h.key('ь',{code:'KeyM'});h.key('ь',{code:'KeyM'});
     assert.equal(selectedOption(h,'scope','scope'),'auto');
     assert.equal(selectedOption(h,'mode','mode'),'offset');
 
@@ -1004,12 +1034,15 @@ test('silent background sync avoids UI busy/disabled flicker and hands off clean
     f.ctx.app.project.activeItem=null;
     await new Promise(r=>setTimeout(r,260));
     h.focus();
-    await h.until(()=>h.$('after-plus').disabled===true);
-    assert.equal(h.$('status-icon').classList.contains('error'),true);
+    await h.until(()=>h.$('connection').textContent==='Idle');
+    assert.equal(h.$('after-plus').disabled,false);
+    assert.equal(h.$('status-icon').classList.contains('error'),false);
+    assert.equal(h.$('comp-name').textContent,comp.name);
+    assert.equal(h.$('comp-name').getAttribute('data-stale'),'true');
     f.ctx.app.project.activeItem=comp;
     await new Promise(r=>setTimeout(r,260));
     h.focus();
-    await h.until(()=>h.$('after-plus').disabled===false);
+    await h.until(()=>h.$('connection').textContent==='AE');
     assert.equal(h.$('status-icon').classList.contains('error'),false);
     assert.match(h.$('status').textContent,/Synced with AE/);
   }finally{
@@ -1132,7 +1165,7 @@ test('CEP 12 CSS compatibility and nightly UI regressions (FF-1, FF-2, FF-4, FF-
 
     h.$('after-plus').click();
     await h.until(()=>!h.$('offset-plan').hidden);
-    tool(h,'time-menu','inspect-precomps');
+    viaPalette(h,'Inspect precomps');
     await h.until(()=>!h.$('overlay').hidden);
     assert.equal(h.$('dialog-title').textContent,'Precomp hierarchy');
     h.$('close-dialog').click();
@@ -1145,7 +1178,7 @@ test('CEP 12 CSS compatibility and nightly UI regressions (FF-1, FF-2, FF-4, FF-
     h.$('preview-plan').click();
 
     // FF-7: #apply-zone stays disabled across render() when span === 0 frames
-    tool(h,'time-menu','time-zone');
+    viaPalette(h,'Range from cursor');
     await h.until(()=>!h.$('overlay').hidden);
     const cursorFrame=String(Math.round(f.comp.time/f.comp.frameDuration));
     h.$('zone-end').value=cursorFrame;
@@ -1157,7 +1190,7 @@ test('CEP 12 CSS compatibility and nightly UI regressions (FF-1, FF-2, FF-4, FF-
     assert.equal(h.$('apply-zone').disabled,true);
     h.$('close-dialog').click();
 
-    // FF-8: onFocus respects autoRefresh=false
+    // FF-8: idle checks can be paused without turning off event-driven synchronization
     h.$('open-settings').click();
     settingsTab(h,'workflow');
     const autoChk=h.document.querySelector('[data-toggle="autoRefresh"]');
@@ -1168,7 +1201,7 @@ test('CEP 12 CSS compatibility and nightly UI regressions (FF-1, FF-2, FF-4, FF-
     await new Promise(r=>setTimeout(r,260));
     h.focus();
     await new Promise(r=>setTimeout(r,40));
-    assert.equal(readCalls,readsBefore);
+    assert.equal(readCalls,readsBefore+1);
 
     // FF-9: Factory defaults clears stale aria-invalid="true" on #frames
     h.$('frames').value='bad-expr';
@@ -1195,4 +1228,166 @@ test('CEP 12 CSS compatibility and nightly UI regressions (FF-1, FF-2, FF-4, FF-
   }finally{
     noAe.dispose();
   }
+});
+
+test('After three empty reads the last comp stays actionable and the first click reconnects once',async()=>{
+  const f=hostScene();let fail=0,reads=0,edits=0;
+  const h=harness(f,{fresh:true,transport(script,cb){
+    if(script.includes(encodeURIComponent('"op":"read"'))){reads++;if(fail>0){fail--;cb('');return;}}
+    if(script.includes(encodeURIComponent('"op":"offset"')))edits++;
+    cb(vm.runInContext(script,f.ctx));
+  }});
+  try {
+    await h.settle();fail=3;h.focus();
+    await h.until(()=>h.$('connection').textContent==='Retry');
+    assert.equal(h.$('comp-name').textContent,f.comp.name);
+    assert.equal(h.$('after-plus').disabled,false);
+    h.$('after-plus').click();await h.settle();
+    assert.equal(reads,5);assert.equal(edits,1);assert.equal(f.groups(),1);
+    assert.equal(h.$('connection').textContent,'AE');
+  } finally {h.dispose();}
+});
+test('Losing a committed edit reply only schedules reads and keeps a warning after recovery',async()=>{
+  const f=hostScene();let edits=0;
+  const h=harness(f,{fresh:true,transport(script,cb){
+    const result=vm.runInContext(script,f.ctx);
+    if(script.includes(encodeURIComponent('"op":"offset"'))){edits++;cb('');return;}
+    cb(result);
+  }});
+  try {
+    await h.settle();h.$('after-plus').click();await h.settle();
+    assert.equal(h.$('connection').textContent,'Retry');
+    await h.until(()=>h.$('connection').textContent==='AE');
+    assert.equal(edits,1);assert.equal(f.groups(),1);
+    assert.match(h.$('status').textContent,/check the timeline/i);
+    assert.equal(h.$('after-plus').disabled,false);
+  } finally {h.dispose();}
+});
+test('Visibility, pointer entry and focus coalesce into one read and clean up on unload',async()=>{
+  const f=hostScene();let reads=0;
+  const h=harness(f,{fresh:true,transport(script,cb){
+    if(script.includes(encodeURIComponent('"op":"read"')))reads++;
+    const out=vm.runInContext(script,f.ctx);setTimeout(()=>cb(out),5);
+  }});
+  const fire=type=>{for(const fn of h.listeners.get(type)||[])fn();};
+  try {
+    await h.settle();h.document.hidden=true;fire('visibilitychange');fire('pointerenter');h.focus();
+    assert.equal(reads,1);
+    f.comp.name='Changed while hidden';h.document.hidden=false;fire('visibilitychange');fire('pointerenter');h.focus();
+    await h.until(()=>h.$('comp-name').textContent===f.comp.name);
+    assert.equal(reads,2);assert.equal(f.groups(),0);
+  } finally {h.dispose();}
+  for(const type of ['pointerenter','visibilitychange'])assert.equal(h.listeners.get(type).length,0);
+});
+test('No comp on startup is idle, then an immediate action rechecks the new comp',async()=>{
+  const f=hostScene();f.app.project.activeItem=null;
+  const h=harness(f,{fresh:true});
+  try {
+    await h.settle();assert.equal(h.$('connection').textContent,'Idle');
+    h.$('after-plus').click();await h.settle();assert.equal(f.groups(),0);
+    f.app.project.activeItem=f.comp;h.$('after-plus').click();await h.settle();
+    assert.equal(f.groups(),1);assert.equal(h.$('connection').textContent,'AE');
+  } finally {h.dispose();}
+});
+test('Alt Smart Shift uses live selected keys, then falls back to Layers + Keys without changing the saved mode',async()=>{
+  const f=require('./host-fixture.cjs').fixture(),l=f.comp.layer(1),p=l.property(1);
+  f.comp.layer(2).selected=false;f.comp.time=1.5;l.selectedProperties=[p];p.selectedKeys=[2];
+  const h=harness(f,{fresh:true}),end=l.outPoint;
+  try {
+    await h.settle();mode(h,'layers');h.document.querySelector('[data-step="5"]').click();
+    h.$('after-plus').dispatch('click',{altKey:true});await h.settle();
+    assert.equal(f.groups(),1,h.$('status').textContent);
+    assert.equal(l.outPoint,end);assert.deepEqual(l.keys.map(k=>Math.round(k.time*24)),[24,53,72]);
+    l.selectedProperties=[];p.selectedKeys=[];l.keys.forEach(k=>k.selected=false);
+    h.$('after-plus').dispatch('click',{altKey:true});await h.settle();
+    assert.equal(f.groups(),2,h.$('status').textContent);
+    assert.equal(Math.round((l.outPoint-end)*24),5);assert.deepEqual(l.keys.map(k=>Math.round(k.time*24)),[24,58,77]);
+    assert.equal(selectedOption(h,'mode','mode'),'layers');
+  } finally {h.dispose();}
+});
+test('Duration buttons work offline and work-area step uses fresh fractional-rate metadata',async()=>{
+  const offline=harness(null,{fresh:true,search:''});
+  try {
+    await offline.settle();offline.$('one-second').click();assert.equal(+offline.$('frames').value,24);
+    offline.$('half-second').click();assert.equal(+offline.$('frames').value,12);
+  } finally {offline.dispose();}
+  const f=hostScene(),h=harness(f,{fresh:true});
+  try {
+    await h.settle();const writes=f.writes();f.comp.frameDuration=1001/30000;f.comp.workAreaDuration=47*f.comp.frameDuration;
+    tool(h,'time-menu','work-step');await h.settle();
+    assert.equal(+h.$('frames').value,47);assert.equal(f.writes(),writes);
+    h.$('half-second').click();assert.equal(+h.$('frames').value,15);
+  } finally {h.dispose();}
+});
+test('A click during cold start waits for one read and executes exactly once',async()=>{
+  const f=hostScene();let release,reads=0;
+  const h=harness(f,{fresh:true,transport(script,cb){
+    const value=vm.runInContext(script,f.ctx);
+    if(script.includes(encodeURIComponent('"op":"read"'))){reads++;release=()=>cb(value);return;}
+    cb(value);
+  }});
+  try {
+    await h.until(()=>!!release);
+    assert.equal(h.$('after-plus').disabled,false);
+    h.$('after-plus').click();h.$('after-plus').click();
+    assert.equal(f.groups(),0);
+    release();await h.settle();
+    assert.equal(f.groups(),1);assert.equal(reads,1);
+  } finally {h.dispose();}
+});
+test('A live click just after a switch to Footage keeps context and never edits the cached comp',async()=>{
+  const f=hostScene(),h=harness(f,{fresh:true});
+  try {
+    await h.settle();f.app.project.activeItem={name:'Footage'};
+    h.$('after-plus').click();await h.settle();
+    assert.equal(h.$('connection').textContent,'Idle');assert.equal(h.$('comp-name').textContent,f.comp.name);
+    assert.equal(f.groups(),0);f.app.project.activeItem=f.comp;
+    h.$('after-plus').click();await h.settle();assert.equal(f.groups(),1);
+  } finally {h.dispose();}
+});
+test('Bilingual palette can run Smart Shift without changing the persistent mode',async()=>{
+  for(const query of ['smart shift after plus','умный сдвиг после плюс']){
+    const f=hostScene(),h=harness(f,{fresh:true});
+    try {
+      await h.settle();mode(h,'selectedKeys');viaPalette(h,query);await h.settle();
+      assert.equal(f.groups(),1);assert.equal(f.comp.layer(2).inPoint,6.5);
+      assert.equal(selectedOption(h,'mode','mode'),'selectedKeys');
+    } finally {h.dispose();}
+  }
+});
+test('The generated demo runs its real inline scripts without contacting a present CEP host',async()=>{
+  const f=hostScene();let transports=0,events=0;
+  const h=harness(f,{standalone:true,fresh:true,transport(){transports++;},cepEvents:{addEventListener(){events++;}}});
+  try {
+    await h.settle();assert.equal(h.$('connection').textContent,'Demo');
+    h.$('after-plus').click();h.focus();await h.settle();
+    assert.equal(transports,0);assert.equal(events,0);assert.equal(f.groups(),0);
+  } finally {h.dispose();}
+});
+test('Selected scope re-reads after an in-flight pre-click poll that saw zero selected layers',async()=>{
+  const f=hostScene();
+  f.comp.layer(1).selected=false;f.comp.layer(2).selected=false;
+  let holdRead=false,release=null,reads=0;
+  const h=harness(f,{fresh:true,transport(script,cb){
+    const isRead=script.includes(encodeURIComponent('"op":"read"'));
+    if(isRead)reads++;
+    const out=vm.runInContext(script,f.ctx);
+    if(holdRead&&isRead){holdRead=false;release=()=>cb(out);return;}
+    setTimeout(()=>cb(out),0);
+  }});
+  try {
+    await h.settle();
+    h.$('scope').querySelector('[data-scope="selected"]').click();
+    await new Promise(r=>setTimeout(r,200));
+    holdRead=true;h.focus();
+    await h.until(()=>!!release);
+    // User selects Layer 2 in AE AFTER the background poll captured zero selection, then clicks After +12
+    f.comp.layer(2).selected=true;
+    h.$('after-plus').click();
+    release();release=null;
+    await h.settle();
+    assert.equal(f.groups(),1,h.$('status').textContent);
+    assert.equal(f.comp.layer(2).inPoint,6.5);
+    assert.equal(reads,3);
+  } finally {h.dispose();}
 });

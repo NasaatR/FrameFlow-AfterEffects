@@ -33,7 +33,7 @@ test('reference selection/clear uses stable layer IDs and never writes scene mar
   assert.equal(s.f.writes(),0);
   assert.deepEqual(s.markerTimes,[1.5,2.5]);
 });
-test('offset uses all fixed reference markers; keys spanning a marker keep the layer bounds',()=>{
+test('offset uses all fixed reference markers; a crossing edge follows the cumulative marker step',()=>{
   const s=scenario(); s.bind();
   const planned=s.offset(); assert.equal(planned.ok,true,planned.error?.message);
   assert.equal(planned.data.preview.counts.keys,2);
@@ -42,7 +42,7 @@ test('offset uses all fixed reference markers; keys spanning a marker keep the l
   assert.equal(s.f.writes(),0);
   const result=s.apply(planned.data.preview); assert.equal(result.data.result?.ok,true,result.data.message);
   assert.deepEqual(s.target.keys.map(k=>k.time),[1,2.25,3.5]);
-  assert.deepEqual([s.target.startTime,s.target.inPoint,s.target.outPoint],[0,0,6]);
+  assert.deepEqual([s.target.startTime,s.target.inPoint,s.target.outPoint],[0,0,6.5]);
   assert.deepEqual(s.source.keys.map(k=>k.time),[1,2,3]);
   assert.equal(s.f.groups(),1);
 });

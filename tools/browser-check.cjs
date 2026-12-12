@@ -88,8 +88,9 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
         await page.locator('#open-settings').click();
         await tab('workflow');
         await page.locator('#open-offset-options').click();
+        await page.locator('.advanced-filters summary').click();
         await page.locator('#use-selected-labels').click();
-        await page.waitForSelector('[data-label-id="11"][aria-pressed="true"]');
+        await page.waitForFunction(()=>document.getElementById('filter-hint').textContent.includes('11'));
         await page.locator('#inspect-precomps').click();
         await page.waitForSelector('#hierarchy-depth');
         assert.match(await page.locator('#dialog-body').textContent(),/Browser fixture precomp/);
@@ -99,8 +100,8 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
         await screenshot(page,'hierarchy-conflicts');
         await page.locator('#hierarchy-depth input[value="1"]').check();
         await page.locator('#use-hierarchy-depth').click();
-        assert.equal(await page.locator('#offset-depth').inputValue(),'1');
-        await page.locator('#offset-depth').fill('0'); // Preserve the original scope for the catalogue checks.
+        assert.equal(await page.locator('[data-depth-chip="1"]').getAttribute('aria-pressed'),'true');
+        await page.locator('[data-depth-chip="0"]').click(); // Preserve the original scope for the catalogue checks.
         await page.locator('#close-dialog').click();
         assert.equal(host.groups(),groups);
       }finally{
@@ -108,19 +109,20 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
         for(const [property,previous] of labels){if(previous)property.keyLabel=previous;else delete property.keyLabel;}
       }
     });
-    await check('favorites and In/Out + Keys stay reachable at 320 px',async()=>{
+    await check('favorites and optional Layers + Keys preview stay reachable at 320 px',async()=>{
       await page.setViewportSize({width:320,height:280});
       const groups=host.groups();
       await page.locator('#frames').fill('31');
       await tool('time-menu','favorite-step');
       assert.equal(await page.locator('#presets [data-step="31"]').count(),1);
-      await mode('edges');
-      await page.locator('#after-plus').click();
+      await mode('offset');
+      await preview('after-plus');
       await page.waitForSelector('#apply-preview');
       assert.equal(host.groups(),groups);
       assert.equal(await fits(),true);
       assert.equal(await page.locator('#overlay').isHidden(),true);
       await page.locator('#close-offset-plan').click();
+      await page.locator('#preview-plan').click();
       await mode('offset');
     });
     await check('key-order conflicts offer a checked skip at 320 px without editing the scene',async()=>{
@@ -284,8 +286,8 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
       await page.keyboard.press('Shift+[');
       assert.equal(await page.locator('#frames').inputValue(),'15');
       await page.keyboard.press('m');
-      assert.equal(await page.locator('[data-mode="edges"]').getAttribute('aria-pressed'),'true');
-      await page.keyboard.press('m');await page.keyboard.press('m');await page.keyboard.press('m');await page.keyboard.press('m');
+      assert.equal(await page.locator('[data-mode="layers"]').getAttribute('aria-pressed'),'true');
+      await page.keyboard.press('m');await page.keyboard.press('m');await page.keyboard.press('m');
       assert.equal(await page.locator('[data-mode="offset"]').getAttribute('aria-pressed'),'true');
 
       await page.locator('#open-settings').click();
@@ -405,9 +407,9 @@ function logScreenshot(name){const data=fs.readFileSync(path.join(output,name)).
         document.activeElement&&document.activeElement.blur();
         document.dispatchEvent(new KeyboardEvent('keydown',{key:'ь',code:'KeyM',bubbles:true}));
       });
-      assert.equal(await page.locator('[data-mode="edges"]').getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('[data-mode="layers"]').getAttribute('aria-pressed'),'true');
       await page.evaluate(()=>{
-        for(let i=0;i<4;i++)document.dispatchEvent(new KeyboardEvent('keydown',{key:'ь',code:'KeyM',bubbles:true}));
+        for(let i=0;i<3;i++)document.dispatchEvent(new KeyboardEvent('keydown',{key:'ь',code:'KeyM',bubbles:true}));
       });
       assert.equal(await page.locator('[data-mode="offset"]').getAttribute('aria-pressed'),'true');
 

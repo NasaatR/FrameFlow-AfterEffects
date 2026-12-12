@@ -38,7 +38,7 @@ test('nested After −6 converts the parent CTI and seconds across 200% stretch 
   assert.deepEqual(times(child),[1,1.875,2.875]);
   assert.deepEqual(times(root),[1,2,3]);
   assert.equal(root.comp.layer(1).outPoint,6);
-  assert.equal(child.comp.layer(1).outPoint,6);
+  assert.equal(child.comp.layer(1).outPoint,6-0.125);
   assert.equal(root.comp.time,4);assert.equal(child.comp.time,8);
   assert.equal(root.groups(),1);assert.equal(root.undo(),0);assert.equal(child.groups(),0);
 });

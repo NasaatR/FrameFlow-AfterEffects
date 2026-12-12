@@ -1,11 +1,11 @@
 # FrameFlow AE 2.5
 
 [![Validate and package FrameFlow](https://github.com/NasaatR/FrameFlow-AfterEffects/actions/workflows/validate.yml/badge.svg)](https://github.com/NasaatR/FrameFlow-AfterEffects/actions/workflows/validate.yml)
-![Version](https://img.shields.io/badge/version-2.5.7-171717)
+![Version](https://img.shields.io/badge/version-2.5.9-171717)
 ![Target](https://img.shields.io/badge/After%20Effects-25.x%E2%80%9327.x%20%C2%B7%20CEP%2012-292929)
 ![UI](https://img.shields.io/badge/UI-Monochrome%20R%3DG%3DB%20%C2%B7%20WCAG%202.2%20AA-292929)
 
-Compact CEP 12 timeline command panel for Adobe After Effects 25.x–27.x (menu title **FrameFlow 2.5**, current release **2.5.7**).
+Compact CEP 12 timeline command panel for Adobe After Effects 25.x–27.x. This tree includes [Astra r1](ASTRA_CHANGES.md) for FrameFlow 2.5.9. The AE menu title stays **FrameFlow 2.5**.
 
 **[Инструкция на русском](README_RU.md)** · **[Interactive Browser Demo](PREVIEW.html)** · [Changelog](CHANGELOG.md) · [Handoff & Architecture](HANDOFF.md) · [KBar Setup](docs/KBAR.md)
 
@@ -15,18 +15,20 @@ FrameFlow keeps the native After Effects timeline as the single source of truth 
 
 ## Interactive Preview & Visual Verification
 
-- **[PREVIEW.html](PREVIEW.html):** Self-contained single-file browser demo of the real panel UI (`2.5.7`, no After Effects required) for testing Dark/Light monochrome themes, `Ctrl/Cmd+K` Command Palette, smart step expressions, and Settings snapshot diffing offline.
-- **Headless Chromium Captures (`tools/browser-check.cjs`):** Runs `31` automated layout, focus, and contrast checks across `320×280`, `360×290`, `650×290`, and `820×560` viewports (including `48 px` font stress tests and Russian localization) and writes `11` verification screenshots (`main-dark.png`, `main-russian.png`, `plan-dark.png`, `arrange-policy.png`, `arrange-plan.png`, `arrange-russian.png`, `hierarchy-conflicts.png`, `settings-light.png`, `settings-wide-dark.png`, `accent-popover-dark.png`, `custom-commands-russian.png`) into `artifacts/` (also uploaded by CI).
+- [PREVIEW.html](PREVIEW.html) runs a standalone, read-only demo of the real panel UI. Try the monochrome themes, the bilingual palette and step expressions.
+- Run `node tools/browser-check.cjs` with Playwright and Chromium to check dock sizes, keyboard navigation, dialogs and contrast. The script writes screenshots to `artifacts/`.
 
 ## Features
 
-- **Core Timing (`Auto` / `Selected` / `All`):** Five modes (`Layers + Keys`, `In/Out`, `Layers`, `Keys`, `Sel. Keys`) with **Before − / +** and **After − / +** actions. A key at the exact cursor belongs to **After**. Optional **Preview** builds an in-panel plan with lazy target details and a two-minute staleness guard.
-- **Safety & Conflict Recovery:** Strict preflight checks locked targets, key collisions/order flips (offering a one-time *Preview without conflicting layers*), exhausted media/precomp handles (*Keep This Layer* by default or *Cancel All*), and source/instance Protected Regions. Writes execute in one AE Undo group.
-- **Time & Arrange Tools:** Inline **Time** (`Insert Time`, `Remove Time`, `Marker reference`, `Inspect precomps`, `Measure selection`, `Range from cursor`, `Offset counter`, `Save current step`) and **Arrange** (`Align In`, `Align Center`, `Align Out`, `Stagger`, `Sequence` with `≥ 0` gap, quick-step chips, smart unit expressions, live seconds readout, and `Top → Bottom` / `Bottom → Top` / `Start Time` order).
-- **Nested Analysis & Key Labels:** Read-only hierarchy inspector (`Inspect precomps`) detects shared sources, external uses, FPS mismatches, Stretch, Time Remap, active proxies, locked layers, and protected regions across depths (`0`, `1`, `−1`). Label filters protect or target AE label IDs `0–16`.
+- **Automatic sync** follows the active composition, selection and playhead. The count shows selected and total layers. When AE is busy, the panel keeps the last view and retries. A click uses the live AE selection. In Selected scope, an empty selection makes no changes.
+- **Layers + Keys** moves In and earlier animation with Before, or Out and later animation with After. A key or layer marker exactly at the cursor belongs to After. A layer wholly on the chosen side moves as a unit. The other modes are **Layers**, **Keys** and **Selected Keys**. Use **Preview** to check the plan first.
+- **Smart Shift** uses selected AE keys for one click and falls back to Layers + Keys if no keys are selected. Hold Alt/Option when clicking an arrow, or search for Smart Shift in the command palette.
+- **Source limits** use matching deltas for a crossing layer’s edge, keys and markers. When the source runs out, the default uses the available whole frames and reports the limit. A layer with no available frames stays in place. Choose **Cancel all** to stop the entire edit. The host checks collisions, protected regions and native writes within one undoable operation.
+- **Time** includes Insert Time, Remove Time, Measure selection, Use work area length and Save step. **Arrange** offers Align In, Center or Out, Stagger and Sequence. Use the command palette for the offset counter, range from cursor, marker reference and precomp inspection.
+- **Advanced options** let you sample key labels from the AE selection, protect or target those labels and inspect nested sources. Open the layer options in Workflow for the current comp, direct children or all levels.
 - **Smart Step Input:** Accepts integers (`1–1000000`), arithmetic (`(24 + 6) / 2`), units (`0.5s`, `250ms`, `1m`, `18fr`), or timecode (`00:00:01:06`), commits valid expressions on `Enter` or `blur`, displays live seconds, and pairs `½ s` / `1 s` buttons, Quick Steps, and a `1–120` slider.
-- **Neutral Monochrome & WCAG 2.2 AA:** Pure `R=G=B` palette across Dark, Light, and live **Follow AE** (`ThemeColorChanged`), with `≥ 3:1` control-border contrast, `≥ 4.5:1` text contrast, `≥ 24 px` targets, `role="switch"` toggles, unbounded sizing inputs, a themed accent popover (**HEX / RGB / HSL / Tone**), WAI-ARIA tabs, keyboard-scrollable Help/Plan dialogs, and `320×280` reflow safety.
-- **Quick Command Palette & Bilingual Shortcuts:** `Ctrl/Cmd+K` or `/` opens a live bilingual (`EN` + `RU`) command palette with fuzzy matching, session frecency, shortcut badges, and `Shift+Enter` previewing; physical `KeyboardEvent.code` bindings keep shortcuts working under both English and Russian keyboard layouts.
+- **Appearance** uses neutral grays across dark, light and Follow AE themes. Disable motion in settings or use the system reduced-motion preference. Remember scope and mode is enabled on a fresh install and preserves an explicit opt-out.
+- **Bilingual shortcuts** use physical key codes for English and Russian keyboards. The palette searches both languages. Press Shift+Enter to preview a shift or gap action.
 
 ## Settings Snapshot & Defaults (`Settings → Data`)
 
@@ -57,28 +59,31 @@ FrameFlow keeps the native After Effects timeline as the single source of truth 
 | **Step / Arrange fields** | `Enter` or `blur` evaluates math/units · `↑`/`↓` or wheel steps `±1` (`Shift`: `±10`) |
 | **Any slider** | Double-click track/thumb (or click Reset button) to restore default; numeric inputs preserve text selection |
 | **`Shift`-click arrow button** | One-time previewed shift (evaluated at active comp FPS) without changing saved step |
+| **Alt/Option-click an arrow** | Smart Shift for one action |
 
 ## Install & Build
 
-**Install in After Effects:**
-1. Quit After Effects and extract the full `FrameFlow_AE_2.5.7.zip` archive.
-2. Run `install/Install-Windows.cmd` or `install/Install-macOS.command` (backs up prior versions and enables CEP 12 unsigned panels for the current account).
-3. Launch AE and open **Window → Extensions (Legacy) → FrameFlow 2.5**. Verify panel `2.5.7`, kernel `2.5.7`, and `ready` in **Report**.
+**Installing Astra r1**
 
-**Local Maintainer Commands (Node ≥ 20, Python 3):**
+1. Quit After Effects. Extract `FrameFlow-AfterEffects.zip` first. Merge `FrameFlow-AfterEffects_astra_r1.zip` into that same repository root and overwrite matching files. Keep the existing subfolders.
+2. Run `install/Install-Windows.cmd` or `install/Install-macOS.command` (backs up prior versions and enables CEP 12 unsigned panels for the current account).
+3. Open **Window → Extensions (Legacy) → FrameFlow 2.5**. Check **Report** for `2.5.9 · Astra r1`, kernel `2.5.9` and `ready`.
+
+**Local maintainer commands (Node ≥ 20, Python 3)**
+
 ```sh
 node tools/build.cjs                             # Compile ES3 host (extension/jsx/host.jsx)
-node tools/check.cjs                             # Run Acorn ES3 gate + 327 unit/host/DOM tests
+node tools/check.cjs                             # Run the ES3 gate and unit, host and DOM tests
 node tools/preview.cjs                           # Rebuild standalone demo PREVIEW.html
-node tools/browser-check.cjs                     # Run 31 Chromium UI/a11y checks + screenshots
+node tools/browser-check.cjs                     # Run Chromium layout and accessibility checks
 python3 tools/package.py --output-dir artifacts  # Verify & package release ZIP + checksums
 ```
 
-## Verified Checks
+## Verification for Astra r1
 
 | Layer | Command | Scope & Status |
 | --- | --- | --- |
-| **Source, ES3 & Runtime** | `node tools/check.cjs` | Strict Acorn ES3 + reserved-identifier check (`extension/jsx/host.jsx`, `src/**/*.jsxinc`), pure timing math, host/nested/label/interval/arrange simulations, listener lifecycle, snapshot diff/merge, i18n parity, and simulated DOM (`327` passed, `0` failed) |
-| **Chromium UI & WCAG 2.2 AA** | `node tools/browser-check.cjs` | Headless Chromium (`31` passed, `0` failed, `0` console/page errors) across `320×280`, `360×290`, `650×290`, `820×560`, EN/RU, RU-layout shortcuts, Command Palette (`320×280` at `48 px` font), Paste Merge/Diff, `R=G=B` contrast (`≥ 4.5:1` text, `≥ 3:1` borders), `≥ 24 px` targets, WAI-ARIA tabs, popover focus, and Help scroll |
-| **Package & Checksums** | `python3 tools/package.py --output-dir artifacts` | Manifest version/range (`AEFT [25.0,27.99.99]`, `CSXS 12.0`), checksum integrity ([CHECKSUMS.sha256](CHECKSUMS.sha256)), installable ZIP round-trip, and tracked report ([VERIFICATION.json](VERIFICATION.json)) |
-| **Native After Effects** | Manual host check | Live execution inside AE 25–27 on Windows/macOS, native Undo/Redo, OS clipboard, and OS installers are verified separately via [docs/AE_SMOKE_TEST_RU.md](docs/AE_SMOKE_TEST_RU.md) |
+| **Source and behavior** | `node tools/check.cjs` | Strict ES3, browser JS syntax and simulated AE, CEP and DOM checks. See [Astra results](ASTRA_CHANGES.md). |
+| **Chromium layout** | `node tools/browser-check.cjs` | Requires a Playwright Chromium installation. Pending for r1. |
+| **Release package** | `python3 tools/package.py --output-dir artifacts` | Regenerates release checksums and verification metadata for a full build. |
+| **Native After Effects** | [Manual checklist](docs/AE_SMOKE_TEST_RU.md) | Native Undo/Redo, host behavior and OS installation still need testing in AE. |

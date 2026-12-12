@@ -90,16 +90,6 @@ var FFMarkerReference = (function () {
         return {kind:whole ? "layer" : "edge",delta:whole ? a : request.region === "after" ? b : a,
             start:start,inPoint:ip,outPoint:op};
     }
-    function spansKeys(props,request,layer) {
-        var i, p, first = Infinity, last = -Infinity, a = request.markerTimes, pos;
-        for (i = 0; i < props.length; i++) {
-            p = props[i];
-            if (!p.numKeys || p.isSeparationLeader && p.dimensionsSeparated) continue;
-            first = Math.min(first,p.keyTime(1)); last = Math.max(last,p.keyTime(p.numKeys));
-        }
-        pos = boundary(a,Math.max(first,layer.inPoint),true);
-        return pos < a.length && a[pos] <= last && a[pos] < layer.outPoint;
-    }
     function guides(comp) {
         var result = [], i, layer, prop;
         for (i = 1; i <= comp.numLayers; i++) {
@@ -109,5 +99,5 @@ var FFMarkerReference = (function () {
         return result;
     }
     return {guides:guides,set:set,clear:clear,describe:describe,attach:attach,validate:validate,steps:steps,crosses:crosses,
-        layerPlan:layerPlan,spansKeys:spansKeys};
+        layerPlan:layerPlan};
 }());

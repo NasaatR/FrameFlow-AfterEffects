@@ -3,7 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {analyze,analyzeFile}=require('../tools/es3-check.cjs');
 for(const source of ['var x = { protected: true }; x.protected;','var protected = 1;',
-  'var const = 1;','debugger;','var x = { class: 1 };','let n=1;','const n=1;',
+  'var const = 1;','debugger;','var x = { class: 1 };','let n=1;','const n=1;','var let = 2;','var a=[1,];','var a=[1,, /* end */ ];','var a={x:1,};',
   'var f = () => 1;','var x = `text`;','var x = { get a() { return 1; } };',
   'JSON.stringify({});','Promise.resolve(1);','globalThis.x = 1;','console.log(1);',
   'a.forEach(fn);','a.map(fn);','a.filter(fn);','a.includes(1);','a.trim();',

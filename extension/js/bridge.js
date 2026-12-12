@@ -4,29 +4,29 @@
   function uri(value) {return encodeURIComponent(value).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());}
   function encode(request) {return '$.global.FrameFlowCEP.dispatch("'+uri(JSON.stringify(request))+'")';}
   function problem(message,code,stage,op) {const e=Error(message);e.code=code;e.stage=stage;e.operation=op;return e;}
-  function create(transport,timeout=15000,language) {
+  function create(transport,timeout=15000,language,readTimeout=timeout) {
     let pending=false,uncertain=false,count=0,disposed=false;
     const session=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2), timers=new Set(),cancel=new Set();
     function call(data) {
       if(disposed) return Promise.reject(Error('Панель закрыта.'));
       if(pending) return Promise.reject(Error('Дождитесь завершения операции.'));
-      if(uncertain&&data.op!=='read') return Promise.reject(Error('Результат предыдущего действия неизвестен. Нажмите «Обновить».'));
+      if(uncertain&&data.op!=='read') return Promise.reject(Error('Результат предыдущего действия неизвестен.'));
       const id=session+':'+(++count), request={id,version:VERSION,data}; if(language)request.language=language(); pending=true;
       return new Promise((resolve,reject)=>{
         let done=false;
         function finish(error,value) {
           if(done)return;done=true;clearTimeout(timer);timers.delete(timer);cancel.delete(abort);pending=false;
-          if(error){uncertain=true;reject(error);}else{if(data.op==='read')uncertain=false;resolve(value);}
+          if(error){uncertain=true;reject(error);}else{if(data.op==='read'&&!value.inactive)uncertain=false;resolve(value);}
         }
         function abort(){finish(problem('Панель закрыта.','DISPOSED','rpc',data.op));}
-        const timer=setTimeout(()=>finish(problem(data.op==='read'?'AE не ответил на чтение вовремя. Изменения не отправлялись. Нажмите «Обновить».':'AE не ответил вовремя. Операция могла выполниться. Нажмите «Обновить» перед следующим действием.','RPC_TIMEOUT','rpc',data.op)),timeout);
+        const timer=setTimeout(()=>finish(problem(data.op==='read'?'AE не ответил на чтение вовремя. Изменения не отправлялись.':'AE не ответил вовремя. Операция могла выполниться. Проверьте таймлайн.','RPC_TIMEOUT','rpc',data.op)),data.op==='read'?readTimeout:timeout);
         timers.add(timer);cancel.add(abort);
         try {transport(encode(request),raw=>{
           if(done||disposed)return;
           try {
-            if(typeof raw!=='string'||!raw||/^EvalScript error\.?$/i.test(raw)||raw.length>2500000) throw problem('AE не вернул данные FrameFlow. Нажмите «Обновить» для проверки загрузки ядра.','RPC_EMPTY','rpc',data.op);
+            if(typeof raw!=='string'||!raw||/^EvalScript error\.?$/i.test(raw)||raw.length>2500000) throw problem('AE не вернул данные FrameFlow. Повторяем подключение.','RPC_EMPTY','rpc',data.op);
             let result;
-            try{result=JSON.parse(raw);}catch(e){throw problem('AE вернул ответ вне протокола FrameFlow (длина '+raw.length+'). Нажмите «Обновить».','RPC_FORMAT','rpc',data.op);}
+            try{result=JSON.parse(raw);}catch(e){throw problem('AE вернул ответ вне протокола FrameFlow (длина '+raw.length+').','RPC_FORMAT','rpc',data.op);}
             if(!result||result.id!==id||typeof result.ok!=='boolean') throw problem('Ответ AE не соответствует запросу.','RPC_ID','rpc',data.op);
             if(!result.ok) {
               const e=problem(result.error&&result.error.message||'Ошибка AE','HOST_REJECTED','host',data.op);e.host=result.error;
@@ -80,7 +80,7 @@
       '}',
       'try {',
       'h=$.global.FrameFlowCEP;',
-      'if (!h || h.version!==expected || typeof h.dispatch!=="function") {',
+      'if (!h || h.version!==expected || h.revision!=="astra-r1" || typeof h.dispatch!=="function") {',
       'stage="file"; fp=decodeURIComponent("'+uri(path+'/jsx/host.jsx')+'"); f=new File(typeof File.encode==="function"?File.encode(fp):fp); f.encoding="UTF-8";',
       'if (!f.exists) throw new Error("Host file missing: host.jsx");',
       'stage="load"; $.evalFile(f); h=$.global.FrameFlowCEP;',
@@ -89,18 +89,19 @@
       'if (h.version!==expected) return reply(false,"Host version mismatch: expected "+expected+", received "+String(h.version||"unknown"));',
       'if (typeof h.dispatch!=="function") return reply(false,"Host dispatch is not a function");',
       '}',
+      'if (h.revision!=="astra-r1") return reply(false,"Install the matching FrameFlow Astra host file.");',
       'stage="ready"; return reply(true);',
       '} catch (e) { return reply(false,e.message||e,e); }',
       '}())'
     ].join('\n');
   }
   function createCEP(cep,options={}) {
-    const transport=(script,cb)=>cep.evalScript(script,cb),rpc=create(transport,options.timeout||15000,options.language);
+    const transport=(script,cb)=>cep.evalScript(script,cb),rpc=create(transport,options.timeout||15000,options.language,options.readTimeout||options.timeout||3000);
     const diagnostics={stage:'not-started',hostVersion:'',environment:null,lastError:null};
     // CEP can identify AE even when the ExtendScript loader itself fails.
     try{const env=JSON.parse(cep.getHostEnvironment());if(typeof env.appVersion==='string')diagnostics.environment={ae:env.appVersion,build:'не получен',os:typeof cep.getOSInformation==='function'?String(cep.getOSInformation()).slice(0,300):'не получена'};}catch(e){}
     let connected=false,boot=null,disposed=false,abortBoot=null,retrying=false;
-    const retryAborts=new Set(), readRetryDelays=Array.isArray(options.readRetryDelays)?options.readRetryDelays:[80,160];
+    const retryAborts=new Set(), readRetryDelays=Array.isArray(options.readRetryDelays)?options.readRetryDelays:[180,450];
     function waitRetry(ms) {
       return new Promise((resolve,reject)=>{
         if(disposed){reject(problem('Панель закрыта.','DISPOSED','rpc','read'));return;}
@@ -117,14 +118,14 @@
       boot=new Promise((resolve,reject)=>{
         let done=false;
         function finish(e,value){if(done)return;done=true;clearTimeout(timer);abortBoot=null;if(e){connected=false;diagnostics.stage='failed';diagnostics.lastError={code:e.code,stage:e.stage,message:e.message,host:e.host};reject(e);}else{connected=true;diagnostics.stage='ready';diagnostics.lastError=null;resolve(value);}}
-        const timer=setTimeout(()=>finish(problem('AE не ответил на проверку загрузчика. Сцена не изменялась. Закройте модальные окна AE и нажмите «Обновить».','BOOT_TIMEOUT','bootstrap','read')),options.bootTimeout||10000);
+        const timer=setTimeout(()=>finish(problem('AE не ответил на проверку загрузчика. Сцена не изменялась. Закройте модальные окна AE.','BOOT_TIMEOUT','bootstrap','read')),options.bootTimeout||4000);
         abortBoot=()=>finish(problem('Панель закрыта.','DISPOSED','bootstrap','read'));
         try {
           const path=extensionPath(cep.getSystemPath('extension'));
           transport(bootstrapScript(path),raw=>{
             if(done||disposed)return;
             try {
-              if(typeof raw!=='string'||raw.length>32000||!raw||/^EvalScript error\.?$/i.test(raw))throw problem('AE не выполнил загрузчик FrameFlow. Нажмите «Обновить».','BOOT_EMPTY','bootstrap','read');
+              if(typeof raw!=='string'||raw.length>32000||!raw||/^EvalScript error\.?$/i.test(raw))throw problem('AE не выполнил загрузчик FrameFlow.','BOOT_EMPTY','bootstrap','read');
               let result;try{result=JSON.parse(raw);}catch(e){throw problem('AE вернул некорректный ответ загрузчика (длина '+raw.length+').','BOOT_FORMAT','bootstrap','read');}
               if(!result||typeof result.ok!=='boolean')throw problem('Неизвестный ответ загрузчика AE.','BOOT_FORMAT','bootstrap','read');
               for(const key of Object.keys(result))if(typeof result[key]==='string')result[key]=decodeURIComponent(result[key]);
@@ -141,12 +142,12 @@
     return {
       async call(data){
         if(disposed)throw Error('Панель закрыта.');
-        if(retrying)throw Error('Дождитесь завершения операции.');
-        if(!connected){if(data.op!=='read')throw Error('Сначала нажмите «Обновить» для подключения к AE.');await connect();}
+        if(boot||retrying||rpc.busy)throw Error('Дождитесь завершения операции.');
+        if(!connected){if(data.op!=='read')throw Error('Сначала дождитесь подключения к AE.');await connect();}
         let attempt=0;
         for(;;){
           try{return await rpc.call(data);}catch(e){
-            if(data.op==='read'&&e.code==='RPC_EMPTY'&&attempt<readRetryDelays.length&&!disposed){
+            if(data.op==='read'&&(e.code==='RPC_EMPTY'||e.code==='RPC_TIMEOUT'||e.code==='RPC_TRANSPORT')&&attempt<readRetryDelays.length&&!disposed){
               retrying=true;
               try{await waitRetry(readRetryDelays[attempt++]);}finally{retrying=false;}
               continue;

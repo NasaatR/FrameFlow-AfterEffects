@@ -19,7 +19,7 @@ const RESERVED = new Set(('break else new var case finally return void catch for
     'continue function this with default if throw delete in try do instanceof typeof ' +
     'null true false abstract enum int short boolean export interface static byte extends long super ' +
     'char final native synchronized class float package throws const goto private transient ' +
-    'debugger implements protected volatile double import public').split(' '));
+    'debugger implements protected volatile double import public let').split(' '));
 // ExtendScript implements ECMA-262 edition 3 runtime objects. These ES5+ globals,
 // methods, and static helpers parse as valid ES3 syntax yet throw at runtime in AE.
 const ES5_GLOBALS = new Set([
@@ -103,7 +103,17 @@ function analyze(source, filename = '<source>') {
     let code = source;
     for (;;) {
         try {
-            checkIdentifiers(acorn.parse(code, OPTIONS));
+            // Array elisions are legal ES3. For AE, reject a trailing comma even before comments.
+            let previous;
+            checkIdentifiers(acorn.parse(code, {...OPTIONS, onToken(token) {
+                if (previous && previous.type.label === ',' && [']', '}', ')'].includes(token.type.label)) {
+                    const error = new SyntaxError('Trailing comma in ExtendScript');
+                    error.pos = previous.start;
+                    error.loc = previous.loc.start;
+                    throw error;
+                }
+                previous = token;
+            }}));
             report.status = 'pass';
             return report;
         } catch (error) {

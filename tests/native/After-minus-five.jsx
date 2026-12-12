@@ -31,8 +31,8 @@
         for (i = 0; i < expected.length; i++) {
             expect(Math.abs(prop.keyTime(i+1)*24-expected[i]) < 0.00001 && prop.keyValue(i+1) === values[i],"Unexpected time or value at key " + (i+1));
         }
-        expect(before[0] === layer.startTime && before[1] === layer.inPoint && before[2] === layer.outPoint,"Layer bounds changed.");
-        report.push("PASS | CTI 141, After -5 | 120, 150, 168 -> 120, 145, 163. Key values and layer bounds verified.");
+        expect(before[0] === layer.startTime && before[1] === layer.inPoint && Math.abs((before[2]-layer.outPoint)*24-5) < 0.001,"Expected only Out to move by -5 frames.");
+        report.push("PASS | CTI 141, After -5 | 120, 150, 168 -> 120, 145, 163. Key values, stable Start/In and Out -5 verified.");
     } catch (e) {
         report.push("FAIL | " + e.toString() + " | " + (e.fileName || "") + " line " + (e.line || "?"));
     } finally {

@@ -29,10 +29,10 @@ test('measurement separates layer extent from gap/overlap, selected keys overrid
 });
 test('work area follows cursor in either direction, rejects stale authorship and restores on partial failure',()=>{
   const f=fixture(),c=f.comp;
-  const zone=(endFrame,baseToken)=>{const token=f.state().token;return f.call({op:'setZone',token,baseToken:baseToken||token,endFrame});};
+  const zone=(endFrame,baseToken)=>{const token=f.state().token;return f.call({op:'setZone',token,baseToken:baseToken||f.state().cursorToken,endFrame});};
   assert.equal(zone(24).data.result.ok,true);assert.equal(c.workAreaStart,1);assert.equal(c.workAreaDuration,3);assert.equal(c.time,4);
   assert.equal(zone(24).data.result.changed,0);assert.equal(f.groups(),1);
-  const old=f.state().token;c.time=5;assert.equal(zone(200,old).ok,false);
+  const old=f.state().cursorToken;c.time=5;assert.equal(zone(200,old).ok,false);
   assert.equal(zone(240).data.result.ok,true);assert.equal(c.workAreaStart,5);assert.equal(c.workAreaDuration,5);
   let duration=c.workAreaDuration,fail=true;
   Object.defineProperty(c,'workAreaDuration',{get:()=>duration,set(value){duration=value;if(fail){fail=false;throw Error('Injected work area failure');}}});
@@ -63,7 +63,7 @@ test('setZone accepts bounded subframe quantization on readback without false ro
   Object.defineProperty(c,'workAreaDuration',{get:()=>duration,set(v){duration=quantize(v);}});
   c.time=4.001;
   const token=f.state().token;
-  const r=f.call({op:'setZone',token,baseToken:token,endFrame:120});
+  const r=f.call({op:'setZone',token,baseToken:f.state().cursorToken,endFrame:120});
   assert.equal(r.ok,true);
   assert.equal(r.data.result.ok,true,JSON.stringify(r.data.failure));
   assert.equal(r.data.result.changed,1);

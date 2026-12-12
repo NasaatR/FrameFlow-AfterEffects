@@ -3,7 +3,7 @@ Built extension/jsx/host.jsx
   "reports": [
     {
       "file": "extension/jsx/host.jsx",
-      "sha256": "42b6d700b32ca910423d9ac4a3e3b5ef92080fe5947a5a01de57057e8ade52f1",
+      "sha256": "8559ca724ae7bf650421a5693e2fffd083ca829b46bb66beee1ba4a8450410f4",
       "parser": "Acorn 8.19.0",
       "options": {
         "ecmaVersion": 3,
@@ -19,7 +19,7 @@ Built extension/jsx/host.jsx
     },
     {
       "file": "src/commands/arrange.jsxinc",
-      "sha256": "4df4d5294160f952321f704790079f2d61f49023e2015e82ade1cbd205c8b787",
+      "sha256": "fc42a7dd1bb05286bd31530845a205f9d324459f75c6ed1e20e450c562c9640f",
       "parser": "Acorn 8.19.0",
       "options": {
         "ecmaVersion": 3,
@@ -35,7 +35,7 @@ Built extension/jsx/host.jsx
     },
     {
       "file": "src/commands/gap.jsxinc",
-      "sha256": "6b67916688354d51c2789f17dc6a1d0e8282e3b9d123c2d362d86dea2950b9b9",
+      "sha256": "ebcb4686d943cb6fd32dac9751cea2d2e3556be618ca8de81352a09439c722e5",
       "parser": "Acorn 8.19.0",
       "options": {
         "ecmaVersion": 3,
@@ -51,7 +51,7 @@ Built extension/jsx/host.jsx
     },
     {
       "file": "src/commands/interval.jsxinc",
-      "sha256": "045667cdc9afdc6b57b0751c1c071d120dd1be03cf2030bf89664c3135ce84a2",
+      "sha256": "a5537a1a6e56c7176ac5897e37f7fa4bb30d55ca2a529d691d4d8d62a172bd75",
       "parser": "Acorn 8.19.0",
       "options": {
         "ecmaVersion": 3,
@@ -67,7 +67,7 @@ Built extension/jsx/host.jsx
     },
     {
       "file": "src/commands/move.jsxinc",
-      "sha256": "7cc690ce6d8a60427c2abc70b473785ccb747c625e6c243bb0b8ca2ee56c85aa",
+      "sha256": "fdad0a6b8bb825ab7ef25d2aa8d5b3fd29bd32520342cb7bc118824a6cef63a9",
       "parser": "Acorn 8.19.0",
       "options": {
         "ecmaVersion": 3,
@@ -83,7 +83,7 @@ Built extension/jsx/host.jsx
     },
     {
       "file": "src/commands/offset.jsxinc",
-      "sha256": "bcde409ec6111e78d3ad36a2ee52f1d992a90438c32dcfec51ea2033d493e4e1",
+      "sha256": "42358e40b04371fa9d29f3b78ad9814eaf480f6a69b578621ba3e193a15f9cf8",
       "parser": "Acorn 8.19.0",
       "options": {
         "ecmaVersion": 3,
@@ -99,7 +99,7 @@ Built extension/jsx/host.jsx
     },
     {
       "file": "src/core.jsxinc",
-      "sha256": "ee9ba476920cf8f2a4d936c84908290ec30772714732779ba9174edfe4b08b9d",
+      "sha256": "abe8568affa8c27371664024018f2b55d670477f424d1240689a273627329a5c",
       "parser": "Acorn 8.19.0",
       "options": {
         "ecmaVersion": 3,
@@ -115,7 +115,7 @@ Built extension/jsx/host.jsx
     },
     {
       "file": "src/marker-reference.jsxinc",
-      "sha256": "511089dc23e10e58ef84b7322f301ec1f814dc04d0e8f807d6b22b0ce38db6b8",
+      "sha256": "d5e5d85f63fc02b064fc32647ddd00a9cdc12318b004fca872f87d4132c48444",
       "parser": "Acorn 8.19.0",
       "options": {
         "ecmaVersion": 3,
@@ -131,7 +131,7 @@ Built extension/jsx/host.jsx
     },
     {
       "file": "src/nested-offset.jsxinc",
-      "sha256": "076be0d2106bf268c768f48efb3421e1776a09ded4def8065cdb1e9281a88718",
+      "sha256": "f48552a8f9ddff38ad2a108b22e562aa9d923ac678a6629381359c0676747ede",
       "parser": "Acorn 8.19.0",
       "options": {
         "ecmaVersion": 3,
@@ -147,7 +147,7 @@ Built extension/jsx/host.jsx
     },
     {
       "file": "src/panel-host.jsxinc",
-      "sha256": "9e54ab2c17e24251b1df0011db12a63368a3c0eee542511307bc02202763c5ea",
+      "sha256": "92e9264dda294bed9511f21d0964378cd290f415fe31ea742184ac2ce8c82a3c",
       "parser": "Acorn 8.19.0",
       "options": {
         "ecmaVersion": 3,
@@ -163,7 +163,7 @@ Built extension/jsx/host.jsx
     },
     {
       "file": "src/time-tools.jsxinc",
-      "sha256": "495da1d3a63b83d8683517be0f82dffb488e0096fd71d0677922d2358d6177c9",
+      "sha256": "01a0eb481b5b91f68e64c28c5314ea1180f5756409db54683a2aa248e6828f5e",
       "parser": "Acorn 8.19.0",
       "options": {
         "ecmaVersion": 3,
@@ -179,7 +179,7 @@ Built extension/jsx/host.jsx
     },
     {
       "file": "tests/native/After-minus-five.jsx",
-      "sha256": "b30283caa6e83a8c1b24769905611d796e7d481fce34063063e091056b3b7a21",
+      "sha256": "9afb783e77c31744b8d87bfcc5a31ff5d06eb3259196f45950d3aec77e3cb948",
       "parser": "Acorn 8.19.0",
       "options": {
         "ecmaVersion": 3,
@@ -200,1977 +200,2277 @@ TAP version 13
 # Subtest: arrangement preview is read-only, ordered, and includes individual deltas
 ok 1 - arrangement preview is read-only, ordered, and includes individual deltas
   ---
-  duration_ms: 9.4707
+  duration_ms: 6.9362
   type: 'test'
   ...
 # Subtest: alignIn uses native layer translation and preserves duration, keys and selection
 ok 2 - alignIn uses native layer translation and preserves duration, keys and selection
   ---
-  duration_ms: 4.3543
+  duration_ms: 3.2872
   type: 'test'
   ...
 # Subtest: alignCenter uses native layer translation and preserves duration, keys and selection
 ok 3 - alignCenter uses native layer translation and preserves duration, keys and selection
   ---
-  duration_ms: 2.8791
+  duration_ms: 2.5639
   type: 'test'
   ...
 # Subtest: alignOut uses native layer translation and preserves duration, keys and selection
 ok 4 - alignOut uses native layer translation and preserves duration, keys and selection
   ---
-  duration_ms: 1.448
+  duration_ms: 1.457
   type: 'test'
   ...
 # Subtest: sequence with zero gap and top order preserves lengths
 ok 5 - sequence with zero gap and top order preserves lengths
   ---
-  duration_ms: 1.6637
+  duration_ms: 2.4507
   type: 'test'
   ...
 # Subtest: sequence with zero gap and bottom order preserves lengths
 ok 6 - sequence with zero gap and bottom order preserves lengths
   ---
-  duration_ms: 1.9821
+  duration_ms: 2.8353
   type: 'test'
   ...
 # Subtest: sequence with zero gap and time order preserves lengths
 ok 7 - sequence with zero gap and time order preserves lengths
   ---
-  duration_ms: 2.1897
+  duration_ms: 2.141
   type: 'test'
   ...
 # Subtest: stagger reverses explicit layer order and keeps the first-layer anchor
 ok 8 - stagger reverses explicit layer order and keeps the first-layer anchor
   ---
-  duration_ms: 1.5571
+  duration_ms: 1.9572
   type: 'test'
   ...
 # Subtest: time ordering uses layer index as a stable tie breaker
 ok 9 - time ordering uses layer index as a stable tie breaker
   ---
-  duration_ms: 1.3234
+  duration_ms: 1.1138
   type: 'test'
   ...
 # Subtest: fractional FPS and subframes remain exact through sequence and rerun is a no-op
 ok 10 - fractional FPS and subframes remain exact through sequence and rerun is a no-op
   ---
-  duration_ms: 2.7096
+  duration_ms: 2.6834
   type: 'test'
   ...
 # Subtest: Auto without selection arranges the composition; empty Selected never expands
 ok 11 - Auto without selection arranges the composition; empty Selected never expands
   ---
-  duration_ms: 2.0222
+  duration_ms: 2.7682
   type: 'test'
   ...
 # Subtest: explicit Selected leaves unselected layer content untouched
 ok 12 - explicit Selected leaves unselected layer content untouched
   ---
-  duration_ms: 1.3927
+  duration_ms: 1.4282
   type: 'test'
   ...
 # Subtest: a moving locked target blocks the entire arrangement
 ok 13 - a moving locked target blocks the entire arrangement
   ---
-  duration_ms: 2.0037
+  duration_ms: 1.9892
   type: 'test'
   ...
 # Subtest: an unchanged locked anchor does not block other layers
 ok 14 - an unchanged locked anchor does not block other layers
   ---
-  duration_ms: 1.856
+  duration_ms: 1.9539
   type: 'test'
   ...
 # Subtest: external target/scope change rejects an arrangement: f=>f.comp.time++
 ok 15 - external target/scope change rejects an arrangement: f=>f.comp.time++
   ---
-  duration_ms: 1.9069
+  duration_ms: 1.8226
   type: 'test'
   ...
 # Subtest: external target/scope change rejects an arrangement: f=>f.comp.items.reverse()
 ok 16 - external target/scope change rejects an arrangement: f=>f.comp.items.reverse()
   ---
-  duration_ms: 1.3883
+  duration_ms: 1.6678
   type: 'test'
   ...
 # Subtest: external target/scope change rejects an arrangement: f=>f.comp.items[0].selected=false
 ok 17 - external target/scope change rejects an arrangement: f=>f.comp.items[0].selected=false
   ---
-  duration_ms: 2.007
+  duration_ms: 1.9196
   type: 'test'
   ...
 # Subtest: external target/scope change rejects an arrangement: f=>f.comp.items[0].stretch=50
 ok 18 - external target/scope change rejects an arrangement: f=>f.comp.items[0].stretch=50
   ---
-  duration_ms: 1.3826
+  duration_ms: 1.0542
   type: 'test'
   ...
 # Subtest: external target/scope change rejects an arrangement: f=>f.comp.items[0].source.duration++
 ok 19 - external target/scope change rejects an arrangement: f=>f.comp.items[0].source.duration++
   ---
-  duration_ms: 1.5496
+  duration_ms: 1.5195
   type: 'test'
   ...
 # Subtest: external target/scope change rejects an arrangement: f=>f.addLayer(1,3)
 ok 20 - external target/scope change rejects an arrangement: f=>f.addLayer(1,3)
   ---
-  duration_ms: 1.5591
+  duration_ms: 1.6533
   type: 'test'
   ...
 # Subtest: a new keyed property after preview is rejected before native translation
 ok 21 - a new keyed property after preview is rejected before native translation
   ---
-  duration_ms: 1.5509
+  duration_ms: 1.6397
   type: 'test'
   ...
 # Subtest: key value edits invalidate a captured arrangement
 ok 22 - key value edits invalidate a captured arrangement
   ---
-  duration_ms: 1.8228
+  duration_ms: 1.5017
   type: 'test'
   ...
 # Subtest: runtime failure restores every translated layer and closes the Undo group
 ok 23 - runtime failure restores every translated layer and closes the Undo group
   ---
-  duration_ms: 1.9331
+  duration_ms: 1.5308
   type: 'test'
   ...
 # Subtest: arrangement apply acknowledges a repeated RPC id without a second mutation
 ok 24 - arrangement apply acknowledges a repeated RPC id without a second mutation
   ---
-  duration_ms: 2.5704
+  duration_ms: 2.1985
   type: 'test'
   ...
 # Subtest: whole-layer arrangements move native media, audio and Time Remap without extending source handles
 ok 25 - whole-layer arrangements move native media, audio and Time Remap without extending source handles
   ---
-  duration_ms: 1.6975
+  duration_ms: 1.8755
   type: 'test'
   ...
 # Subtest: unknown fields, action, order, anchor, invalid frame counts and missing preview fail closed
 ok 26 - unknown fields, action, order, anchor, invalid frame counts and missing preview fail closed
   ---
-  duration_ms: 2.9779
+  duration_ms: 2.7828
   type: 'test'
   ...
 # Subtest: one-layer Stagger/Sequence and AE range overflow are rejected without writes
 ok 27 - one-layer Stagger/Sequence and AE range overflow are rejected without writes
   ---
-  duration_ms: 1.4316
+  duration_ms: 1.1317
   type: 'test'
   ...
 # Subtest: unchanged arrangements do not scan properties or create undo history
 ok 28 - unchanged arrangements do not scan properties or create undo history
   ---
-  duration_ms: 1.3257
+  duration_ms: 1.0747
   type: 'test'
   ...
 # Subtest: large arrangements cap browser details at 100 without truncating the native plan
 ok 29 - large arrangements cap browser details at 100 without truncating the native plan
   ---
-  duration_ms: 13.7479
+  duration_ms: 16.5222
   type: 'test'
   ...
 # Subtest: composition markers remain untouched by whole-layer arrangements
 ok 30 - composition markers remain untouched by whole-layer arrangements
   ---
-  duration_ms: 2.2381
+  duration_ms: 2.0221
   type: 'test'
   ...
 # Subtest: pure arrangement invariants across 120 subframe layouts and three explicit orders
 ok 31 - pure arrangement invariants across 120 subframe layouts and three explicit orders
   ---
-  duration_ms: 9.4318
+  duration_ms: 12.2304
+  type: 'test'
+  ...
+# Subtest: Smart shift • crossing edge, marker, CTI key and whole layer • before 1
+ok 32 - Smart shift • crossing edge, marker, CTI key and whole layer • before 1
+  ---
+  duration_ms: 9.7905
+  type: 'test'
+  ...
+# Subtest: Smart shift • crossing edge, marker, CTI key and whole layer • before -1
+ok 33 - Smart shift • crossing edge, marker, CTI key and whole layer • before -1
+  ---
+  duration_ms: 1.0703
+  type: 'test'
+  ...
+# Subtest: Smart shift • crossing edge, marker, CTI key and whole layer • after 1
+ok 34 - Smart shift • crossing edge, marker, CTI key and whole layer • after 1
+  ---
+  duration_ms: 1.0414
+  type: 'test'
+  ...
+# Subtest: Smart shift • crossing edge, marker, CTI key and whole layer • after -1
+ok 35 - Smart shift • crossing edge, marker, CTI key and whole layer • after -1
+  ---
+  duration_ms: 1.1356
+  type: 'test'
+  ...
+# Subtest: Finite handle uses the same smaller delta for the edge and animation • before
+ok 36 - Finite handle uses the same smaller delta for the edge and animation • before
+  ---
+  duration_ms: 1.2872
+  type: 'test'
+  ...
+# Subtest: Finite handle uses the same smaller delta for the edge and animation • after
+ok 37 - Finite handle uses the same smaller delta for the edge and animation • after
+  ---
+  duration_ms: 0.9419
+  type: 'test'
+  ...
+# Subtest: Scrubbing keeps context identity while a captured plan still checks the cursor
+ok 38 - Scrubbing keeps context identity while a captured plan still checks the cursor
+  ---
+  duration_ms: 3.0432
+  type: 'test'
+  ...
+# Subtest: Remember context defaults on, respects opt-out and migrates legacy edges
+ok 39 - Remember context defaults on, respects opt-out and migrates legacy edges
+  ---
+  duration_ms: 0.3795
+  type: 'test'
+  ...
+# Subtest: A timeout retries only a read, ignoring its late reply
+ok 40 - A timeout retries only a read, ignoring its late reply
+  ---
+  duration_ms: 40.5254
+  type: 'test'
+  ...
+# Subtest: A silently ignored Out write rolls back both the earlier edge and its keys
+ok 41 - A silently ignored Out write rolls back both the earlier edge and its keys
+  ---
+  duration_ms: 2.2883
+  type: 'test'
+  ...
+# Subtest: Limited footage cannot reduce the requested delta on the next layer
+ok 42 - Limited footage cannot reduce the requested delta on the next layer
+  ---
+  duration_ms: 1.8082
+  type: 'test'
+  ...
+# Subtest: Fractional-rate clamped source note formats clean frame count without float noise
+ok 43 - Fractional-rate clamped source note formats clean frame count without float noise
+  ---
+  duration_ms: 1.704
+  type: 'test'
+  ...
+# Subtest: Panel CSS uses only neutral channel values and no left border
+ok 44 - Panel CSS uses only neutral channel values and no left border
+  ---
+  duration_ms: 1.1167
   type: 'test'
   ...
 # Subtest: the exact shipped host is plain ES3 with no directive stripping or preprocessing
-ok 32 - the exact shipped host is plain ES3 with no directive stripping or preprocessing
+ok 45 - the exact shipped host is plain ES3 with no directive stripping or preprocessing
   ---
-  duration_ms: 53.7912
+  duration_ms: 61.1399
   type: 'test'
   ...
 # Subtest: native and file URI extension paths support Cyrillic, percent, drive and UNC names
-ok 33 - native and file URI extension paths support Cyrillic, percent, drive and UNC names
+ok 46 - native and file URI extension paths support Cyrillic, percent, drive and UNC names
   ---
-  duration_ms: 0.4811
+  duration_ms: 0.4367
   type: 'test'
   ...
 # Subtest: exact bootstrap strings pass strict ES3 and cannot interpolate path text as code
-ok 34 - exact bootstrap strings pass strict ES3 and cannot interpolate path text as code
+ok 47 - exact bootstrap strings pass strict ES3 and cannot interpolate path text as code
   ---
-  duration_ms: 7.1973
+  duration_ms: 7.2989
   type: 'test'
   ...
 # Subtest: cold CEP start loads exact installed bytes once, confirms version and reads before writes
-ok 35 - cold CEP start loads exact installed bytes once, confirms version and reads before writes
+ok 48 - cold CEP start loads exact installed bytes once, confirms version and reads before writes
   ---
-  duration_ms: 5.0321
+  duration_ms: 7.1426
   type: 'test'
   ...
 # Subtest: old loaded host is replaced only during read handshake
-ok 36 - old loaded host is replaced only during read handshake
+ok 49 - old loaded host is replaced only during read handshake
   ---
-  duration_ms: 1.5128
+  duration_ms: 1.9308
   type: 'test'
   ...
 # Subtest: load syntax errors preserve original message, stage, line and basename; dispatch is never sent
-ok 37 - load syntax errors preserve original message, stage, line and basename; dispatch is never sent
+ok 50 - load syntax errors preserve original message, stage, line and basename; dispatch is never sent
   ---
-  duration_ms: 0.8382
+  duration_ms: 1.0623
   type: 'test'
   ...
 # Subtest: missing file and post-load handshake failure are actionable bootstrap errors
-ok 38 - missing file and post-load handshake failure are actionable bootstrap errors
+ok 51 - missing file and post-load handshake failure are actionable bootstrap errors
   ---
-  duration_ms: 1.5778
+  duration_ms: 1.3501
   type: 'test'
   ...
-# Subtest: no active composition remains a host error with environment confirmed independently
-ok 39 - no active composition remains a host error with environment confirmed independently
+# Subtest: inactive Project viewer returns a soft read without losing the connection
+ok 52 - inactive Project viewer returns a soft read without losing the connection
   ---
-  duration_ms: 1.6645
+  duration_ms: 1.3921
   type: 'test'
   ...
 # Subtest: malformed bootstrap replies stay bounded and never expose raw response text
-ok 40 - malformed bootstrap replies stay bounded and never expose raw response text
+ok 53 - malformed bootstrap replies stay bounded and never expose raw response text
   ---
-  duration_ms: 4.0755
+  duration_ms: 3.8785
   type: 'test'
   ...
 # Subtest: bootstrap timeout cannot write; late reply is ignored, explicit read can reconnect
-ok 41 - bootstrap timeout cannot write; late reply is ignored, explicit read can reconnect
+ok 54 - bootstrap timeout cannot write; late reply is ignored, explicit read can reconnect
   ---
-  duration_ms: 25.8184
+  duration_ms: 12.358
   type: 'test'
   ...
 # Subtest: write timeout never replays the write or reloads a healthy host on explicit recovery
-ok 42 - write timeout never replays the write or reloads a healthy host on explicit recovery
+ok 55 - write timeout never replays the write or reloads a healthy host on explicit recovery
   ---
-  duration_ms: 14.5087
+  duration_ms: 14.487
   type: 'test'
   ...
 # Subtest: read timeout distinguishes metadata failure from an unconfirmed mutation
-ok 43 - read timeout distinguishes metadata failure from an unconfirmed mutation
+ok 56 - read timeout distinguishes metadata failure from an unconfirmed mutation
   ---
-  duration_ms: 15.3425
+  duration_ms: 14.6983
   type: 'test'
   ...
 # Subtest: disposal rejects pending bootstrap and RPC promises without leaving timers
-ok 44 - disposal rejects pending bootstrap and RPC promises without leaving timers
+ok 57 - disposal rejects pending bootstrap and RPC promises without leaving timers
   ---
-  duration_ms: 0.9193
+  duration_ms: 0.7362
   type: 'test'
   ...
 # Subtest: CEP environment is available in diagnostics even if ExtendScript never loads
-ok 45 - CEP environment is available in diagnostics even if ExtendScript never loads
+ok 58 - CEP environment is available in diagnostics even if ExtendScript never loads
   ---
-  duration_ms: 0.1921
+  duration_ms: 0.1094
   type: 'test'
   ...
 # Subtest: host registers explicitly from local evalFile scope and a detached global namespace
-ok 46 - host registers explicitly from local evalFile scope and a detached global namespace
+ok 59 - host registers explicitly from local evalFile scope and a detached global namespace
   ---
-  duration_ms: 1.3095
+  duration_ms: 1.2028
   type: 'test'
   ...
 # Subtest: global and function-scoped evalFile loaders export the same host contract
-ok 47 - global and function-scoped evalFile loaders export the same host contract
+ok 60 - global and function-scoped evalFile loaders export the same host contract
   ---
-  duration_ms: 4.1791
+  duration_ms: 3.7545
   type: 'test'
   ...
 # Subtest: a local name shadowing FrameFlowCEP cannot intercept RPC
-ok 48 - a local name shadowing FrameFlowCEP cannot intercept RPC
+ok 61 - a local name shadowing FrameFlowCEP cannot intercept RPC
   ---
-  duration_ms: 1.1986
+  duration_ms: 1.0144
   type: 'test'
   ...
 # Subtest: missing registration and version/dispatch mismatches report observed state, without invented source errors
-ok 49 - missing registration and version/dispatch mismatches report observed state, without invented source errors
+ok 62 - missing registration and version/dispatch mismatches report observed state, without invented source errors
   ---
-  duration_ms: 1.3169
+  duration_ms: 1.1603
   type: 'test'
   ...
 # Subtest: numeric ExtendScript script IDs are kept separately from the known loaded filename
-ok 50 - numeric ExtendScript script IDs are kept separately from the known loaded filename
+ok 63 - numeric ExtendScript script IDs are kept separately from the known loaded filename
   ---
-  duration_ms: 0.4675
+  duration_ms: 0.4011
   type: 'test'
   ...
 # Subtest: failed host construction never replaces an existing registered API
-ok 51 - failed host construction never replaces an existing registered API
+ok 64 - failed host construction never replaces an existing registered API
   ---
-  duration_ms: 2.7832
+  duration_ms: 2.5524
+  type: 'test'
+  ...
+# Subtest: extensionPath decodes \# (%23), ? (%3F), literal %20 (%2520) and Cyrillic once per segment without double decoding in ExtendScript File
+ok 65 - extensionPath decodes \# (%23), ? (%3F), literal %20 (%2520) and Cyrillic once per segment without double decoding in ExtendScript File
+  ---
+  duration_ms: 3.0177
+  type: 'test'
+  ...
+# Subtest: Same-version kernel from the original package is replaced during the first read
+ok 66 - Same-version kernel from the original package is replaced during the first read
+  ---
+  duration_ms: 1.0441
   type: 'test'
   ...
 # Subtest: catalogue retains every timing command and builds identical scoped payloads
-ok 52 - catalogue retains every timing command and builds identical scoped payloads
+ok 67 - catalogue retains every timing command and builds identical scoped payloads
   ---
-  duration_ms: 1.3898
+  duration_ms: 1.6072
   type: 'test'
   ...
 # Subtest: catalogue rejects duplicate/unknown definitions and data that could alter transport fields
-ok 53 - catalogue rejects duplicate/unknown definitions and data that could alter transport fields
+ok 68 - catalogue rejects duplicate/unknown definitions and data that could alter transport fields
   ---
-  duration_ms: 1.5734
+  duration_ms: 1.9672
   type: 'test'
   ...
 # Subtest: catalogue is isolated from caller mutations and only reads declared context
-ok 54 - catalogue is isolated from caller mutations and only reads declared context
+ok 69 - catalogue is isolated from caller mutations and only reads declared context
   ---
-  duration_ms: 0.2564
+  duration_ms: 0.1501
   type: 'test'
   ...
 # Subtest: adding a module joins the same preview, validation, Undo and duplicate-acknowledgement lifecycle
-ok 55 - adding a module joins the same preview, validation, Undo and duplicate-acknowledgement lifecycle
+ok 70 - adding a module joins the same preview, validation, Undo and duplicate-acknowledgement lifecycle
   ---
-  duration_ms: 90.1709
+  duration_ms: 100.9952
   type: 'test'
   ...
 # Subtest: new modules inherit stale-key and locked-target checks without editing dispatcher logic
-ok 56 - new modules inherit stale-key and locked-target checks without editing dispatcher logic
+ok 71 - new modules inherit stale-key and locked-target checks without editing dispatcher logic
   ---
-  duration_ms: 24.5999
+  duration_ms: 19.3445
   type: 'test'
   ...
 # Subtest: build rejects duplicate/missing modules, unresolved insertion and UI identity collisions
-ok 57 - build rejects duplicate/missing modules, unresolved insertion and UI identity collisions
+ok 72 - build rejects duplicate/missing modules, unresolved insertion and UI identity collisions
   ---
-  duration_ms: 71.9491
+  duration_ms: 60.3543
+  type: 'test'
+  ...
+# Subtest: transient RPC_EMPTY on read retries cleanly without dropping offline, while mutations never retry
+ok 73 - transient RPC_EMPTY on read retries cleanly without dropping offline, while mutations never retry
+  ---
+  duration_ms: 40.1146
+  type: 'test'
+  ...
+# Subtest: persistent RPC_EMPTY on read exhausts retries and marks panel offline cleanly
+ok 74 - persistent RPC_EMPTY on read exhausts retries and marks panel offline cleanly
+  ---
+  duration_ms: 29.554
   type: 'test'
   ...
 # Subtest: strict ES3 rejects var x = { protected: true }; x.protected;
-ok 58 - strict ES3 rejects var x = { protected: true }; x.protected;
+ok 75 - strict ES3 rejects var x = { protected: true }; x.protected;
   ---
-  duration_ms: 3.4436
+  duration_ms: 4.5225
   type: 'test'
   ...
 # Subtest: strict ES3 rejects var protected = 1;
-ok 59 - strict ES3 rejects var protected = 1;
+ok 76 - strict ES3 rejects var protected = 1;
   ---
-  duration_ms: 0.3057
+  duration_ms: 0.3332
   type: 'test'
   ...
 # Subtest: strict ES3 rejects var const = 1;
-ok 60 - strict ES3 rejects var const = 1;
+ok 77 - strict ES3 rejects var const = 1;
   ---
-  duration_ms: 0.6261
+  duration_ms: 0.7541
   type: 'test'
   ...
 # Subtest: strict ES3 rejects debugger;
-ok 61 - strict ES3 rejects debugger;
+ok 78 - strict ES3 rejects debugger;
   ---
-  duration_ms: 0.1632
+  duration_ms: 0.1939
   type: 'test'
   ...
 # Subtest: strict ES3 rejects var x = { class: 1 };
-ok 62 - strict ES3 rejects var x = { class: 1 };
+ok 79 - strict ES3 rejects var x = { class: 1 };
   ---
-  duration_ms: 0.1628
+  duration_ms: 0.2113
   type: 'test'
   ...
 # Subtest: strict ES3 rejects let n=1;
-ok 63 - strict ES3 rejects let n=1;
+ok 80 - strict ES3 rejects let n=1;
   ---
-  duration_ms: 0.3521
+  duration_ms: 0.4005
   type: 'test'
   ...
 # Subtest: strict ES3 rejects const n=1;
-ok 64 - strict ES3 rejects const n=1;
+ok 81 - strict ES3 rejects const n=1;
   ---
-  duration_ms: 0.1311
+  duration_ms: 0.2123
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects var let = 2;
+ok 82 - strict ES3 rejects var let = 2;
+  ---
+  duration_ms: 0.2247
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects var a=[1,];
+ok 83 - strict ES3 rejects var a=[1,];
+  ---
+  duration_ms: 0.348
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects var a=[1,, /* end */ ];
+ok 84 - strict ES3 rejects var a=[1,, /* end */ ];
+  ---
+  duration_ms: 0.3404
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects var a={x:1,};
+ok 85 - strict ES3 rejects var a={x:1,};
+  ---
+  duration_ms: 0.4091
   type: 'test'
   ...
 # Subtest: strict ES3 rejects var f = () => 1;
-ok 65 - strict ES3 rejects var f = () => 1;
+ok 86 - strict ES3 rejects var f = () => 1;
   ---
-  duration_ms: 0.2652
+  duration_ms: 0.304
   type: 'test'
   ...
 # Subtest: strict ES3 rejects var x = `text`;
-ok 66 - strict ES3 rejects var x = `text`;
+ok 87 - strict ES3 rejects var x = `text`;
   ---
-  duration_ms: 0.1651
+  duration_ms: 0.1756
   type: 'test'
   ...
-# Subtest: quoted required keys, bracket access and protectedRegion pass
-ok 67 - quoted required keys, bracket access and protectedRegion pass
+# Subtest: strict ES3 rejects var x = { get a() { return 1; } };
+ok 88 - strict ES3 rejects var x = { get a() { return 1; } };
   ---
-  duration_ms: 0.654
+  duration_ms: 0.1394
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects JSON.stringify({});
+ok 89 - strict ES3 rejects JSON.stringify({});
+  ---
+  duration_ms: 0.2935
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects Promise.resolve(1);
+ok 90 - strict ES3 rejects Promise.resolve(1);
+  ---
+  duration_ms: 0.28
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects globalThis.x = 1;
+ok 91 - strict ES3 rejects globalThis.x = 1;
+  ---
+  duration_ms: 0.3043
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects console.log(1);
+ok 92 - strict ES3 rejects console.log(1);
+  ---
+  duration_ms: 0.1613
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects a.forEach(fn);
+ok 93 - strict ES3 rejects a.forEach(fn);
+  ---
+  duration_ms: 0.148
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects a.map(fn);
+ok 94 - strict ES3 rejects a.map(fn);
+  ---
+  duration_ms: 0.1467
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects a.filter(fn);
+ok 95 - strict ES3 rejects a.filter(fn);
+  ---
+  duration_ms: 0.16
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects a.includes(1);
+ok 96 - strict ES3 rejects a.includes(1);
+  ---
+  duration_ms: 0.155
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects a.trim();
+ok 97 - strict ES3 rejects a.trim();
+  ---
+  duration_ms: 0.1093
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects Object.keys(a);
+ok 98 - strict ES3 rejects Object.keys(a);
+  ---
+  duration_ms: 0.1087
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects Array.isArray(a);
+ok 99 - strict ES3 rejects Array.isArray(a);
+  ---
+  duration_ms: 0.1238
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects Date.now();
+ok 100 - strict ES3 rejects Date.now();
+  ---
+  duration_ms: 0.1116
+  type: 'test'
+  ...
+# Subtest: strict ES3 rejects Number.isFinite(1);
+ok 101 - strict ES3 rejects Number.isFinite(1);
+  ---
+  duration_ms: 0.1259
+  type: 'test'
+  ...
+# Subtest: quoted required keys, bracket access, protectedRegion and ES3 helpers pass
+ok 102 - quoted required keys, bracket access, protectedRegion and ES3 helpers pass
+  ---
+  duration_ms: 0.4565
   type: 'test'
   ...
 # Subtest: directives are position-masked and errors keep original line numbers
-ok 68 - directives are position-masked and errors keep original line numbers
+ok 103 - directives are position-masked and errors keep original line numbers
   ---
-  duration_ms: 0.4872
+  duration_ms: 0.4881
   type: 'test'
   ...
 # Subtest: unresolved includes remain blocked
-ok 69 - unresolved includes remain blocked
+ok 104 - unresolved includes remain blocked
   ---
-  duration_ms: 0.2171
+  duration_ms: 0.2437
   type: 'test'
   ...
 # Subtest: unknown directives remain blocked
-ok 70 - unknown directives remain blocked
+ok 105 - unknown directives remain blocked
   ---
-  duration_ms: 0.1108
+  duration_ms: 0.1177
   type: 'test'
   ...
 # Subtest: a missing input cannot pass
-ok 71 - a missing input cannot pass
+ok 106 - a missing input cannot pass
   ---
-  duration_ms: 0.2227
+  duration_ms: 0.2146
   type: 'test'
   ...
 # Subtest: analysis never executes scene mutations
-ok 72 - analysis never executes scene mutations
+ok 107 - analysis never executes scene mutations
   ---
-  duration_ms: 0.6557
+  duration_ms: 0.25
   type: 'test'
   ...
 # Subtest: preferences preserve zero, false, imported settings and unknown data
-ok 73 - preferences preserve zero, false, imported settings and unknown data
+ok 108 - preferences preserve zero, false, imported settings and unknown data
   ---
-  duration_ms: 1.7373
+  duration_ms: 0.9799
   type: 'test'
   ...
 # Subtest: storage acknowledges exact writes and protects concurrent/newer data
-ok 74 - storage acknowledges exact writes and protects concurrent/newer data
+ok 109 - storage acknowledges exact writes and protects concurrent/newer data
   ---
-  duration_ms: 0.353
+  duration_ms: 0.2391
   type: 'test'
   ...
 # Subtest: storage failures preserve intended session values
-ok 75 - storage failures preserve intended session values
+ok 110 - storage failures preserve intended session values
   ---
-  duration_ms: 0.7381
+  duration_ms: 0.0923
   type: 'test'
   ...
 # Subtest: timecode roundtrips at integer and fractional FPS with negative display start
-ok 76 - timecode roundtrips at integer and fractional FPS with negative display start
+ok 111 - timecode roundtrips at integer and fractional FPS with negative display start
   ---
-  duration_ms: 0.6154
+  duration_ms: 0.2832
   type: 'test'
   ...
 # Subtest: frame input and invalid timecodes are handled explicitly
-ok 77 - frame input and invalid timecodes are handled explicitly
+ok 112 - frame input and invalid timecodes are handled explicitly
   ---
-  duration_ms: 0.2045
+  duration_ms: 0.1082
   type: 'test'
   ...
 # Subtest: snapping uses stable IDs, screen tolerance and can be disabled
-ok 78 - snapping uses stable IDs, screen tolerance and can be disabled
+ok 113 - snapping uses stable IDs, screen tolerance and can be disabled
   ---
-  duration_ms: 0.9457
+  duration_ms: 0.1386
   type: 'test'
   ...
 # Subtest: trim respects finite source, one-frame minimum, remap and reverse stretch
-ok 79 - trim respects finite source, one-frame minimum, remap and reverse stretch
+ok 114 - trim respects finite source, one-frame minimum, remap and reverse stretch
   ---
-  duration_ms: 0.165
+  duration_ms: 0.7063
   type: 'test'
   ...
 # Subtest: bridge correlates host response and blocks parallel writes
-ok 80 - bridge correlates host response and blocks parallel writes
+ok 115 - bridge correlates host response and blocks parallel writes
   ---
-  duration_ms: 1.9398
+  duration_ms: 1.6858
   type: 'test'
   ...
 # Subtest: host rejection surfaces original error without transport uncertainty
-ok 81 - host rejection surfaces original error without transport uncertainty
+ok 116 - host rejection surfaces original error without transport uncertainty
   ---
-  duration_ms: 0.7739
+  duration_ms: 0.5832
   type: 'test'
   ...
 # Subtest: timeout blocks edits until read resynchronizes; late result cannot overwrite
-ok 82 - timeout blocks edits until read resynchronizes; late result cannot overwrite
+ok 117 - timeout blocks edits until read resynchronizes; late result cannot overwrite
   ---
-  duration_ms: 20.4339
+  duration_ms: 19.9351
   type: 'test'
   ...
 # Subtest: empty, malformed and mismatched host responses require resync
-ok 83 - empty, malformed and mismatched host responses require resync
+ok 118 - empty, malformed and mismatched host responses require resync
   ---
-  duration_ms: 0.5266
+  duration_ms: 0.3417
   type: 'test'
   ...
 # Subtest: exact encoded host payload is ES3 and cannot interpolate executable text
-ok 84 - exact encoded host payload is ES3 and cannot interpolate executable text
+ok 119 - exact encoded host payload is ES3 and cannot interpolate executable text
   ---
-  duration_ms: 7.5991
+  duration_ms: 7.1532
   type: 'test'
   ...
 # Subtest: preferences reject inherited/prototype keys and derive readable accent in each theme
-ok 85 - preferences reject inherited/prototype keys and derive readable accent in each theme
+ok 120 - preferences reject inherited/prototype keys and derive readable accent in each theme
   ---
-  duration_ms: 0.3341
+  duration_ms: 0.3216
   type: 'test'
   ...
 # Subtest: v1 preferences migrate to v4 without changing explicit scope, mode or zero/false values
-ok 86 - v1 preferences migrate to v4 without changing explicit scope, mode or zero/false values
+ok 121 - v1 preferences migrate to v4 without changing explicit scope, mode or zero/false values
   ---
-  duration_ms: 0.1031
+  duration_ms: 0.0938
   type: 'test'
   ...
 # Subtest: new installs default to Auto and the original layer-and-key offset behavior
-ok 87 - new installs default to Auto and the original layer-and-key offset behavior
+ok 122 - new installs default to Auto and the original layer-and-key offset behavior
   ---
-  duration_ms: 0.0673
+  duration_ms: 0.0606
   type: 'test'
   ...
 # Subtest: quick steps accept useful presets and reject invalid bounds without modifying stored data
-ok 88 - quick steps accept useful presets and reject invalid bounds without modifying stored data
+ok 123 - quick steps accept useful presets and reject invalid bounds without modifying stored data
   ---
-  duration_ms: 0.1388
+  duration_ms: 0.1164
   type: 'test'
   ...
-# Subtest: startup resets context by default while preserving step, appearance and explicit opt-in
-ok 89 - startup resets context by default while preserving step, appearance and explicit opt-in
+# Subtest: startup respects disabled context memory while preserving step, appearance and opt-in
+ok 124 - startup respects disabled context memory while preserving step, appearance and opt-in
   ---
-  duration_ms: 0.7285
+  duration_ms: 0.1702
   type: 'test'
   ...
 # Subtest: old default density becomes compact; customized density and zero survive
-ok 90 - old default density becomes compact; customized density and zero survive
+ok 125 - old default density becomes compact; customized density and zero survive
   ---
-  duration_ms: 0.1271
+  duration_ms: 0.0749
   type: 'test'
   ...
 # Subtest: media policy persists and rejects unsupported choices
-ok 91 - media policy persists and rejects unsupported choices
+ok 126 - media policy persists and rejects unsupported choices
   ---
-  duration_ms: 0.0933
+  duration_ms: 0.0596
   type: 'test'
   ...
 # Subtest: custom accent remains readable on raised and selected surfaces without changing saved color
-ok 92 - custom accent remains readable on raised and selected surfaces without changing saved color
+ok 127 - custom accent remains readable on raised and selected surfaces without changing saved color
   ---
-  duration_ms: 0.385
+  duration_ms: 0.2558
   type: 'test'
   ...
 # Subtest: language defaults to English for new and v1-v3 preferences; explicit Russian survives migration
-ok 93 - language defaults to English for new and v1-v3 preferences; explicit Russian survives migration
+ok 128 - language defaults to English for new and v1-v3 preferences; explicit Russian survives migration
   ---
-  duration_ms: 0.1318
+  duration_ms: 0.105
   type: 'test'
   ...
 # Subtest: RPC carries the current language per request and keeps artist names unchanged
-ok 94 - RPC carries the current language per request and keeps artist names unchanged
+ok 129 - RPC carries the current language per request and keeps artist names unchanged
   ---
-  duration_ms: 0.9807
+  duration_ms: 0.8921
   type: 'test'
   ...
 # Subtest: model supports unbounded beyond-rail appearance sizes, accent input parsing, settings snapshots and custom defaults store
-ok 95 - model supports unbounded beyond-rail appearance sizes, accent input parsing, settings snapshots and custom defaults store
+ok 130 - model supports unbounded beyond-rail appearance sizes, accent input parsing, settings snapshots and custom defaults store
   ---
-  duration_ms: 1.3464
+  duration_ms: 1.2036
   type: 'test'
   ...
 # Subtest: diffSettings and parseImportedSettings support partial merge, replace, v2 migration, and strict rejections
-ok 96 - diffSettings and parseImportedSettings support partial merge, replace, v2 migration, and strict rejections
+ok 131 - diffSettings and parseImportedSettings support partial merge, replace, v2 migration, and strict rejections
   ---
-  duration_ms: 0.4711
+  duration_ms: 0.3608
   type: 'test'
   ...
 # Subtest: i18n translates key-label validation, interval preview guard, and label fallback cleanly in both EN and RU
-ok 97 - i18n translates key-label validation, interval preview guard, and label fallback cleanly in both EN and RU
+ok 132 - i18n translates key-label validation, interval preview guard, and label fallback cleanly in both EN and RU
   ---
-  duration_ms: 26.0569
+  duration_ms: 23.0586
   type: 'test'
   ...
 # Subtest: read returns actual metadata without writes or Undo
-ok 98 - read returns actual metadata without writes or Undo
+ok 133 - read returns actual metadata without writes or Undo
   ---
-  duration_ms: 6.484
+  duration_ms: 6.0201
   type: 'test'
   ...
 # Subtest: move translates exact target and all its keys once, preserving selection
-ok 99 - move translates exact target and all its keys once, preserving selection
+ok 134 - move translates exact target and all its keys once, preserving selection
   ---
-  duration_ms: 3.4745
+  duration_ms: 2.9439
   type: 'test'
   ...
 # Subtest: stale token blocks edits after outside timing changes
-ok 100 - stale token blocks edits after outside timing changes
+ok 135 - stale token blocks edits after outside timing changes
   ---
-  duration_ms: 1.1895
+  duration_ms: 1.0329
   type: 'test'
   ...
 # Subtest: project identity checked even with reused IDs
-ok 101 - project identity checked even with reused IDs
+ok 136 - project identity checked even with reused IDs
   ---
-  duration_ms: 0.7428
+  duration_ms: 1.107
   type: 'test'
   ...
 # Subtest: fresh project wrappers reuse a token for the same active project and composition
-ok 102 - fresh project wrappers reuse a token for the same active project and composition
+ok 137 - fresh project wrappers reuse a token for the same active project and composition
   ---
-  duration_ms: 0.7166
+  duration_ms: 1.2578
   type: 'test'
   ...
 # Subtest: reordered layers invalidate snapshot and cannot retarget by index
-ok 103 - reordered layers invalidate snapshot and cannot retarget by index
+ok 138 - reordered layers invalidate snapshot and cannot retarget by index
   ---
-  duration_ms: 1.2244
+  duration_ms: 1.2466
   type: 'test'
   ...
 # Subtest: locked target blocks the entire native move
-ok 104 - locked target blocks the entire native move
+ok 139 - locked target blocks the entire native move
   ---
-  duration_ms: 1.2728
+  duration_ms: 1.0586
   type: 'test'
   ...
 # Subtest: duplicate mutation ID is acknowledged without applying twice
-ok 105 - duplicate mutation ID is acknowledged without applying twice
+ok 140 - duplicate mutation ID is acknowledged without applying twice
   ---
-  duration_ms: 8.359
+  duration_ms: 9.1594
   type: 'test'
   ...
 # Subtest: trim changes only requested bound and preserves keys
-ok 106 - trim changes only requested bound and preserves keys
+ok 141 - trim changes only requested bound and preserves keys
   ---
-  duration_ms: 1.4864
+  duration_ms: 2.0756
   type: 'test'
   ...
 # Subtest: trim failure restores every touched target and closes Undo
-ok 107 - trim failure restores every touched target and closes Undo
+ok 142 - trim failure restores every touched target and closes Undo
   ---
-  duration_ms: 1.6678
+  duration_ms: 2.3046
   type: 'test'
   ...
 # Subtest: trim cannot extend finite media or collapse a layer
-ok 108 - trim cannot extend finite media or collapse a layer
+ok 143 - trim cannot extend finite media or collapse a layer
   ---
-  duration_ms: 1.5902
+  duration_ms: 1.4336
   type: 'test'
   ...
 # Subtest: Time Remap supports shortening but blocks extension
-ok 109 - Time Remap supports shortening but blocks extension
+ok 144 - Time Remap supports shortening but blocks extension
   ---
-  duration_ms: 1.6107
+  duration_ms: 1.5535
   type: 'test'
   ...
 # Subtest: split duplicates animation and trims original and copy
-ok 110 - split duplicates animation and trims original and copy
+ok 145 - split duplicates animation and trims original and copy
   ---
-  duration_ms: 1.1562
+  duration_ms: 1.3683
   type: 'test'
   ...
 # Subtest: split blocks parent and matte relationships before mutation
-ok 111 - split blocks parent and matte relationships before mutation
+ok 146 - split blocks parent and matte relationships before mutation
   ---
-  duration_ms: 2.7469
+  duration_ms: 3.3568
   type: 'test'
   ...
 # Subtest: split blocks layers with children and CTI outside
-ok 112 - split blocks layers with children and CTI outside
+ok 147 - split blocks layers with children and CTI outside
   ---
-  duration_ms: 1.5492
+  duration_ms: 2.0036
   type: 'test'
   ...
 # Subtest: preview move has no scene or Undo side effects
-ok 113 - preview move has no scene or Undo side effects
+ok 148 - preview move has no scene or Undo side effects
   ---
-  duration_ms: 1.2887
+  duration_ms: 1.7109
   type: 'test'
   ...
 # Subtest: unexpected preview on trim is rejected before mutation
-ok 114 - unexpected preview on trim is rejected before mutation
+ok 149 - unexpected preview on trim is rejected before mutation
   ---
-  duration_ms: 0.8657
+  duration_ms: 1.1207
   type: 'test'
   ...
 # Subtest: empty explicit target never expands to all layers
-ok 115 - empty explicit target never expands to all layers
+ok 150 - empty explicit target never expands to all layers
   ---
-  duration_ms: 0.7496
+  duration_ms: 0.9941
   type: 'test'
   ...
 # Subtest: selection synchronizes by stable ID and allows clearing
-ok 116 - selection synchronizes by stable ID and allows clearing
+ok 151 - selection synchronizes by stable ID and allows clearing
   ---
-  duration_ms: 1.1082
+  duration_ms: 1.4827
   type: 'test'
   ...
 # Subtest: seek updates CTI without modifying layer times
-ok 117 - seek updates CTI without modifying layer times
+ok 152 - seek updates CTI without modifying layer times
   ---
-  duration_ms: 0.8256
+  duration_ms: 1.0993
   type: 'test'
   ...
 # Subtest: malformed JSON, prototype keys and non-finite values never execute code
-ok 118 - malformed JSON, prototype keys and non-finite values never execute code
+ok 153 - malformed JSON, prototype keys and non-finite values never execute code
   ---
-  duration_ms: 1.2699
+  duration_ms: 1.6637
   type: 'test'
   ...
 # Subtest: unknown command, fields, duplicate IDs, NaN and huge payload are rejected
-ok 119 - unknown command, fields, duplicate IDs, NaN and huge payload are rejected
+ok 154 - unknown command, fields, duplicate IDs, NaN and huge payload are rejected
   ---
-  duration_ms: 2.9274
+  duration_ms: 4.6821
   type: 'test'
   ...
 # Subtest: negative and subframe moves preserve fractional timing
-ok 120 - negative and subframe moves preserve fractional timing
+ok 155 - negative and subframe moves preserve fractional timing
   ---
-  duration_ms: 1.6701
+  duration_ms: 1.7283
   type: 'test'
   ...
 # Subtest: scope-aware whole-layer command affects only before with direction -1
-ok 121 - scope-aware whole-layer command affects only before with direction -1
+ok 156 - scope-aware whole-layer command affects only before with direction -1
   ---
-  duration_ms: 1.4667
+  duration_ms: 1.832
   type: 'test'
   ...
 # Subtest: scope-aware whole-layer command affects only before with direction 1
-ok 122 - scope-aware whole-layer command affects only before with direction 1
+ok 157 - scope-aware whole-layer command affects only before with direction 1
   ---
-  duration_ms: 1.1845
+  duration_ms: 1.292
   type: 'test'
   ...
 # Subtest: scope-aware whole-layer command affects only after with direction -1
-ok 123 - scope-aware whole-layer command affects only after with direction -1
+ok 158 - scope-aware whole-layer command affects only after with direction -1
   ---
-  duration_ms: 1.1371
+  duration_ms: 1.2944
   type: 'test'
   ...
 # Subtest: scope-aware whole-layer command affects only after with direction 1
-ok 124 - scope-aware whole-layer command affects only after with direction 1
+ok 159 - scope-aware whole-layer command affects only after with direction 1
   ---
-  duration_ms: 1.4219
+  duration_ms: 1.4993
   type: 'test'
   ...
 # Subtest: Auto without selection acts on the entire composition
-ok 125 - Auto without selection acts on the entire composition
+ok 160 - Auto without selection acts on the entire composition
   ---
-  duration_ms: 1.4119
+  duration_ms: 1.6292
   type: 'test'
   ...
 # Subtest: Auto respects actual AE selection and All explicitly ignores it
-ok 126 - Auto respects actual AE selection and All explicitly ignores it
+ok 161 - Auto respects actual AE selection and All explicitly ignores it
   ---
-  duration_ms: 1.6612
+  duration_ms: 1.9622
   type: 'test'
   ...
 # Subtest: explicit Selected with no selection and explicit empty IDs never expand scope
-ok 127 - explicit Selected with no selection and explicit empty IDs never expand scope
+ok 162 - explicit Selected with no selection and explicit empty IDs never expand scope
   ---
-  duration_ms: 1.188
+  duration_ms: 1.9233
   type: 'test'
   ...
 # Subtest: gap supports Auto with no selection, independently of movement modes and frame step
-ok 128 - gap supports Auto with no selection, independently of movement modes and frame step
+ok 163 - gap supports Auto with no selection, independently of movement modes and frame step
   ---
-  duration_ms: 1.5034
+  duration_ms: 1.8976
   type: 'test'
   ...
 # Subtest: Auto gap with a selection never widens to unrelated layers
-ok 129 - Auto gap with a selection never widens to unrelated layers
+ok 164 - Auto gap with a selection never widens to unrelated layers
   ---
-  duration_ms: 1.6992
+  duration_ms: 1.0713
   type: 'test'
   ...
 # Subtest: a locked layer on the opposite side cannot block an offset
-ok 130 - a locked layer on the opposite side cannot block an offset
+ok 165 - a locked layer on the opposite side cannot block an offset
   ---
-  duration_ms: 1.3128
+  duration_ms: 1.661
   type: 'test'
   ...
 # Subtest: a locked relevant target still blocks the entire operation before writes
-ok 131 - a locked relevant target still blocks the entire operation before writes
+ok 166 - a locked relevant target still blocks the entire operation before writes
   ---
-  duration_ms: 1.3763
+  duration_ms: 1.0768
   type: 'test'
   ...
 # Subtest: locked keyless and out-of-side-key layers do not block key-only commands
-ok 132 - locked keyless and out-of-side-key layers do not block key-only commands
+ok 167 - locked keyless and out-of-side-key layers do not block key-only commands
   ---
-  duration_ms: 1.7577
+  duration_ms: 1.3638
   type: 'test'
   ...
 # Subtest: key-only side boundaries include CTI after and exclude it before
-ok 133 - key-only side boundaries include CTI after and exclude it before
+ok 168 - key-only side boundaries include CTI after and exclude it before
   ---
-  duration_ms: 2.4678
+  duration_ms: 1.7376
   type: 'test'
   ...
 # Subtest: media policy skips only the exhausted layer for reported after 1
-ok 134 - media policy skips only the exhausted layer for reported after 1
+ok 169 - media policy skips only the exhausted layer for reported after 1
   ---
-  duration_ms: 3.0319
+  duration_ms: 2.1164
   type: 'test'
   ...
 # Subtest: media policy skips only the exhausted layer for reported before -1
-ok 135 - media policy skips only the exhausted layer for reported before -1
+ok 170 - media policy skips only the exhausted layer for reported before -1
   ---
-  duration_ms: 2.7084
+  duration_ms: 2.9422
   type: 'test'
   ...
 # Subtest: stop policy and omitted legacy policy still cancel all writes on a media limit
-ok 136 - stop policy and omitted legacy policy still cancel all writes on a media limit
+ok 171 - stop policy and omitted legacy policy still cancel all writes on a media limit
   ---
-  duration_ms: 2.9521
+  duration_ms: 2.9464
   type: 'test'
   ...
 # Subtest: preview shows the allowed media skip without writes or Undo
-ok 137 - preview shows the allowed media skip without writes or Undo
+ok 172 - preview shows the allowed media skip without writes or Undo
   ---
-  duration_ms: 1.6697
+  duration_ms: 1.6407
   type: 'test'
   ...
 # Subtest: media skip does not bypass another relevant locked target
-ok 138 - media skip does not bypass another relevant locked target
+ok 173 - media skip does not bypass another relevant locked target
   ---
-  duration_ms: 1.5987
+  duration_ms: 1.6065
   type: 'test'
   ...
 # Subtest: only exhausted media is a visible no-op with no Undo group
-ok 139 - only exhausted media is a visible no-op with no Undo group
+ok 174 - only exhausted media is a visible no-op with no Undo group
   ---
-  duration_ms: 0.9917
+  duration_ms: 0.8556
   type: 'test'
   ...
 # Subtest: invalid media policy is rejected before writing
-ok 140 - invalid media policy is rejected before writing
+ok 175 - invalid media policy is rejected before writing
   ---
-  duration_ms: 2.231
+  duration_ms: 2.2445
   type: 'test'
   ...
 # Subtest: media skip does not bypass an unsupported partial-key target
-ok 141 - media skip does not bypass an unsupported partial-key target
+ok 176 - media skip does not bypass an unsupported partial-key target
   ---
-  duration_ms: 1.9828
+  duration_ms: 1.7802
   type: 'test'
   ...
 # Subtest: a write failure still recovers changed targets when another layer is intentionally skipped
-ok 142 - a write failure still recovers changed targets when another layer is intentionally skipped
+ok 177 - a write failure still recovers changed targets when another layer is intentionally skipped
   ---
-  duration_ms: 2.2171
+  duration_ms: 2.7025
   type: 'test'
   ...
 # Subtest: structured preview has counts and exact bounds but never serializes native key values
-ok 143 - structured preview has counts and exact bounds but never serializes native key values
+ok 178 - structured preview has counts and exact bounds but never serializes native key values
   ---
-  duration_ms: 1.4867
+  duration_ms: 1.0657
   type: 'test'
   ...
 # Subtest: applying a checked plan uses its captured targets and has one Undo group
-ok 144 - applying a checked plan uses its captured targets and has one Undo group
+ok 179 - applying a checked plan uses its captured targets and has one Undo group
   ---
-  duration_ms: 2.8221
+  duration_ms: 1.5907
   type: 'test'
   ...
 # Subtest: cached plan rejects changed CTI, layer scope, source and project before writes
-ok 145 - cached plan rejects changed CTI, layer scope, source and project before writes
+ok 180 - cached plan rejects changed CTI, layer scope, source and project before writes
   ---
-  duration_ms: 4.7328
+  duration_ms: 4.2866
   type: 'test'
   ...
 # Subtest: read recovers when AE invalidates a cached project reference and rejects the old preview
-ok 146 - read recovers when AE invalidates a cached project reference and rejects the old preview
+ok 181 - read recovers when AE invalidates a cached project reference and rejects the old preview
   ---
-  duration_ms: 2.3462
+  duration_ms: 2.1266
   type: 'test'
   ...
-# Subtest: a failed read discards the preview even when the same composition returns
-ok 147 - a failed read discards the preview even when the same composition returns
+# Subtest: an inactive viewer safely discards preview even if the same composition returns
+ok 182 - an inactive viewer safely discards preview even if the same composition returns
   ---
-  duration_ms: 1.6601
+  duration_ms: 1.8731
   type: 'test'
   ...
 # Subtest: key edits after preview fail native preflight even when metadata token stays unchanged
-ok 148 - key edits after preview fail native preflight even when metadata token stays unchanged
+ok 183 - key edits after preview fail native preflight even when metadata token stays unchanged
   ---
-  duration_ms: 6.4888
+  duration_ms: 4.6849
   type: 'test'
   ...
 # Subtest: preview plans expire after two minutes and a newer preview invalidates the old one
-ok 149 - preview plans expire after two minutes and a newer preview invalidates the old one
+ok 184 - preview plans expire after two minutes and a newer preview invalidates the old one
   ---
-  duration_ms: 1.9134
+  duration_ms: 1.7328
   type: 'test'
   ...
 # Subtest: preview apply duplicate RPC is acknowledged without repeating the mutation
-ok 150 - preview apply duplicate RPC is acknowledged without repeating the mutation
+ok 185 - preview apply duplicate RPC is acknowledged without repeating the mutation
   ---
-  duration_ms: 1.4518
+  duration_ms: 1.2662
   type: 'test'
   ...
 # Subtest: gap preview exposes the actual interval and can apply the checked removal
-ok 151 - gap preview exposes the actual interval and can apply the checked removal
+ok 186 - gap preview exposes the actual interval and can apply the checked removal
   ---
-  duration_ms: 1.2522
+  duration_ms: 1.1344
   type: 'test'
   ...
 # Subtest: media policy counts survive preview and applying the captured plan
-ok 152 - media policy counts survive preview and applying the captured plan
+ok 187 - media policy counts survive preview and applying the captured plan
   ---
-  duration_ms: 2.4968
+  duration_ms: 2.2618
   type: 'test'
   ...
 # Subtest: blocked preview cannot be forced into an edit through applyPreview
-ok 153 - blocked preview cannot be forced into an edit through applyPreview
+ok 188 - blocked preview cannot be forced into an edit through applyPreview
   ---
-  duration_ms: 2.3663
+  duration_ms: 2.0516
   type: 'test'
   ...
 # Subtest: preview target details are bounded while counts cover the whole planned operation
-ok 154 - preview target details are bounded while counts cover the whole planned operation
+ok 189 - preview target details are bounded while counts cover the whole planned operation
   ---
-  duration_ms: 7.0469
+  duration_ms: 7.1276
   type: 'test'
   ...
 # Subtest: a failed replacement preview also invalidates the previous cached plan
-ok 155 - a failed replacement preview also invalidates the previous cached plan
+ok 190 - a failed replacement preview also invalidates the previous cached plan
   ---
-  duration_ms: 1.3215
+  duration_ms: 1.3586
   type: 'test'
   ...
 # Subtest: Insert Time keeps crossing layers intact and moves later video layers natively
-ok 156 - Insert Time keeps crossing layers intact and moves later video layers natively
+ok 191 - Insert Time keeps crossing layers intact and moves later video layers natively
   ---
-  duration_ms: 1.6364
+  duration_ms: 1.6152
   type: 'test'
   ...
 # Subtest: Insert Time retimes supported crossing animation and moves later layers exactly once
-ok 157 - Insert Time retimes supported crossing animation and moves later layers exactly once
+ok 192 - Insert Time retimes supported crossing animation and moves later layers exactly once
   ---
-  duration_ms: 1.5398
+  duration_ms: 2.0587
   type: 'test'
   ...
 # Subtest: Remove Time preserves all keys and shortens supported crossing animation
-ok 158 - Remove Time preserves all keys and shortens supported crossing animation
+ok 193 - Remove Time preserves all keys and shortens supported crossing animation
   ---
-  duration_ms: 1.5281
+  duration_ms: 1.3948
   type: 'test'
   ...
 # Subtest: removal rejects keys at interval start or inside it, and accepts the exclusive end
-ok 159 - removal rejects keys at interval start or inside it, and accepts the exclusive end
+ok 194 - removal rejects keys at interval start or inside it, and accepts the exclusive end
   ---
-  duration_ms: 5.147
+  duration_ms: 3.6523
   type: 'test'
   ...
 # Subtest: crossing moving media and unsupported time mappings are explicit blockers for Retime
-ok 160 - crossing moving media and unsupported time mappings are explicit blockers for Retime
+ok 195 - crossing moving media and unsupported time mappings are explicit blockers for Retime
   ---
-  duration_ms: 5.875
+  duration_ms: 5.409
   type: 'test'
   ...
 # Subtest: layers beginning, ending or fully contained in a removal require Keep or manual split
-ok 161 - layers beginning, ending or fully contained in a removal require Keep or manual split
+ok 196 - layers beginning, ending or fully contained in a removal require Keep or manual split
   ---
-  duration_ms: 3.5419
+  duration_ms: 3.3405
   type: 'test'
   ...
 # Subtest: interval bounds, policies and unchecked mutation attempts reject without writes
-ok 162 - interval bounds, policies and unchecked mutation attempts reject without writes
+ok 197 - interval bounds, policies and unchecked mutation attempts reject without writes
   ---
-  duration_ms: 1.8147
+  duration_ms: 2.1496
   type: 'test'
   ...
 # Subtest: selected interval scope never expands and empty explicit selection rejects
-ok 163 - selected interval scope never expands and empty explicit selection rejects
+ok 198 - selected interval scope never expands and empty explicit selection rejects
   ---
-  duration_ms: 1.2152
+  duration_ms: 1.1601
   type: 'test'
   ...
 # Subtest: kept crossings can be locked; a locked later target blocks the entire interval
-ok 164 - kept crossings can be locked; a locked later target blocks the entire interval
+ok 199 - kept crossings can be locked; a locked later target blocks the entire interval
   ---
-  duration_ms: 2.1438
+  duration_ms: 1.3342
   type: 'test'
   ...
 # Subtest: an added keyed property after interval preview invalidates application
-ok 165 - an added keyed property after interval preview invalidates application
+ok 200 - an added keyed property after interval preview invalidates application
   ---
-  duration_ms: 1.3924
+  duration_ms: 1.2592
   type: 'test'
   ...
 # Subtest: interval preflight retains and checks properties with zero moved keys
-ok 166 - interval preflight retains and checks properties with zero moved keys
+ok 201 - interval preflight retains and checks properties with zero moved keys
   ---
-  duration_ms: 1.4078
+  duration_ms: 1.2802
   type: 'test'
   ...
 # Subtest: interval native write failure recovers targets and closes the Undo group
-ok 167 - interval native write failure recovers targets and closes the Undo group
+ok 202 - interval native write failure recovers targets and closes the Undo group
   ---
-  duration_ms: 1.5289
+  duration_ms: 1.4279
   type: 'test'
   ...
 # Subtest: fractional frame rate and subframe CTI use exact frameDuration for intervals
-ok 168 - fractional frame rate and subframe CTI use exact frameDuration for intervals
+ok 203 - fractional frame rate and subframe CTI use exact frameDuration for intervals
   ---
-  duration_ms: 1.5696
+  duration_ms: 1.3678
   type: 'test'
   ...
 # Subtest: interval comp markers move only when opted in, preserving duration and values
-ok 169 - interval comp markers move only when opted in, preserving duration and values
+ok 204 - interval comp markers move only when opted in, preserving duration and values
   ---
-  duration_ms: 2.8566
+  duration_ms: 2.9513
   type: 'test'
   ...
 # Subtest: insert blocks duration markers crossing the insertion point before all writes
-ok 170 - insert blocks duration markers crossing the insertion point before all writes
+ok 205 - insert blocks duration markers crossing the insertion point before all writes
   ---
-  duration_ms: 2.7693
+  duration_ms: 2.2428
   type: 'test'
   ...
 # Subtest: remove blocks point markers in cut and duration markers overlapping either edge
-ok 171 - remove blocks point markers in cut and duration markers overlapping either edge
+ok 206 - remove blocks point markers in cut and duration markers overlapping either edge
   ---
-  duration_ms: 3.3348
+  duration_ms: 2.918
   type: 'test'
   ...
 # Subtest: new composition markers after interval preview invalidate the plan without a write
-ok 172 - new composition markers after interval preview invalidate the plan without a write
+ok 207 - new composition markers after interval preview invalidate the plan without a write
   ---
-  duration_ms: 1.2514
+  duration_ms: 1.187
   type: 'test'
   ...
 # Subtest: interval later-layer movement retains native audio, parent and matte relationships
-ok 173 - interval later-layer movement retains native audio, parent and matte relationships
+ok 208 - interval later-layer movement retains native audio, parent and matte relationships
   ---
-  duration_ms: 1.2501
+  duration_ms: 1.329
   type: 'test'
   ...
 # Subtest: English diagnostics preserve artist-authored names and reject unknown language
-ok 174 - English diagnostics preserve artist-authored names and reject unknown language
+ok 209 - English diagnostics preserve artist-authored names and reject unknown language
   ---
-  duration_ms: 1.0369
+  duration_ms: 1.0776
   type: 'test'
   ...
 # Subtest: between keys at frame 141: before -5, preview=false
-ok 175 - between keys at frame 141: before -5, preview=false
+ok 210 - between keys at frame 141: before -5, preview=false
   ---
-  duration_ms: 1.1047
+  duration_ms: 1.0505
   type: 'test'
   ...
 # Subtest: between keys at frame 141: before -5, preview=true
-ok 176 - between keys at frame 141: before -5, preview=true
+ok 211 - between keys at frame 141: before -5, preview=true
   ---
-  duration_ms: 1.2735
+  duration_ms: 1.3037
   type: 'test'
   ...
 # Subtest: between keys at frame 141: after -5, preview=false
-ok 177 - between keys at frame 141: after -5, preview=false
+ok 212 - between keys at frame 141: after -5, preview=false
   ---
-  duration_ms: 0.9675
+  duration_ms: 0.9255
   type: 'test'
   ...
 # Subtest: between keys at frame 141: after -5, preview=true
-ok 178 - between keys at frame 141: after -5, preview=true
+ok 213 - between keys at frame 141: after -5, preview=true
   ---
-  duration_ms: 1.3278
+  duration_ms: 1.2458
   type: 'test'
   ...
 # Subtest: After -5 moves a later layer and the later keys of a crossing layer in one undo group
-ok 179 - After -5 moves a later layer and the later keys of a crossing layer in one undo group
+ok 214 - After -5 moves a later layer and the later keys of a crossing layer in one undo group
   ---
-  duration_ms: 1.1183
+  duration_ms: 1.1561
   type: 'test'
   ...
 # Subtest: between keys, a five-frame collision blocks every layer before writing
-ok 180 - between keys, a five-frame collision blocks every layer before writing
+ok 215 - between keys, a five-frame collision blocks every layer before writing
   ---
-  duration_ms: 1.2347
+  duration_ms: 1.1718
   type: 'test'
   ...
 # Subtest: separated Position axes are found once through the leader and shifted only after the cursor: 2D
-ok 181 - separated Position axes are found once through the leader and shifted only after the cursor: 2D
+ok 216 - separated Position axes are found once through the leader and shifted only after the cursor: 2D
   ---
-  duration_ms: 1.6984
+  duration_ms: 1.532
   type: 'test'
   ...
 # Subtest: separated Position axes are found once through the leader and shifted only after the cursor: 3D
-ok 182 - separated Position axes are found once through the leader and shifted only after the cursor: 3D
+ok 217 - separated Position axes are found once through the leader and shifted only after the cursor: 3D
   ---
-  duration_ms: 1.3717
+  duration_ms: 1.3862
   type: 'test'
   ...
 # Subtest: properties without Bezier support move with Hold interpolation and retain key labels
-ok 183 - properties without Bezier support move with Hold interpolation and retain key labels
+ok 218 - properties without Bezier support move with Hold interpolation and retain key labels
   ---
-  duration_ms: 1.1174
+  duration_ms: 1.0802
   type: 'test'
   ...
-# Subtest: In/Out + Keys previews and moves the before edge and only that side’s keys
-ok 184 - In/Out + Keys previews and moves the before edge and only that side’s keys
+# Subtest: legacy edges alias previews and moves the before edge and only that side’s keys
+ok 219 - legacy edges alias previews and moves the before edge and only that side’s keys
   ---
-  duration_ms: 1.7195
+  duration_ms: 2.1986
   type: 'test'
   ...
-# Subtest: In/Out + Keys previews and moves the after edge and only that side’s keys
-ok 185 - In/Out + Keys previews and moves the after edge and only that side’s keys
+# Subtest: legacy edges alias previews and moves the after edge and only that side’s keys
+ok 220 - legacy edges alias previews and moves the after edge and only that side’s keys
   ---
-  duration_ms: 1.5144
+  duration_ms: 2.3115
   type: 'test'
   ...
 # Subtest: In/Out + Keys rejects a smaller edge that would hide a key fixed by a label filter
-ok 186 - In/Out + Keys rejects a smaller edge that would hide a key fixed by a label filter
+ok 221 - In/Out + Keys rejects a smaller edge that would hide a key fixed by a label filter
   ---
-  duration_ms: 1.1052
+  duration_ms: 1.1407
   type: 'test'
   ...
 # Subtest: a property with no keys in scope needs only an endpoint read
-ok 187 - a property with no keys in scope needs only an endpoint read
+ok 222 - a property with no keys in scope needs only an endpoint read
   ---
-  duration_ms: 0.9178
+  duration_ms: 0.9636
   type: 'test'
   ...
 # Subtest: the reported AE 27 After -5 accepts subframe rounding on a mixed edge and native layer with a marker
-ok 188 - the reported AE 27 After -5 accepts subframe rounding on a mixed edge and native layer with a marker
+ok 223 - the reported AE 27 After -5 accepts subframe rounding on a mixed edge and native layer with a marker
   ---
-  duration_ms: 1.8125
+  duration_ms: 2.7791
   type: 'test'
   ...
 # Subtest: recovery after an actual write error tolerates native subframe rounding
-ok 189 - recovery after an actual write error tolerates native subframe rounding
+ok 224 - recovery after an actual write error tolerates native subframe rounding
   ---
-  duration_ms: 1.1574
+  duration_ms: 1.3162
   type: 'test'
   ...
 # Subtest: a layer rounded to the wrong frame still fails and reports unconfirmed recovery when appropriate
-ok 190 - a layer rounded to the wrong frame still fails and reports unconfirmed recovery when appropriate
+ok 225 - a layer rounded to the wrong frame still fails and reports unconfirmed recovery when appropriate
   ---
-  duration_ms: 1.2212
+  duration_ms: 1.2321
   type: 'test'
   ...
 # Subtest: subframe write tolerance applies to moved keys and leaves preview preflight strict
-ok 191 - subframe write tolerance applies to moved keys and leaves preview preflight strict
+ok 226 - subframe write tolerance applies to moved keys and leaves preview preflight strict
   ---
-  duration_ms: 2.0973
+  duration_ms: 2.0246
   type: 'test'
   ...
 # Subtest: After +5 keeps the 20-second exhausted precomp and its keys in place, and moves the other layer
-ok 192 - After +5 keeps the 20-second exhausted precomp and its keys in place, and moves the other layer
+ok 227 - After +5 keeps the 20-second exhausted precomp and its keys in place, and moves the other layer
   ---
-  duration_ms: 2.9278
+  duration_ms: 1.3813
   type: 'test'
   ...
 # Subtest: an exhausted precomp blocks before any write under Cancel All
-ok 193 - an exhausted precomp blocks before any write under Cancel All
+ok 228 - an exhausted precomp blocks before any write under Cancel All
   ---
-  duration_ms: 1.0466
+  duration_ms: 0.8993
   type: 'test'
   ...
 # Subtest: precomp handles use the stretched instance and its start, independent of display start and parent duration
-ok 194 - precomp handles use the stretched instance and its start, independent of display start and parent duration
+ok 229 - precomp handles use the stretched instance and its start, independent of display start and parent duration
   ---
-  duration_ms: 1.0881
+  duration_ms: 0.9368
   type: 'test'
   ...
 # Subtest: Before -5 checks the head of a precomp, while shortening and whole-layer translation still work
-ok 195 - Before -5 checks the head of a precomp, while shortening and whole-layer translation still work
+ok 230 - Before -5 checks the head of a precomp, while shortening and whole-layer translation still work
   ---
-  duration_ms: 1.6434
+  duration_ms: 1.6672
   type: 'test'
   ...
 # Subtest: Before +5 at frame 53 can preview skipping two conflicting layers, then apply the same step to the others
-ok 196 - Before +5 at frame 53 can preview skipping two conflicting layers, then apply the same step to the others
+ok 231 - Before +5 at frame 53 can preview skipping two conflicting layers, then apply the same step to the others
   ---
-  duration_ms: 2.4033
+  duration_ms: 2.5619
   type: 'test'
   ...
 # Subtest: the one-time skip does not bypass locked targets or composition-marker collisions
-ok 197 - the one-time skip does not bypass locked targets or composition-marker collisions
+ok 232 - the one-time skip does not bypass locked targets or composition-marker collisions
   ---
-  duration_ms: 2.0006
+  duration_ms: 1.9338
   type: 'test'
   ...
 # Subtest: adding a composition marker inside a previewed gap blocks Apply before any write
-ok 198 - adding a composition marker inside a previewed gap blocks Apply before any write
+ok 233 - adding a composition marker inside a previewed gap blocks Apply before any write
   ---
-  duration_ms: 1.2788
+  duration_ms: 1.1599
   type: 'test'
   ...
 # Subtest: host reports use locale-independent UTC ISO timestamps
-ok 199 - host reports use locale-independent UTC ISO timestamps
+ok 234 - host reports use locale-independent UTC ISO timestamps
   ---
-  duration_ms: 8.8161
+  duration_ms: 7.9196
+  type: 'test'
+  ...
+# Subtest: split succeeds on layers with Separated Position using FFHost.resolve
+ok 235 - split succeeds on layers with Separated Position using FFHost.resolve
+  ---
+  duration_ms: 2.3861
   type: 'test'
   ...
 # Subtest: After -5 from between keys honors both protected labels and inverse labels
-ok 200 - After -5 from between keys honors both protected labels and inverse labels
+ok 236 - After -5 from between keys honors both protected labels and inverse labels
   ---
-  duration_ms: 11.0725
+  duration_ms: 14.0229
   type: 'test'
   ...
 # Subtest: a native whole-layer shift cannot indirectly move a protected key
-ok 201 - a native whole-layer shift cannot indirectly move a protected key
+ok 237 - a native whole-layer shift cannot indirectly move a protected key
   ---
-  duration_ms: 2.0835
+  duration_ms: 3.1637
   type: 'test'
   ...
 # Subtest: intentional layer exclusions work in strict mode without bypassing key collisions
-ok 202 - intentional layer exclusions work in strict mode without bypassing key collisions
+ok 238 - intentional layer exclusions work in strict mode without bypassing key collisions
   ---
-  duration_ms: 3.5907
+  duration_ms: 6.0286
   type: 'test'
   ...
 # Subtest: unsupported-property opt-out keeps supported sibling animation actionable
-ok 203 - unsupported-property opt-out keeps supported sibling animation actionable
+ok 239 - unsupported-property opt-out keeps supported sibling animation actionable
   ---
-  duration_ms: 1.774
+  duration_ms: 2.3188
   type: 'test'
   ...
 # Subtest: disabled properties are excluded even on enabled layers
-ok 204 - disabled properties are excluded even on enabled layers
+ok 240 - disabled properties are excluded even on enabled layers
   ---
-  duration_ms: 1.4569
+  duration_ms: 1.7537
   type: 'test'
   ...
 # Subtest: label changes after preview require a fresh preview before writing
-ok 205 - label changes after preview require a fresh preview before writing
+ok 241 - label changes after preview require a fresh preview before writing
   ---
-  duration_ms: 2.0765
+  duration_ms: 2.746
   type: 'test'
   ...
 # Subtest: assigning zero labels key selection across layers and avoids empty undo groups
-ok 206 - assigning zero labels key selection across layers and avoids empty undo groups
+ok 242 - assigning zero labels key selection across layers and avoids empty undo groups
   ---
-  duration_ms: 2.4308
+  duration_ms: 3.4777
   type: 'test'
   ...
 # Subtest: label command rolls back even when AE changes a label then raises
-ok 207 - label command rolls back even when AE changes a label then raises
+ok 243 - label command rolls back even when AE changes a label then raises
   ---
-  duration_ms: 1.1729
+  duration_ms: 1.305
   type: 'test'
   ...
 # Subtest: label availability, valid IDs and locked target checks precede every write
-ok 208 - label availability, valid IDs and locked target checks precede every write
+ok 244 - label availability, valid IDs and locked target checks precede every write
   ---
-  duration_ms: 2.4927
+  duration_ms: 2.8618
   type: 'test'
   ...
 # Subtest: read label slots from the active key selection without writing to AE
-ok 209 - read label slots from the active key selection without writing to AE
+ok 245 - read label slots from the active key selection without writing to AE
   ---
-  duration_ms: 0.9709
+  duration_ms: 1.7534
   type: 'test'
   ...
 # Subtest: reference selection/clear uses stable layer IDs and never writes scene markers
-ok 210 - reference selection/clear uses stable layer IDs and never writes scene markers
+ok 246 - reference selection/clear uses stable layer IDs and never writes scene markers
   ---
-  duration_ms: 8.168
+  duration_ms: 7.6502
   type: 'test'
   ...
-# Subtest: offset uses all fixed reference markers; keys spanning a marker keep the layer bounds
-ok 211 - offset uses all fixed reference markers; keys spanning a marker keep the layer bounds
+# Subtest: offset uses all fixed reference markers; a crossing edge follows the cumulative marker step
+ok 247 - offset uses all fixed reference markers; a crossing edge follows the cumulative marker step
   ---
-  duration_ms: 4.3455
+  duration_ms: 6.5003
   type: 'test'
   ...
 # Subtest: live offset checks the active reference even when the panel requested a direct write
-ok 212 - live offset checks the active reference even when the panel requested a direct write
+ok 248 - live offset checks the active reference even when the panel requested a direct write
   ---
-  duration_ms: 1.9411
+  duration_ms: 2.9969
   type: 'test'
   ...
 # Subtest: Before and After retain the existing exact-boundary rule at every marker
-ok 213 - Before and After retain the existing exact-boundary rule at every marker
+ok 249 - Before and After retain the existing exact-boundary rule at every marker
   ---
-  duration_ms: 4.2031
+  duration_ms: 4.4293
   type: 'test'
   ...
 # Subtest: moving a reference marker after preview blocks apply before any scene write
-ok 214 - moving a reference marker after preview blocks apply before any scene write
+ok 250 - moving a reference marker after preview blocks apply before any scene write
   ---
-  duration_ms: 2.1927
+  duration_ms: 2.5373
   type: 'test'
   ...
 # Subtest: a removed guide cannot silently turn a marker offset into a cursor offset
-ok 215 - a removed guide cannot silently turn a marker offset into a cursor offset
+ok 251 - a removed guide cannot silently turn a marker offset into a cursor offset
   ---
-  duration_ms: 1.8786
+  duration_ms: 2.6869
   type: 'test'
   ...
 # Subtest: layer mode anchors at In; crossing offset mode uses half-open Out
-ok 216 - layer mode anchors at In; crossing offset mode uses half-open Out
+ok 252 - layer mode anchors at In; crossing offset mode uses half-open Out
   ---
-  duration_ms: 2.3189
+  duration_ms: 1.9975
   type: 'test'
   ...
 # Subtest: closing marker offsets reject collisions without applying earlier keys
-ok 217 - closing marker offsets reject collisions without applying earlier keys
+ok 253 - closing marker offsets reject collisions without applying earlier keys
   ---
-  duration_ms: 2.1031
+  duration_ms: 1.7624
   type: 'test'
   ...
 # Subtest: nested After −6 converts the parent CTI and seconds across 200% stretch and mixed frame rates; host keeps both playheads and instance bounds
-ok 218 - nested After −6 converts the parent CTI and seconds across 200% stretch and mixed frame rates; host keeps both playheads and instance bounds
+ok 254 - nested After −6 converts the parent CTI and seconds across 200% stretch and mixed frame rates; host keeps both playheads and instance bounds
   ---
-  duration_ms: 11.1505
+  duration_ms: 11.2722
   type: 'test'
   ...
 # Subtest: same-source instances are edited once, unselected and differently mapped instances are blocked
-ok 219 - same-source instances are edited once, unselected and differently mapped instances are blocked
+ok 255 - same-source instances are edited once, unselected and differently mapped instances are blocked
   ---
-  duration_ms: 3.5406
+  duration_ms: 2.7611
   type: 'test'
   ...
 # Subtest: pre-existing and newly introduced external uses block source writes, including stale preview application
-ok 220 - pre-existing and newly introduced external uses block source writes, including stale preview application
+ok 256 - pre-existing and newly introduced external uses block source writes, including stale preview application
   ---
-  duration_ms: 3.2409
+  duration_ms: 3.2193
   type: 'test'
   ...
 # Subtest: nested source timing changes and protected markers introduced after preview block in preflight
-ok 221 - nested source timing changes and protected markers introduced after preview block in preflight
+ok 257 - nested source timing changes and protected markers introduced after preview block in preflight
   ---
-  duration_ms: 4.6916
+  duration_ms: 5.8001
   type: 'test'
   ...
 # Subtest: depth stops at the requested level and unlimited reaches a second stretched source
-ok 222 - depth stops at the requested level and unlimited reaches a second stretched source
+ok 258 - depth stops at the requested level and unlimited reaches a second stretched source
   ---
-  duration_ms: 3.5899
+  duration_ms: 4.7871
   type: 'test'
   ...
 # Subtest: a whole precomp instance moves natively without moving its source a second time
-ok 223 - a whole precomp instance moves natively without moving its source a second time
+ok 259 - a whole precomp instance moves natively without moving its source a second time
   ---
-  duration_ms: 2.2384
+  duration_ms: 1.9862
   type: 'test'
   ...
 # Subtest: nested preview rejects ambiguous maps and direct writes; depth zero leaves legacy behavior selectable
-ok 224 - nested preview rejects ambiguous maps and direct writes; depth zero leaves legacy behavior selectable
+ok 260 - nested preview rejects ambiguous maps and direct writes; depth zero leaves legacy behavior selectable
   ---
-  duration_ms: 3.2871
+  duration_ms: 2.3344
   type: 'test'
   ...
 # Subtest: cross-composition failure restores earlier targets and both selections in the single owned undo scope
-ok 225 - cross-composition failure restores earlier targets and both selections in the single owned undo scope
+ok 261 - cross-composition failure restores earlier targets and both selections in the single owned undo scope
   ---
-  duration_ms: 2.7404
+  duration_ms: 2.0914
   type: 'test'
   ...
 # Subtest: marker offsets recurse through Stretch and retain the contribution of markers outside the instance
-ok 226 - marker offsets recurse through Stretch and retain the contribution of markers outside the instance
+ok 262 - marker offsets recurse through Stretch and retain the contribution of markers outside the instance
   ---
-  duration_ms: 3.6616
+  duration_ms: 2.4231
   type: 'test'
   ...
 # Subtest: a guide precomp stays outside the recursive target set
-ok 227 - a guide precomp stays outside the recursive target set
+ok 263 - a guide precomp stays outside the recursive target set
   ---
-  duration_ms: 3.6309
+  duration_ms: 2.3918
   type: 'test'
   ...
 # Subtest: changing a root reference marker invalidates the captured nested plan before any write
-ok 228 - changing a root reference marker invalidates the captured nested plan before any write
+ok 264 - changing a root reference marker invalidates the captured nested plan before any write
   ---
-  duration_ms: 3.0778
+  duration_ms: 2.8203
   type: 'test'
   ...
 # Subtest: the hierarchy lists direct and deeper sources, including duplicate uses, before an offset is planned
-ok 229 - the hierarchy lists direct and deeper sources, including duplicate uses, before an offset is planned
+ok 265 - the hierarchy lists direct and deeper sources, including duplicate uses, before an offset is planned
   ---
-  duration_ms: 2.712
+  duration_ms: 2.525
   type: 'test'
   ...
 # Subtest: a nested target that loses precomp handles after preview is rejected before any write
-ok 230 - a nested target that loses precomp handles after preview is rejected before any write
+ok 266 - a nested target that loses precomp handles after preview is rejected before any write
   ---
-  duration_ms: 2.4443
+  duration_ms: 1.7585
   type: 'test'
   ...
 # Subtest: read-only hierarchy analysis reports shared sources, external uses, FPS, Stretch, Remap, Proxy, Locked and Protected Regions
-ok 231 - read-only hierarchy analysis reports shared sources, external uses, FPS, Stretch, Remap, Proxy, Locked and Protected Regions
+ok 267 - read-only hierarchy analysis reports shared sources, external uses, FPS, Stretch, Remap, Proxy, Locked and Protected Regions
   ---
-  duration_ms: 2.4867
+  duration_ms: 1.9812
   type: 'test'
   ...
 # Subtest: shared nested source with matching first marker/delta but diverging later markers is blocked
-ok 232 - shared nested source with matching first marker/delta but diverging later markers is blocked
+ok 268 - shared nested source with matching first marker/delta but diverging later markers is blocked
   ---
-  duration_ms: 2.2922
+  duration_ms: 2.8381
   type: 'test'
   ...
 # Subtest: offset cannot trim visible protected source time
-ok 233 - offset cannot trim visible protected source time
+ok 269 - offset cannot trim visible protected source time
   ---
-  duration_ms: 21.3152
+  duration_ms: 9.2622
   type: 'test'
   ...
 # Subtest: a protected region introduced after preview cancels before the first write
-ok 234 - a protected region introduced after preview cancels before the first write
+ok 270 - a protected region introduced after preview cancels before the first write
   ---
-  duration_ms: 3.1948
+  duration_ms: 3.4979
   type: 'test'
   ...
 # Subtest: an earlier protected region permits a trim outside the region
-ok 235 - an earlier protected region permits a trim outside the region
+ok 271 - an earlier protected region permits a trim outside the region
   ---
-  duration_ms: 1.2525
+  duration_ms: 1.6726
   type: 'test'
   ...
 # Subtest: instance protection survives a removed source marker and keeps only the affected layer when requested
-ok 236 - instance protection survives a removed source marker and keeps only the affected layer when requested
+ok 272 - instance protection survives a removed source marker and keeps only the affected layer when requested
   ---
-  duration_ms: 1.7597
+  duration_ms: 1.754
   type: 'test'
   ...
 # Subtest: a change to the instance protected marker after preview prevents applying a trim
-ok 237 - a change to the instance protected marker after preview prevents applying a trim
+ok 273 - a change to the instance protected marker after preview prevents applying a trim
   ---
-  duration_ms: 1.7766
+  duration_ms: 2.3044
   type: 'test'
   ...
 # Subtest: frame-step calculator uses bounded arithmetic and time expressions
-ok 238 - frame-step calculator uses bounded arithmetic and time expressions
+ok 274 - frame-step calculator uses bounded arithmetic and time expressions
   ---
-  duration_ms: 1.4405
+  duration_ms: 1.97
   type: 'test'
   ...
 # Subtest: measurement separates layer extent from gap/overlap, selected keys override layer bounds
-ok 239 - measurement separates layer extent from gap/overlap, selected keys override layer bounds
+ok 275 - measurement separates layer extent from gap/overlap, selected keys override layer bounds
   ---
-  duration_ms: 6.7278
+  duration_ms: 9.0748
   type: 'test'
   ...
 # Subtest: work area follows cursor in either direction, rejects stale authorship and restores on partial failure
-ok 240 - work area follows cursor in either direction, rejects stale authorship and restores on partial failure
+ok 276 - work area follows cursor in either direction, rejects stale authorship and restores on partial failure
   ---
-  duration_ms: 2.7931
+  duration_ms: 2.7938
   type: 'test'
   ...
 # Subtest: counter advances once per confirmed directional edit, never on preview, no-op, replay or non-offset commands
-ok 241 - counter advances once per confirmed directional edit, never on preview, no-op, replay or non-offset commands
+ok 277 - counter advances once per confirmed directional edit, never on preview, no-op, replay or non-offset commands
   ---
-  duration_ms: 6.6796
+  duration_ms: 6.5844
   type: 'test'
   ...
 # Subtest: setZone accepts bounded subframe quantization on readback without false rollback
-ok 242 - setZone accepts bounded subframe quantization on readback without false rollback
+ok 278 - setZone accepts bounded subframe quantization on readback without false rollback
   ---
-  duration_ms: 1.0089
+  duration_ms: 1.0002
   type: 'test'
   ...
 # Subtest: measureTime skips separated Position leaders without throwing and reads follower keys
-ok 243 - measureTime skips separated Position leaders without throwing and reads follower keys
+ok 279 - measureTime skips separated Position leaders without throwing and reads follower keys
   ---
-  duration_ms: 0.8773
+  duration_ms: 0.7677
   type: 'test'
   ...
 # Subtest: selected-key mode plans one key and leaves layer boundaries untouched
-ok 244 - selected-key mode plans one key and leaves layer boundaries untouched
+ok 280 - selected-key mode plans one key and leaves layer boundaries untouched
   ---
-  duration_ms: 10.0393
+  duration_ms: 4.6108
   type: 'test'
   ...
 # Subtest: key-only apply changes selected key time without moving layer or other keys
-ok 245 - key-only apply changes selected key time without moving layer or other keys
+ok 281 - key-only apply changes selected key time without moving layer or other keys
   ---
-  duration_ms: 1.6433
+  duration_ms: 1.5736
   type: 'test'
   ...
 # Subtest: empty selected-key mode never falls back to all keys
-ok 246 - empty selected-key mode never falls back to all keys
+ok 282 - empty selected-key mode never falls back to all keys
   ---
-  duration_ms: 0.6087
+  duration_ms: 0.493
   type: 'test'
   ...
 # Subtest: all-keys mode moves only the requested CTI side
-ok 247 - all-keys mode moves only the requested CTI side
+ok 283 - all-keys mode moves only the requested CTI side
   ---
-  duration_ms: 0.577
+  duration_ms: 0.4396
   type: 'test'
   ...
 # Subtest: legacy default still extends the crossing layer and shifts later keys
-ok 248 - legacy default still extends the crossing layer and shifts later keys
+ok 284 - legacy default still extends the crossing layer and shifts later keys
   ---
-  duration_ms: 1.5001
+  duration_ms: 1.5554
   type: 'test'
   ...
 # Subtest: whole-layer mode uses layer In as its anchor and includes crossing layers before CTI
-ok 249 - whole-layer mode uses layer In as its anchor and includes crossing layers before CTI
+ok 285 - whole-layer mode uses layer In as its anchor and includes crossing layers before CTI
   ---
-  duration_ms: 0.6477
+  duration_ms: 0.8261
   type: 'test'
   ...
 # Subtest: whole-layer mode does not retime a crossing layer on the after side
-ok 250 - whole-layer mode does not retime a crossing layer on the after side
+ok 286 - whole-layer mode does not retime a crossing layer on the after side
   ---
-  duration_ms: 0.528
+  duration_ms: 0.6542
   type: 'test'
   ...
 # Subtest: strict preflight blocks every write when another requested target is locked
-ok 251 - strict preflight blocks every write when another requested target is locked
+ok 287 - strict preflight blocks every write when another requested target is locked
   ---
-  duration_ms: 0.9391
+  duration_ms: 1.1555
   type: 'test'
   ...
 # Subtest: collision blocks selected-key operation before writes
-ok 252 - collision blocks selected-key operation before writes
+ok 288 - collision blocks selected-key operation before writes
   ---
-  duration_ms: 0.7388
+  duration_ms: 1.0213
   type: 'test'
   ...
 # Subtest: subframe times and fractional FPS do not round to frames
-ok 253 - subframe times and fractional FPS do not round to frames
+ok 289 - subframe times and fractional FPS do not round to frames
   ---
-  duration_ms: 0.5963
+  duration_ms: 0.6481
   type: 'test'
   ...
 # Subtest: roving partial move is rejected by the existing timing planner
-ok 254 - roving partial move is rejected by the existing timing planner
+ok 290 - roving partial move is rejected by the existing timing planner
   ---
-  duration_ms: 0.4587
+  duration_ms: 0.5282
   type: 'test'
   ...
 # Subtest: unknown modes cannot cause legacy writes
-ok 255 - unknown modes cannot cause legacy writes
+ok 291 - unknown modes cannot cause legacy writes
   ---
-  duration_ms: 0.5746
+  duration_ms: 0.7605
   type: 'test'
   ...
 # Subtest: advanced preferences roundtrip false and protect unknown data
-ok 256 - advanced preferences roundtrip false and protect unknown data
+ok 292 - advanced preferences roundtrip false and protect unknown data
   ---
-  duration_ms: 0.5277
+  duration_ms: 0.6098
   type: 'test'
   ...
 # Subtest: whole-layer apply uses native translation exactly once
-ok 257 - whole-layer apply uses native translation exactly once
+ok 293 - whole-layer apply uses native translation exactly once
   ---
-  duration_ms: 1.7557
+  duration_ms: 0.9316
   type: 'test'
   ...
 # Subtest: failed key-only apply restores data and retains original property diagnostic
-ok 258 - failed key-only apply restores data and retains original property diagnostic
+ok 294 - failed key-only apply restores data and retains original property diagnostic
   ---
-  duration_ms: 1.0534
+  duration_ms: 0.9893
   type: 'test'
   ...
 # Subtest: changed lock after planning blocks writes
-ok 259 - changed lock after planning blocks writes
+ok 295 - changed lock after planning blocks writes
   ---
-  duration_ms: 0.6021
+  duration_ms: 0.8142
   type: 'test'
   ...
 # Subtest: unsupported selected property skips its complete layer
-ok 260 - unsupported selected property skips its complete layer
+ok 296 - unsupported selected property skips its complete layer
   ---
-  duration_ms: 0.606
+  duration_ms: 0.5834
   type: 'test'
   ...
 # Subtest: unsupported unselected property does not block selected-key editing
-ok 261 - unsupported unselected property does not block selected-key editing
+ok 297 - unsupported unselected property does not block selected-key editing
   ---
-  duration_ms: 0.3917
+  duration_ms: 0.4827
   type: 'test'
   ...
 # Subtest: strict skip also prevents composition marker writes
-ok 262 - strict skip also prevents composition marker writes
+ok 298 - strict skip also prevents composition marker writes
   ---
-  duration_ms: 0.5667
+  duration_ms: 0.5556
   type: 'test'
   ...
 # Subtest: close-gap retains its original mode-independent whole-layer plan
-ok 263 - close-gap retains its original mode-independent whole-layer plan
+ok 299 - close-gap retains its original mode-independent whole-layer plan
   ---
-  duration_ms: 0.6967
+  duration_ms: 0.4982
   type: 'test'
   ...
 # Subtest: frame editing avoids appearance writes and button replacement while coalescing preference saves
-ok 264 - frame editing avoids appearance writes and button replacement while coalescing preference saves
+ok 300 - frame editing avoids appearance writes and button replacement while coalescing preference saves
   ---
-  duration_ms: 339.1889
+  duration_ms: 350.4593
   type: 'test'
   ...
 # Subtest: unchanged values do not save again and choosing the current preset repairs an invalid draft
-ok 265 - unchanged values do not save again and choosing the current preset repairs an invalid draft
+ok 301 - unchanged values do not save again and choosing the current preset repairs an invalid draft
   ---
-  duration_ms: 331.5013
+  duration_ms: 347.0573
   type: 'test'
   ...
 # Subtest: a late read-only preview respects close instead of reopening/replacing a dialog
-ok 266 - a late read-only preview respects close instead of reopening/replacing a dialog
+ok 302 - a late read-only preview respects close instead of reopening/replacing a dialog
   ---
-  duration_ms: 51.4482
+  duration_ms: 54.668
   type: 'test'
   ...
 # Subtest: a late read-only preview respects help instead of reopening/replacing a dialog
-ok 267 - a late read-only preview respects help instead of reopening/replacing a dialog
+ok 303 - a late read-only preview respects help instead of reopening/replacing a dialog
   ---
-  duration_ms: 46.2133
+  duration_ms: 45.9265
   type: 'test'
   ...
 # Subtest: a catalogue-only toolbar button uses shared styling, preview and native application
-ok 268 - a catalogue-only toolbar button uses shared styling, preview and native application
+ok 304 - a catalogue-only toolbar button uses shared styling, preview and native application
   ---
-  duration_ms: 77.3845
+  duration_ms: 61.8446
   type: 'test'
   ...
 # Subtest: new groups appear from metadata, localize and retain keyboard focus
-ok 269 - new groups appear from metadata, localize and retain keyboard focus
+ok 305 - new groups appear from metadata, localize and retain keyboard focus
   ---
-  duration_ms: 49.693
+  duration_ms: 33.3664
   type: 'test'
   ...
 # Subtest: Preview keeps frame-independent actions available while invalid drafts disable shifts
-ok 270 - Preview keeps frame-independent actions available while invalid drafts disable shifts
+ok 306 - Preview keeps frame-independent actions available while invalid drafts disable shifts
   ---
-  duration_ms: 42.8764
+  duration_ms: 43.6773
   type: 'test'
   ...
 # Subtest: Arrange routes four operations through read-only plans and reports each layer delta
-ok 271 - Arrange routes four operations through read-only plans and reports each layer delta
+ok 307 - Arrange routes four operations through read-only plans and reports each layer delta
   ---
-  duration_ms: 170.016
+  duration_ms: 187.2567
   type: 'test'
   ...
 # Subtest: Sequence accepts zero, rejects invalid drafts, and applies explicit reverse order and anchor
-ok 272 - Sequence accepts zero, rejects invalid drafts, and applies explicit reverse order and anchor
+ok 308 - Sequence accepts zero, rejects invalid drafts, and applies explicit reverse order and anchor
   ---
-  duration_ms: 60.3922
+  duration_ms: 60.2421
   type: 'test'
   ...
 # Subtest: Arrange is disabled offline and Escape restores the group button focus
-ok 273 - Arrange is disabled offline and Escape restores the group button focus
+ok 309 - Arrange is disabled offline and Escape restores the group button focus
   ---
-  duration_ms: 31.3644
+  duration_ms: 30.8755
+  type: 'test'
+  ...
+# Subtest: pagehide disposes panel idempotently and removes window/document listeners once
+ok 310 - pagehide disposes panel idempotently and removes window/document listeners once
+  ---
+  duration_ms: 31.5155
   type: 'test'
   ...
 # Subtest: compact panel has no duplicate timeline and always exposes all four side actions
-ok 274 - compact panel has no duplicate timeline and always exposes all four side actions
+ok 311 - compact panel has no duplicate timeline and always exposes all four side actions
   ---
-  duration_ms: 12.8056
+  duration_ms: 16.7356
   type: 'test'
   ...
 # Subtest: frame presets, stepper, Shift, slider and wheel avoid manual typing
-ok 275 - frame presets, stepper, Shift, slider and wheel avoid manual typing
+ok 312 - frame presets, stepper, Shift, slider and wheel avoid manual typing
   ---
-  duration_ms: 18.2458
+  duration_ms: 15.7638
   type: 'test'
   ...
 # Subtest: UI before -1 changes only the correct AE side
-ok 276 - UI before -1 changes only the correct AE side
+ok 313 - UI before -1 changes only the correct AE side
   ---
-  duration_ms: 45.4985
+  duration_ms: 45.0921
   type: 'test'
   ...
 # Subtest: UI before 1 changes only the correct AE side
-ok 277 - UI before 1 changes only the correct AE side
+ok 314 - UI before 1 changes only the correct AE side
   ---
-  duration_ms: 47.1126
+  duration_ms: 31.205
   type: 'test'
   ...
 # Subtest: UI after -1 changes only the correct AE side
-ok 278 - UI after -1 changes only the correct AE side
+ok 315 - UI after -1 changes only the correct AE side
   ---
-  duration_ms: 46.9667
+  duration_ms: 48.4404
   type: 'test'
   ...
 # Subtest: UI after 1 changes only the correct AE side
-ok 279 - UI after 1 changes only the correct AE side
+ok 316 - UI after 1 changes only the correct AE side
   ---
-  duration_ms: 31.2252
+  duration_ms: 30.7147
   type: 'test'
   ...
 # Subtest: Auto commands work with no selection and gap uses the same automatic scope
-ok 280 - Auto commands work with no selection and gap uses the same automatic scope
+ok 317 - Auto commands work with no selection and gap uses the same automatic scope
   ---
-  duration_ms: 61.6346
+  duration_ms: 63.2961
   type: 'test'
   ...
 # Subtest: commands refresh CTI before calculating the region without demanding manual refresh
-ok 281 - commands refresh CTI before calculating the region without demanding manual refresh
+ok 318 - commands refresh CTI before calculating the region without demanding manual refresh
   ---
-  duration_ms: 46.471
+  duration_ms: 46.3201
   type: 'test'
   ...
 # Subtest: Auto resolves a changed AE selection at action time, never cached UI IDs
-ok 282 - Auto resolves a changed AE selection at action time, never cached UI IDs
+ok 319 - Auto resolves a changed AE selection at action time, never cached UI IDs
   ---
-  duration_ms: 31.3492
+  duration_ms: 47.0471
   type: 'test'
   ...
-# Subtest: Selected with empty selection is visibly unavailable without widening scope
-ok 283 - Selected with empty selection is visibly unavailable without widening scope
+# Subtest: Selected remains actionable, never widens scope, and consumes the first click after a selection
+ok 320 - Selected remains actionable, never widens scope, and consumes the first click after a selection
   ---
-  duration_ms: 45.7049
+  duration_ms: 46.6759
   type: 'test'
   ...
 # Subtest: invalid frame drafts survive; gap remains independent of step input
-ok 284 - invalid frame drafts survive; gap remains independent of step input
+ok 321 - invalid frame drafts survive; gap remains independent of step input
   ---
-  duration_ms: 46.901
+  duration_ms: 46.2042
   type: 'test'
   ...
 # Subtest: Preview can choose any side and never creates an Undo group
-ok 285 - Preview can choose any side and never creates an Undo group
+ok 322 - Preview can choose any side and never creates an Undo group
   ---
-  duration_ms: 62.655
+  duration_ms: 60.711
   type: 'test'
   ...
 # Subtest: removed timeline shortcuts cannot trigger whole-composition moves
-ok 286 - removed timeline shortcuts cannot trigger whole-composition moves
+ok 323 - removed timeline shortcuts cannot trigger whole-composition moves
   ---
-  duration_ms: 46.0742
+  duration_ms: 46.6566
   type: 'test'
   ...
 # Subtest: Report opens and copies synchronously even if the browser clipboard would reject
-ok 287 - Report opens and copies synchronously even if the browser clipboard would reject
+ok 324 - Report opens and copies synchronously even if the browser clipboard would reject
   ---
-  duration_ms: 5.9535
+  duration_ms: 5.3631
   type: 'test'
   ...
 # Subtest: Report falls back to the browser clipboard, and reports a blocked copy honestly
-ok 288 - Report falls back to the browser clipboard, and reports a blocked copy honestly
+ok 325 - Report falls back to the browser clipboard, and reports a blocked copy honestly
   ---
-  duration_ms: 56.0615
+  duration_ms: 39.4787
   type: 'test'
   ...
 # Subtest: settings save zero, theme and quick steps; appearance reset preserves timing choices
-ok 289 - settings save zero, theme and quick steps; appearance reset preserves timing choices
+ok 326 - settings save zero, theme and quick steps; appearance reset preserves timing choices
   ---
-  duration_ms: 251.7036
+  duration_ms: 250.8908
   type: 'test'
   ...
 # Subtest: settings restore their last tab and round-trip grayscale appearance without changing timing
-ok 290 - settings restore their last tab and round-trip grayscale appearance without changing timing
+ok 327 - settings restore their last tab and round-trip grayscale appearance without changing timing
   ---
-  duration_ms: 272.4976
+  duration_ms: 259.1375
   type: 'test'
   ...
 # Subtest: inline tools close with Escape and Help restores focus
-ok 291 - inline tools close with Escape and Help restores focus
+ok 328 - inline tools close with Escape and Help restores focus
   ---
-  duration_ms: 32.0274
+  duration_ms: 32.1414
   type: 'test'
   ...
 # Subtest: cold startup works with scoped evalFile and a detached global namespace
-ok 292 - cold startup works with scoped evalFile and a detached global namespace
+ok 329 - cold startup works with scoped evalFile and a detached global namespace
   ---
-  duration_ms: 30.6447
+  duration_ms: 31.0293
   type: 'test'
   ...
-# Subtest: connection failure stops background retries; explicit Refresh restores the compact controls
-ok 293 - connection failure stops background retries; explicit Refresh restores the compact controls
+# Subtest: cold bootstrap failure automatically recovers on heartbeat and retains the original diagnostic
+ok 330 - cold bootstrap failure automatically recovers on heartbeat and retains the original diagnostic
   ---
-  duration_ms: 2022.399
+  duration_ms: 372.0771
   type: 'test'
   ...
 # Subtest: invalid frame draft survives losing focus and a metadata refresh
-ok 294 - invalid frame draft survives losing focus and a metadata refresh
+ok 331 - invalid frame draft survives losing focus and a metadata refresh
   ---
-  duration_ms: 30.0193
+  duration_ms: 46.3025
   type: 'test'
   ...
-# Subtest: an upgraded panel visibly starts Auto and layers-and-keys while preserving the frame step
-ok 295 - an upgraded panel visibly starts Auto and layers-and-keys while preserving the frame step
+# Subtest: explicit opt-out starts Auto and Layers + Keys while preserving the frame step
+ok 332 - explicit opt-out starts Auto and Layers + Keys while preserving the frame step
   ---
-  duration_ms: 20.1431
+  duration_ms: 18.6793
   type: 'test'
   ...
 # Subtest: remember-context is explicit and preserves a selected-only startup
-ok 296 - remember-context is explicit and preserves a selected-only startup
+ok 333 - remember-context is explicit and preserves a selected-only startup
   ---
-  duration_ms: 6.1479
+  duration_ms: 11.8853
   type: 'test'
   ...
 # Subtest: default media skip is visible in status, report and history and can be changed to stop
-ok 297 - default media skip is visible in status, report and history and can be changed to stop
+ok 334 - default media skip is visible in status, report and history and can be changed to stop
   ---
-  duration_ms: 65.9767
+  duration_ms: 45.6055
   type: 'test'
   ...
 # Subtest: Preview leaves AE unchanged until the captured plan is applied
-ok 298 - Preview leaves AE unchanged until the captured plan is applied
+ok 335 - Preview leaves AE unchanged until the captured plan is applied
   ---
-  duration_ms: 61.282
+  duration_ms: 47.2516
   type: 'test'
   ...
 # Subtest: gap has an inline preview and applies its checked gap interval
-ok 299 - gap has an inline preview and applies its checked gap interval
+ok 336 - gap has an inline preview and applies its checked gap interval
   ---
-  duration_ms: 76.6627
+  duration_ms: 76.6676
   type: 'test'
   ...
 # Subtest: changing CTI while the preview is open cannot apply a retargeted operation
-ok 300 - changing CTI while the preview is open cannot apply a retargeted operation
+ok 337 - changing CTI while the preview is open cannot apply a retargeted operation
   ---
-  duration_ms: 62.3801
+  duration_ms: 46.3963
   type: 'test'
   ...
 # Subtest: blocked media preview has no enabled Apply and gives reasons without copying diagnostics
-ok 301 - blocked media preview has no enabled Apply and gives reasons without copying diagnostics
+ok 338 - blocked media preview has no enabled Apply and gives reasons without copying diagnostics
   ---
-  duration_ms: 31.4486
+  duration_ms: 31.3433
   type: 'test'
   ...
 # Subtest: preview escapes composition layer titles as text
-ok 302 - preview escapes composition layer titles as text
+ok 339 - preview escapes composition layer titles as text
   ---
-  duration_ms: 30.2641
+  duration_ms: 46.7408
   type: 'test'
   ...
 # Subtest: fresh English UI is compact and removes redundant visible controls
-ok 303 - fresh English UI is compact and removes redundant visible controls
+ok 340 - fresh English UI is compact and removes redundant visible controls
   ---
-  duration_ms: 9.3682
+  duration_ms: 18.263
   type: 'test'
   ...
 # Subtest: language switch immediately updates main UI, settings, help and report and persists v4
-ok 304 - language switch immediately updates main UI, settings, help and report and persists v4
+ok 341 - language switch immediately updates main UI, settings, help and report and persists v4
   ---
-  duration_ms: 265.2449
+  duration_ms: 256.8475
   type: 'test'
   ...
 # Subtest: English host status, report and blocked reasons contain no own Russian text
-ok 305 - English host status, report and blocked reasons contain no own Russian text
+ok 342 - English host status, report and blocked reasons contain no own Russian text
   ---
-  duration_ms: 47.0306
+  duration_ms: 46.849
   type: 'test'
   ...
 # Subtest: Insert and Remove Time route through an explicit interval plan without immediate writes
-ok 306 - Insert and Remove Time route through an explicit interval plan without immediate writes
+ok 343 - Insert and Remove Time route through an explicit interval plan without immediate writes
   ---
-  duration_ms: 138.9695
+  duration_ms: 140.277
   type: 'test'
   ...
 # Subtest: offset, preview and Apply each use one CEP request with current or captured timing
-ok 307 - offset, preview and Apply each use one CEP request with current or captured timing
+ok 344 - offset, preview and Apply each use one CEP request with current or captured timing
   ---
-  duration_ms: 75.7867
+  duration_ms: 62.9107
   type: 'test'
   ...
 # Subtest: KBar maps all eight case-sensitive arguments to the same offset request and nested preview
-ok 308 - KBar maps all eight case-sensitive arguments to the same offset request and nested preview
+ok 345 - KBar maps all eight case-sensitive arguments to the same offset request and nested preview
   ---
-  duration_ms: 138.4609
+  duration_ms: 123.7142
   type: 'test'
   ...
 # Subtest: KBar waits for a focus read once and ignores additional events during an edit or open dialog
-ok 309 - KBar waits for a focus read once and ignores additional events during an edit or open dialog
+ok 346 - KBar waits for a focus read once and ignores additional events during an edit or open dialog
   ---
-  duration_ms: 80.9337
+  duration_ms: 65.5547
   type: 'test'
   ...
 # Subtest: Shift-click and KBar ? prompt validate a one-shot step, preserve preferences and cancel cleanly
-ok 310 - Shift-click and KBar ? prompt validate a one-shot step, preserve preferences and cancel cleanly
+ok 347 - Shift-click and KBar ? prompt validate a one-shot step, preserve preferences and cancel cleanly
   ---
-  duration_ms: 42.1963
+  duration_ms: 43.4455
   type: 'test'
   ...
 # Subtest: time tools calculate exact steps and preview the cursor range before writing AE
-ok 311 - time tools calculate exact steps and preview the cursor range before writing AE
+ok 348 - time tools calculate exact steps and preview the cursor range before writing AE
   ---
-  duration_ms: 94.7981
+  duration_ms: 77.4045
   type: 'test'
   ...
 # Subtest: offset options inspect nested sources and import the actual selected key labels
-ok 312 - offset options inspect nested sources and import the actual selected key labels
+ok 349 - offset options inspect nested sources and import the actual selected key labels
   ---
-  duration_ms: 64.1306
+  duration_ms: 92.9017
   type: 'test'
   ...
 # Subtest: the reference picker lists only layers with markers and can clear an unavailable reference
-ok 313 - the reference picker lists only layers with markers and can clear an unavailable reference
+ok 350 - the reference picker lists only layers with markers and can clear an unavailable reference
   ---
-  duration_ms: 152.927
+  duration_ms: 154.366
   type: 'test'
   ...
-# Subtest: In/Out + Keys uses the same arrows and opens a plan before editing the edge
-ok 314 - In/Out + Keys uses the same arrows and opens a plan before editing the edge
+# Subtest: four shift modes with no extra edge mode, direct edge and key move on first click
+ok 351 - four shift modes with no extra edge mode, direct edge and key move on first click
   ---
-  duration_ms: 62.2166
+  duration_ms: 46.5742
   type: 'test'
   ...
 # Subtest: quick steps can save the current value without changing other presets or editing the scene
-ok 315 - quick steps can save the current value without changing other presets or editing the scene
+ok 352 - quick steps can save the current value without changing other presets or editing the scene
   ---
-  duration_ms: 20.0143
+  duration_ms: 18.8994
   type: 'test'
   ...
 # Subtest: a direct key-order conflict offers a one-time preview without writing or persisting the skip
-ok 316 - a direct key-order conflict offers a one-time preview without writing or persisting the skip
+ok 353 - a direct key-order conflict offers a one-time preview without writing or persisting the skip
   ---
-  duration_ms: 103.9468
+  duration_ms: 104.7838
   type: 'test'
   ...
 # Subtest: demo hides Try Demo button, frames tooltip stays localized, and inline summary uses singular/plural
-ok 317 - demo hides Try Demo button, frames tooltip stays localized, and inline summary uses singular/plural
+ok 354 - demo hides Try Demo button, frames tooltip stays localized, and inline summary uses singular/plural
   ---
-  duration_ms: 47.0312
+  duration_ms: 61.735
   type: 'test'
   ...
 # Subtest: Settings Data supports pasting scoped appearance JSON without modifying timing preferences
-ok 318 - Settings Data supports pasting scoped appearance JSON without modifying timing preferences
+ok 355 - Settings Data supports pasting scoped appearance JSON without modifying timing preferences
   ---
-  duration_ms: 279.4179
+  duration_ms: 277.6512
   type: 'test'
   ...
 # Subtest: Time Inspect precomps opens expanded read-only conflict analysis without writing to AE
-ok 319 - Time Inspect precomps opens expanded read-only conflict analysis without writing to AE
+ok 356 - Time Inspect precomps opens expanded read-only conflict analysis without writing to AE
   ---
-  duration_ms: 48.7361
+  duration_ms: 62.2032
   type: 'test'
   ...
 # Subtest: segmented groups support arrow-key focus and Escape reverts an invalid frame draft
-ok 320 - segmented groups support arrow-key focus and Escape reverts an invalid frame draft
+ok 357 - segmented groups support arrow-key focus and Escape reverts an invalid frame draft
   ---
-  duration_ms: 29.9545
+  duration_ms: 30.0816
   type: 'test'
   ...
 # Subtest: sliders support double-click reset with race protection while numeric inputs keep text selection and beyond-rail entry
-ok 321 - sliders support double-click reset with race protection while numeric inputs keep text selection and beyond-rail entry
+ok 358 - sliders support double-click reset with race protection while numeric inputs keep text selection and beyond-rail entry
   ---
-  duration_ms: 38.4752
+  duration_ms: 37.0076
   type: 'test'
   ...
 # Subtest: switches, accent popover, scoped resets and copy/paste/promote settings workflow work end-to-end
-ok 322 - switches, accent popover, scoped resets and copy/paste/promote settings workflow work end-to-end
+ok 359 - switches, accent popover, scoped resets and copy/paste/promote settings workflow work end-to-end
   ---
-  duration_ms: 50.2615
+  duration_ms: 51.1982
   type: 'test'
   ...
 # Subtest: time expressions, ArrowUp/Down in frames, panel shortcuts, and picker selection class work
-ok 323 - time expressions, ArrowUp/Down in frames, panel shortcuts, and picker selection class work
+ok 360 - time expressions, ArrowUp/Down in frames, panel shortcuts, and picker selection class work
   ---
-  duration_ms: 20.1657
+  duration_ms: 36.6028
   type: 'test'
   ...
 # Subtest: Align Center, Arrange smart units/chips, Shift-prompt comp FPS, and blur commit work
-ok 324 - Align Center, Arrange smart units/chips, Shift-prompt comp FPS, and blur commit work
+ok 361 - Align Center, Arrange smart units/chips, Shift-prompt comp FPS, and blur commit work
   ---
-  duration_ms: 94.4068
+  duration_ms: 79.9725
   type: 'test'
   ...
 # Subtest: Wave 2 color formats, extreme settings Escape recovery, save-defaults sync, and keyboard accelerators work
-ok 325 - Wave 2 color formats, extreme settings Escape recovery, save-defaults sync, and keyboard accelerators work
+ok 362 - Wave 2 color formats, extreme settings Escape recovery, save-defaults sync, and keyboard accelerators work
   ---
-  duration_ms: 53.0096
+  duration_ms: 49.0338
   type: 'test'
   ...
 # Subtest: Wave 3 listener lifecycle, hidden-tab poll suppression, and WCAG 2.2 AA ARIA/focus contracts work
-ok 326 - Wave 3 listener lifecycle, hidden-tab poll suppression, and WCAG 2.2 AA ARIA/focus contracts work
+ok 363 - Wave 3 listener lifecycle, hidden-tab poll suppression, and WCAG 2.2 AA ARIA/focus contracts work
   ---
-  duration_ms: 86.3563
+  duration_ms: 73.2198
   type: 'test'
   ...
 # Subtest: Wave 4 RU-layout physical shortcuts, Quick Command Palette, Paste Merge/Diff, and enriched Report work
-ok 327 - Wave 4 RU-layout physical shortcuts, Quick Command Palette, Paste Merge/Diff, and enriched Report work
+ok 364 - Wave 4 RU-layout physical shortcuts, Quick Command Palette, Paste Merge/Diff, and enriched Report work
   ---
-  duration_ms: 58.6566
+  duration_ms: 31.3769
   type: 'test'
   ...
 # Subtest: silent background sync avoids UI busy/disabled flicker and hands off cleanly to user clicks
-ok 328 - silent background sync avoids UI busy/disabled flicker and hands off cleanly to user clicks
+ok 365 - silent background sync avoids UI busy/disabled flicker and hands off cleanly to user clicks
   ---
-  duration_ms: 623.7405
+  duration_ms: 617.8645
   type: 'test'
   ...
-1..328
-# tests 328
+# Subtest: file exports use window.cep.fs.showSaveDialogEx + writeFile in CEP 12, handle cancel/errors cleanly, and fall back to Blob outside CEP
+ok 366 - file exports use window.cep.fs.showSaveDialogEx + writeFile in CEP 12, handle cancel/errors cleanly, and fall back to Blob outside CEP
+  ---
+  duration_ms: 46.9327
+  type: 'test'
+  ...
+# Subtest: CEP 12 CSS compatibility and nightly UI regressions (FF-1, FF-2, FF-4, FF-5, FF-7, FF-8, FF-9, FF-10)
+ok 367 - CEP 12 CSS compatibility and nightly UI regressions (FF-1, FF-2, FF-4, FF-5, FF-7, FF-8, FF-9, FF-10)
+  ---
+  duration_ms: 771.0223
+  type: 'test'
+  ...
+# Subtest: After three empty reads the last comp stays actionable and the first click reconnects once
+ok 368 - After three empty reads the last comp stays actionable and the first click reconnects once
+  ---
+  duration_ms: 652.6991
+  type: 'test'
+  ...
+# Subtest: Losing a committed edit reply only schedules reads and keeps a warning after recovery
+ok 369 - Losing a committed edit reply only schedules reads and keeps a warning after recovery
+  ---
+  duration_ms: 370.7814
+  type: 'test'
+  ...
+# Subtest: Visibility, pointer entry and focus coalesce into one read and clean up on unload
+ok 370 - Visibility, pointer entry and focus coalesce into one read and clean up on unload
+  ---
+  duration_ms: 63.0327
+  type: 'test'
+  ...
+# Subtest: No comp on startup is idle, then an immediate action rechecks the new comp
+ok 371 - No comp on startup is idle, then an immediate action rechecks the new comp
+  ---
+  duration_ms: 76.4697
+  type: 'test'
+  ...
+# Subtest: Alt Smart Shift uses live selected keys, then falls back to Layers + Keys without changing the saved mode
+ok 372 - Alt Smart Shift uses live selected keys, then falls back to Layers + Keys without changing the saved mode
+  ---
+  duration_ms: 45.9474
+  type: 'test'
+  ...
+# Subtest: Duration buttons work offline and work-area step uses fresh fractional-rate metadata
+ok 373 - Duration buttons work offline and work-area step uses fresh fractional-rate metadata
+  ---
+  duration_ms: 61.5155
+  type: 'test'
+  ...
+# Subtest: A click during cold start waits for one read and executes exactly once
+ok 374 - A click during cold start waits for one read and executes exactly once
+  ---
+  duration_ms: 16.2324
+  type: 'test'
+  ...
+# Subtest: A live click just after a switch to Footage keeps context and never edits the cached comp
+ok 375 - A live click just after a switch to Footage keeps context and never edits the cached comp
+  ---
+  duration_ms: 61.2143
+  type: 'test'
+  ...
+# Subtest: Bilingual palette can run Smart Shift without changing the persistent mode
+ok 376 - Bilingual palette can run Smart Shift without changing the persistent mode
+  ---
+  duration_ms: 60.22
+  type: 'test'
+  ...
+# Subtest: The generated demo runs its real inline scripts without contacting a present CEP host
+ok 377 - The generated demo runs its real inline scripts without contacting a present CEP host
+  ---
+  duration_ms: 31.2448
+  type: 'test'
+  ...
+# Subtest: Selected scope re-reads after an in-flight pre-click poll that saw zero selected layers
+ok 378 - Selected scope re-reads after an in-flight pre-click poll that saw zero selected layers
+  ---
+  duration_ms: 249.4774
+  type: 'test'
+  ...
+1..378
+# tests 378
 # suites 0
-# pass 328
+# pass 378
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 7667.9369
+# duration_ms 8495.4964

@@ -90,9 +90,12 @@ var FFCEP = (function () {
         for (i = 0; i < v.length; i++) { number(v[i], 1, 2147483647, true); if (seen["k" + v[i]]) fail("Повтор цели."); seen["k" + v[i]] = true; }
         return v;
     }
-    function getComp(project) {
+    function getComp(project, allowInactive) {
         var c = project ? project.activeItem : null;
-        if (!(c instanceof CompItem) || !isValid(c)) fail("Откройте композицию в After Effects.");
+        if (!(c instanceof CompItem) || !isValid(c)) {
+            if (allowInactive) return null;
+            fail("Откройте композицию в After Effects.");
+        }
         if (c.numLayers > 2000) fail("Более 2000 слоёв: откройте меньшую композицию.");
         return c;
     }
@@ -127,14 +130,23 @@ var FFCEP = (function () {
             return saved && isValid(saved.root) && isValid(saved.comp) && saved.root === root && saved.comp === comp;
         } catch (invalidReference) { return false; }
     }
-    function captureContext() {
+    function captureContext(allowInactive) {
         var project, root, comp, state, signature;
         try {
             project = app.project;
-            comp = getComp(project);
+            // The Project/Footage viewer may briefly own focus. Never write into a cached comp.
+            comp = getComp(project,allowInactive);
+            if (!comp) {
+                saved = null; prepared = null;
+                return null;
+            }
             root = project.rootFolder;
             state = model(comp);
+            // CTI is live metadata, not target identity. A captured plan pins its cursor separately.
+            var time = state.time;
+            delete state.time;
             signature = stringify(state);
+            state.time = time;
         } catch (readError) {
             saved = null;
             prepared = null;
@@ -150,14 +162,14 @@ var FFCEP = (function () {
         state.markerReference = FFMarkerReference.describe(comp,root);
         FFTimeTools.useProject(root);
         state.offsetCounter = FFTimeTools.count(comp);
-        state.token = saved.token; state.version = VERSION;
+        state.token = saved.token; state.cursorToken = saved.token+"@"+String(state.time); state.version = VERSION;
         state.environment = {ae:String(app.version), build:String(app.buildNumber), os:String($.os)};
         return {comp:comp, state:state};
     }
     function snapshot() { return captureContext().state; }
     function current(token) {
         var context = captureContext();
-        if (typeof token !== "string" || token !== context.state.token) fail("Композиция изменилась. Обновите панель и повторите действие.");
+        if (typeof token !== "string" || token !== context.state.token) fail("Композиция изменилась. Проверьте выделение и повторите действие.");
         return context.comp;
     }
     function targets(c, list, allowEmpty) {
@@ -289,11 +301,20 @@ var FFCEP = (function () {
             keys += change.moved || 0;
             if (plan.arrangement && (change.after.inPoint < 0 || change.after.outPoint > c.duration)) outside++;
             if (change.kind === "property") properties++;
+            else if (change.properties) properties += change.properties.length;
             if (change.layer && !seen["k"+change.layer.id]) { seen["k"+change.layer.id] = true; layers++; }
             if (targets.length >= 100) continue;
             item = {layerId:change.layer ? change.layer.id : null,index:change.layer ? change.layer.index : null,
                 compId:owner.id,compName:owner.name,layerName:change.layer ? change.layer.name : null,
                 frameDuration:owner.frameDuration,displayStart:owner.displayStartTime,kind:change.kind,label:String(change.label).slice(0,500),keys:change.moved || 0,delta:typeof change.delta === "number" ? change.delta : FFCore.offsetSeconds(c,r)};
+            if (change.clamped) item.clamped = true;
+            if (change.kind === "edge") {
+                item.axes = [];
+                for (var entryIndex = 0; entryIndex < change.properties.length; entryIndex++) {
+                    var path = change.properties[entryIndex].path, last = path[path.length-1];
+                    if (last && typeof last.axis === "number") item.axes.push(last.axis);
+                }
+            }
             if (r.markerBinding && item.keys) keyDeltas(item,change);
             if (change.kind === "property" && change.path && change.path.length) {
                 var lastStep = change.path[change.path.length-1];
@@ -308,7 +329,7 @@ var FFCEP = (function () {
             delta:plan.arrangement ? 0 : FFCore.offsetSeconds(c,r),cti:r.operation === "closeGap" || r.interval ? r.originalCTI : r.markerBinding ? plan.comp.time : c.cti,
             frameDuration:c.frameDuration,displayStart:plan.comp.displayStartTime,blocked:plan.errors.length > 0,
             counts:{layers:layers,keys:keys,properties:properties,changes:plan.changes.length,skipped:plan.skips.length,
-                outsideComposition:outside,conflictLayers:plan.conflictLayers || 0,protectedSkipped:plan.protectedSkipped || 0,mediaSkipped:plan.mediaLimits ? plan.mediaLimits.length : 0,errors:plan.errors.length,keptCrossing:plan.keptCrossing ? plan.keptCrossing.length : 0},targets:targets,
+                outsideComposition:outside,conflictLayers:plan.conflictLayers || 0,protectedSkipped:plan.protectedSkipped || 0,mediaClamped:plan.mediaClamped || 0,mediaSkipped:plan.mediaLimits ? plan.mediaLimits.length : 0,errors:plan.errors.length,keptCrossing:plan.keptCrossing ? plan.keptCrossing.length : 0},targets:targets,
             markerReference:r.markerBinding || null,nestedSources:plan.nestedSources || [],targetsOmitted:Math.max(0,plan.changes.length-targets.length),skips:plan.skips.slice(0,40),errors:plan.errors.slice(0,20),
             skipsOmitted:Math.max(0,plan.skips.length-40),gap:r.operation === "closeGap" ? {start:r.gap.start,end:r.gap.end} : null,
             interval:r.interval || null,keptTargets:plan.keptCrossing ? plan.keptCrossing.slice(0,100) : []};
@@ -316,11 +337,15 @@ var FFCEP = (function () {
     function action(r) {
         var c, layers, i, on = {}, plan, result, report, state, id, pending, context;
         if (prepared && new Date().getTime()-prepared.created > 120000) prepared = null;
-        if (r.op === "read") { schema(r, "|op|"); return {state:snapshot()}; }
+        if (r.op === "read") {
+            schema(r, "|op|"); context = captureContext(true);
+            return context ? {state:context.state} : {inactive:true};
+        }
         if (r.op === "offset" && own(r,"live")) {
             if (r.live !== true || own(r,"token")) fail("Live offset requests must use the current AE context.");
             if (own(r,"preview")) bool(r.preview);
-            context = captureContext();
+            context = captureContext(true);
+            if (!context) return {inactive:true};
             c = context.comp;
             r.token = context.state.token;
             if (context.state.markerReference) r.preview = true;
@@ -360,7 +385,7 @@ var FFCEP = (function () {
         }
         if (r.op === "resetCounter" || r.op === "setZone") {
             schema(r,r.op === "setZone" ? "|op||token||baseToken||endFrame|" : "|op||token||baseToken|");
-            if (r.baseToken !== r.token) fail("Composition changed. Reopen this action.");
+            if (r.baseToken !== (r.op === "setZone" ? r.token+"@"+String(c.time) : r.token)) fail("Composition changed. Reopen this action.");
             if (r.op === "resetCounter") {
                 FFTimeTools.reset(c);
                 return {state:snapshot()};
@@ -381,7 +406,7 @@ var FFCEP = (function () {
         }
         if (r.op === "applyPreview") {
             schema(r, "|op||token||previewId|"); pending = prepared; prepared = null;
-            if (!pending || typeof r.previewId !== "string" || pending.id !== r.previewId || pending.token !== r.token) fail("План устарел. Повторите проверку перед применением.");
+            if (!pending || typeof r.previewId !== "string" || pending.id !== r.previewId || pending.token !== r.token || Math.abs(c.time-pending.cti) > c.frameDuration*0.000001) fail("План устарел. Повторите проверку перед применением.");
             plan = pending.plan; result = FFHost.applyPlan(plan); report = FFHost.report(plan,result,"Применить проверенный план");
         } else if (hasPlan(r.op)) {
             if (typeof r.preview !== "undefined") bool(r.preview);
@@ -390,9 +415,9 @@ var FFCEP = (function () {
             if (r.preview) {
                 report = FFHost.report(plan, null, "ПРОВЕРКА");
                 state = snapshot();
-                if (state.token !== r.token) fail("Композиция изменилась. Обновите панель и повторите действие.");
+                if (state.token !== r.token) fail("Композиция изменилась. Проверьте выделение и повторите действие.");
                 id = session + ":plan:" + (++planSerial);
-                prepared = {id:id,token:state.token,created:new Date().getTime(),plan:plan};
+                prepared = {id:id,token:state.token,cti:state.time,created:new Date().getTime(),plan:plan};
                 return {state:state,preview:planSummary(plan,id),report:report,blocked:plan.errors.length > 0,
                     message:"План: " + plan.changes.length + "; пропусков: " + plan.skips.length + (plan.mediaLimits && plan.mediaLimits.length ? " · без запаса: " + plan.mediaLimits.length : "")};
             }
@@ -406,7 +431,7 @@ var FFCEP = (function () {
         if (!result.ok && plan && r.op === "offset" && plan.conflictLayers && plan.changes.length && result.attempted === 0)
             return {state:snapshot(),failure:result,preview:planSummary(plan,null),report:report,message:plan.errors[0]};
         if (!result.ok) return {state:snapshot(), failure:result, report:report, message:(result.error ? result.error.message : plan && plan.errors.length ? plan.errors[0] : "Не удалось завершить проверку записи. Откройте отчёт.") + (plan && plan.errors.length && plan.skips.length ? " " + plan.skips[0] : "") + (result.partial && !result.restored ? " · Recovery not confirmed. Check the timeline before retrying." : "")};
-        return {state:snapshot(), result:result, report:report, warning:result.mediaSkipped > 0 || result.protectedSkipped > 0 || result.conflictSkipped > 0, message:(result.changed ? "Готово · изменений: " + result.changed : "Сцена не изменена") + (plan && (plan.request.mode === "offset" || plan.request.mode === "edges") && result.changed ? " · ключей сдвинуто: " + result.movedKeys : "") + (result.mediaSkipped ? " · без запаса: " + result.mediaSkipped : result.changed ? "" : " · подходящих целей нет") + (result.protectedSkipped ? " · protected layers kept: "+result.protectedSkipped : "") + (result.conflictSkipped ? " · conflicting layers kept: "+result.conflictSkipped : "")};
+        return {state:snapshot(), result:result, report:report, warning:result.mediaClamped > 0 || result.mediaSkipped > 0 || result.protectedSkipped > 0 || result.conflictSkipped > 0, message:(result.changed ? "Готово · изменений: " + result.changed : "Сцена не изменена") + (plan && plan.request.mode === "offset" && result.changed ? " · ключей сдвинуто: " + result.movedKeys : "") + (result.mediaClamped ? " · limited by source: "+result.mediaClamped : "") + (result.mediaSkipped ? " · без запаса: " + result.mediaSkipped : result.changed ? "" : " · подходящих целей нет") + (result.protectedSkipped ? " · protected layers kept: "+result.protectedSkipped : "") + (result.conflictSkipped ? " · conflicting layers kept: "+result.conflictSkipped : "")};
     }
     // Localize diagnostics only. Artist-authored names and native values in state stay intact.
     function localized(output, language) {
@@ -445,6 +470,6 @@ var FFCEP = (function () {
             output = stringify(output); recent.push({id:request.id, raw:raw, output:output}); if (recent.length > 16) recent.shift(); return output;
         } catch (outer) { return stringify(localized({id:request ? request.id : null, ok:false, error:FFHost.errorInfo(outer)},request && request.language === "en" ? "en" : "ru")); }
     }
-    return {dispatch:dispatch, version:VERSION};
+    return {dispatch:dispatch, version:VERSION, revision:"astra-r1"};
 }());
 

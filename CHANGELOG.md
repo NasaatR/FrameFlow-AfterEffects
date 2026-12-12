@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.5.9 · Astra r1
+
+- **Layers + Keys Crossing Shift & Mode Simplification (`src/core.jsxinc`, `src/commands/offset.jsxinc`, `src/marker-reference.jsxinc`, `extension/index.html`, `extension/js/panel.js`, `extension/js/model.js`):**
+  - Remove `keysSpanCursor` / `spansKeys` edge-suppression so default `Layers + Keys` moves a crossing layer's `In` (Before) or `Out` (After) together with earlier/later keys and layer markers while keeping `Start` and the opposite edge fixed, and whole layers on the chosen side move as a unit.
+  - Consolidate shift modes to 4 (`Layers + Keys`, `Layers`, `Keys`, `Selected Keys`), migrating legacy `edges` settings/requests cleanly to `Layers + Keys`.
+  - Add **Alt/Option-click** (and bilingual Command Palette) **Smart Shift** (uses `Selected Keys` when keys are selected in AE, else `Layers + Keys` without altering saved mode) and **Use available frames** clamped-source shifting (moving edge + keys by the same available whole frames per layer with clean fractional-FPS reporting).
+- **Self-Healing Automatic Sync (`extension/js/bridge.js`, `extension/js/panel.js`, `src/panel-host.jsxinc`):**
+  - Remove permanent `connectionFailed` lockouts: keep last comp & selection count (`selected/total`) visible across transient timeouts or Footage/Project viewer focus, retry reads automatically on focus / pointer entry / visibility / idle heartbeat, and join or refresh stale/empty selection on first click (including pre-click empty-selection race in `Selected` scope).
+  - Preserve write safety: only reads retry automatically; lost edit replies keep a visible timeline-check warning after reconnect; scrubbing keeps the comp token while captured plans pin CTI separately; kernel loader enforces `revision: "astra-r1"`.
+- **Panel & Tooling Polish (`extension/css/panel.css`, `extension/js/panel.js`, `tools/es3-check.cjs`, `tools/preview.cjs`):**
+  - Enforce pure neutral `R=G=B` monochrome CSS with zero left vertical borders, collapsible label/marker filters, `Use work area length` in `Time`, default `Remember scope and mode`, offline `½ s` / `1 s` fallback (24 fps), strict ES3 trailing-comma / `let` rejection, and `data-frameflow-demo` isolation for `PREVIEW.html`.
+
 ## 2.5.9
 
 - **Dock UI Hierarchy & Visual Polish (`extension/css/panel.css`):**

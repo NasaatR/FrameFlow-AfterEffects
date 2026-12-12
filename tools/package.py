@@ -46,8 +46,8 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     version = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
     assert re.fullmatch(r'\d+\.\d+\.\d+', version)
-    log = run('node', 'tools/check.cjs')
-    (ROOT / 'docs/verification.log').write_text(log, encoding='utf-8')
+    log = run('node', 'tools/check.cjs').replace('\r\n', '\n')
+    (ROOT / 'docs/verification.log').write_text(log, encoding='utf-8', newline='\n')
     test_summary = {key: int(re.search(r'(?m)^# ' + key + r' (\d+)\s*$', log).group(1))
                     for key in ('tests', 'pass', 'fail', 'skipped', 'cancelled')}
     assert test_summary['fail'] == test_summary['skipped'] == test_summary['cancelled'] == 0
@@ -113,10 +113,10 @@ def main():
         },
         'sourceFiles': source_hashes
     }
-    (ROOT / 'VERIFICATION.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (ROOT / 'VERIFICATION.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     selected = [p for p in files() if output not in p.parents and p.name != 'CHECKSUMS.sha256']
     checksums = ''.join(digest(p.read_bytes()) + '  ' + p.relative_to(ROOT).as_posix() + '\n' for p in selected)
-    (ROOT / 'CHECKSUMS.sha256').write_text(checksums, encoding='utf-8')
+    (ROOT / 'CHECKSUMS.sha256').write_text(checksums, encoding='utf-8', newline='\n')
     prefix = 'FrameFlow_AE_' + version
     archive = output / (prefix + '.zip')
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
@@ -130,7 +130,7 @@ def main():
             assert digest(z.read(prefix + '/' + relative)) == expected, relative
         assert all(n.startswith(prefix + '/') for n in z.namelist())
     archive_sha = digest(archive.read_bytes())
-    (output / (archive.name + '.sha256')).write_text(archive_sha + '  ' + archive.name + '\n', encoding='utf-8')
+    (output / (archive.name + '.sha256')).write_text(archive_sha + '  ' + archive.name + '\n', encoding='utf-8', newline='\n')
     print(json.dumps({'archive': str(archive), 'bytes': archive.stat().st_size,
                       'sha256': archive_sha, 'passed': test_summary['pass']}, indent=2))
 

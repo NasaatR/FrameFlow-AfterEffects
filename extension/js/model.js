@@ -1,10 +1,10 @@
 (function (root) {
   'use strict';
   const VERSION = '2.5.9';
-  const defaults = {version:4, language:'en', theme:'dark', font:'system', fontSize:12, rowHeight:32, spacing:3, labelWidth:226, radius:6, accent:'#d7d7d7', motion:false, snap:true, autoRefresh:true, poll:1800, frames:12, mode:'offset', scope:'auto', compMarkers:false, mediaPolicy:'skip', depth:0, labelFilter:'off', labelIds:[], skipLocked:false, skipDisabled:false, skipUnsupported:false, skipProtected:false, rememberContext:false, units:'timecode', showKinds:true, contrast:'normal', quickSteps:[1,2,5,10,12,24,48]};
+  const defaults = {version:4, language:'en', theme:'dark', font:'system', fontSize:12, rowHeight:32, spacing:3, labelWidth:226, radius:6, accent:'#d7d7d7', motion:true, snap:true, autoRefresh:true, poll:1000, frames:12, mode:'offset', scope:'auto', compMarkers:false, mediaPolicy:'skip', depth:0, labelFilter:'off', labelIds:[], skipLocked:false, skipDisabled:false, skipUnsupported:false, skipProtected:false, rememberContext:true, units:'timecode', showKinds:true, contrast:'normal', quickSteps:[1,2,5,10,12,24,48]};
   const sliderRanges = {depth:[0,10], fontSize:[11,16], rowHeight:[30,58], spacing:[0,12], labelWidth:[150,340], radius:[0,12], poll:[1000,5000], frames:[1,120]};
   const ranges = {depth:[-1,1000],fontSize:[8,48], rowHeight:[20,160], spacing:[0,64], labelWidth:[100,800], radius:[0,48], poll:[250,60000], frames:[1,1000000]};
-  const choices = {labelFilter:['off','protect','only'],language:['en','ru'],theme:['dark','light','host'],font:['system','sans','mono'],mode:['layers','keys','selectedKeys','offset','edges'],scope:['auto','selected','all'],mediaPolicy:['skip','stop'],units:['timecode','frames'],contrast:['normal','high']};
+  const choices = {labelFilter:['off','protect','only'],language:['en','ru'],theme:['dark','light','host'],font:['system','sans','mono'],mode:['offset','layers','keys','selectedKeys'],scope:['auto','selected','all'],mediaPolicy:['skip','stop'],units:['timecode','frames'],contrast:['normal','high']};
   const appearanceKeys = ['fontSize','rowHeight','spacing','radius','font','theme','accent','motion','contrast'];
   const workflowKeys = ['rememberContext','compMarkers','mediaPolicy','autoRefresh','poll','depth','labelFilter','labelIds','skipLocked','skipDisabled','skipUnsupported','skipProtected'];
   const units = {fontSize:'px', rowHeight:'px', spacing:'px', radius:'px', poll:'ms', frames:'frames'};
@@ -84,7 +84,7 @@
     const out = Object.assign({}, defaults);
     Object.keys(value).forEach(k => {
       if (!Object.prototype.hasOwnProperty.call(defaults,k)) throw Error('Неизвестный параметр: ' + k);
-      const v = value[k];
+      const v = k==='mode'&&value[k]==='edges'?'offset':value[k];
       if(k==='labelIds') {
         if(!Array.isArray(v)||v.length>17||v.some(id=>!Number.isInteger(id)||id<0||id>16)||new Set(v).size!==v.length)throw Error('Метки ключей: выберите уникальные номера от 0 до 16.');
         out[k]=v.slice().sort((a,b)=>a-b);

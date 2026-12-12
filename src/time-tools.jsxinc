@@ -10,7 +10,7 @@ var FFTimeTools = (function () {
     function count(c) { return counters["c" + c.id] || 0; }
     function reset(c) { delete counters["c" + c.id]; }
     function record(c, plan, result) {
-        if (!plan || !result.ok || !result.changed || result.partial || plan.entryOp !== "offset") return;
+        if (!plan || !result.ok || !result.changed || result.partial || result.mediaClamped || plan.entryOp !== "offset") return;
         counters["c" + c.id] = count(c) + plan.request.frames * plan.request.direction;
     }
     function measure(c) {

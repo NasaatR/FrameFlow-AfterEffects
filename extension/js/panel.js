@@ -5,8 +5,13 @@
   const groupedCommands=new Map(commandGroups.map(g=>[g.id,commandList.filter(c=>c.group===g.id)]));
   const appearanceKeys=new Set([...M.appearanceKeys,'language']);
   const workflowKeys=new Set(M.workflowKeys);
-  const FOCUS_COOLDOWN_MS=250;
-  let prefs,preferenceStore,defaultsStore=null,customDefaults=null,saveTimer=null,saveGeneration=0,saveError='',state=null,bridge=null,isDemo=false,disposed=false,pollTimer=null,busy=false,toolGroup=null,previewArmed=false,settingsPage='appearance',settingsSaving=false,dialogFocus=null,lastReport='',history=[],readFailures=0,connectionFailed=false,frameDraft=false,quickDraft=null,activePreview=null,inlineFocus=null,statusRaw='',dialogRevision=0,renderedLanguage=null,renderedStatusKey=null,lastFocusRefresh=0,activePopover=null,accentFormat='hex',paletteTick=0;
+  const FOCUS_COOLDOWN_MS=180;
+  const modes=['offset','layers','keys','selectedKeys'];
+  const demoOnly=document.documentElement.getAttribute('data-frameflow-demo')==='true';
+  const cepHost=demoOnly?null:window.__adobe_cep__;
+  const hasCEP=()=>!!cepHost&&typeof cepHost.evalScript==='function'&&!isDemo;
+  const recovering=()=>inactive||readFailures>0||!!(bridge&&(bridge.needsReconnect||bridge.uncertain));
+  let prefs,preferenceStore,defaultsStore=null,customDefaults=null,saveTimer=null,saveGeneration=0,saveError='',state=null,bridge=null,isDemo=false,disposed=false,pollTimer=null,busy=false,toolGroup=null,previewArmed=false,settingsPage='appearance',settingsSaving=false,dialogFocus=null,lastReport='',history=[],readFailures=0,lastSync=0,inactive=false,frameDraft=false,quickDraft=null,activePreview=null,inlineFocus=null,statusRaw='',dialogRevision=0,renderedLanguage=null,renderedStatusKey=null,lastFocusRefresh=0,activePopover=null,accentFormat='hex',paletteTick=0;
   const dom={},revokeTimers=new Map(),paletteUsage=new Map();
   let i18nTextNodes=[],i18nLabelNodes=[],scopeButtons=[],modeButtons=[],shiftControls=[],toolbarControls=[],groupControls=[],presetButtons=[];
   const t=(en,ru)=>prefs.language==='ru'?ru:en,D=text=>FFText.message(text,prefs.language);
@@ -14,8 +19,13 @@
   function countSelected(s){if(!s)return 0;let n=0;for(let i=0;i<s.layers.length;i++)if(s.layers[i].selected)n++;return n;}
   const effectiveDefaults=()=>customDefaults||M.defaults;
   const effectiveDefault=key=>effectiveDefaults()[key];
-  const modeNames=()=>({offset:t('Layers + Keys','Слои и ключи'),edges:t('In/Out + Keys','In/Out и ключи'),layers:t('Whole Layers','Слои целиком'),keys:t('All Keys','Все ключи'),selectedKeys:t('Selected Keys','Выделенные ключи')});
-  const modeNotes=()=>({offset:t('Between keys, shift only keys on the chosen side. Otherwise shift that side’s layers or crossing edges.','Между ключами сдвигаются только ключи выбранной стороны. В остальных случаях сдвигаются слои или их края.'),edges:t('On crossing layers, Before moves In and earlier keys. After moves Out and later keys. Opens a preview.','На пересекающем слое «До» сдвигает In и ранние ключи, «После» — Out и поздние. Открывает план.'),layers:t('Move the entire layer with all keys. The side is determined by its In point.','Перенос целого слоя со всеми ключами. Сторона определяется по In.'),keys:t('Move keys on the chosen side. Layer bounds stay unchanged.','Перенос ключей выбранной стороны без изменения границ слоя.'),selectedKeys:t('Only selected AE keys on the chosen side.','Только выделенные в AE ключи на выбранной стороне.')});
+  const modeNames=()=>({offset:t('Layers + Keys','Слои + ключи'),layers:t('Layers','Слои'),keys:t('Keys','Ключи'),selectedKeys:t('Selected Keys','Выделенные ключи')});
+  const modeNotes=()=>({
+    offset:t('Before moves In and earlier keys. After moves Out and later keys. Whole layers move with their keys and markers.','До курсора сдвигаются In и ранние ключи, после — Out и поздние. Целые слои переносятся с ключами и маркерами.'),
+    layers:t('Move whole layers by their In point, including all keys.','Сдвигайте слои целиком со всеми ключами. Сторону определяет In.'),
+    keys:t('Move keys on the chosen side without trimming layers.','Сдвигайте ключи с выбранной стороны без обрезки слоёв.'),
+    selectedKeys:t('Move only selected AE keys on the chosen side.','Сдвигайте только выделенные в AE ключи с выбранной стороны.')
+  });
   const scopeNames=()=>({auto:t('Auto','Авто'),selected:t('Selected','Выделенные'),all:t('All Layers','Все слои')});
   const arrangeNames=()=>Object.fromEntries(C.inGroup('arrange').filter(c=>c.form==='arrange').map(c=>[c.args.action,C.title(c,prefs.language)]));
   const orderNames=()=>({top:t('Top → Bottom','Сверху вниз'),bottom:t('Bottom → Top','Снизу вверх'),time:t('Start Time','По началу')});
@@ -34,7 +44,7 @@
   }
   function status(text,error,warning){statusRaw=text;syncStatusText();U.toggleClass(dom.statusIcon,'error',!!error);U.toggleClass(dom.statusIcon,'warning',!!warning&&!error);}
   function log(op,detail){history.push(new Date().toISOString()+' '+op+' '+String(detail||'').slice(0,350));if(history.length>40)history.shift();}
-  function reportText(){const d=bridge&&bridge.diagnostics,env=state?state.environment:d&&d.environment,selCount=countSelected(state);return 'FrameFlow '+M.VERSION+'\n'+(isDemo?t('DEMO · AE disconnected\n','ДЕМО · AE не подключён\n'):'')+(env?'AE '+env.ae+' / build '+env.build+'\nOS '+env.os+'\n'+(env.engine?'ExtendScript '+env.engine+'\n':''):t('AE: no confirmed connection\n','AE: нет подтверждённого соединения\n'))+(state?'Comp ID '+state.compId+' / FPS '+Number((1/state.frameDuration).toFixed(3))+' / CTI '+state.time+'\n'+t('Layers: ','Слоёв: ')+state.layers.length+' ('+selCount+' '+t('selected','выделено')+')\n':'')+t('Scope: ','Область: ')+prefs.scope+' / '+t('mode: ','режим: ')+prefs.mode+' / '+t('step: ','шаг: ')+prefs.frames+' / '+t('media: ','исходник: ')+prefs.mediaPolicy+'\n'+t('Defaults: ','Умолчания: ')+(customDefaults?t('custom','пользовательские'):t('factory','заводские'))+(prefs.depth?' / '+t('depth: ','глубина: ')+prefs.depth:'')+(prefs.labelFilter!=='off'?' / '+t('labels: ','метки: ')+prefs.labelFilter+' ['+prefs.labelIds.join(',')+']':'')+(state&&state.markerReference?' / '+t('markers: ','маркеры: ')+state.markerReference.name:'')+'\n'+(d?t('Loader: ','Загрузчик: ')+d.stage+t(' / core: ',' / ядро: ')+(d.hostVersion||t('unconfirmed','не подтверждено'))+'\n':'')+(saveError?t('Storage warning: ','Предупреждение хранилища: ')+D(saveError)+'\n':'')+(connectionFailed?t('Auto refresh paused until Refresh.\n','Автообновление приостановлено до «Обновить».\n'):'')+'\n'+D(lastReport)+'\n\n'+t('Recent events:\n','Последние события:\n')+D(history.join('\n'));}
+  function reportText(){const d=bridge&&bridge.diagnostics,env=state?state.environment:d&&d.environment,selCount=countSelected(state);return 'FrameFlow '+M.VERSION+' · Astra r1\n'+(isDemo?t('DEMO · AE disconnected\n','ДЕМО · AE не подключён\n'):'')+(env?'AE '+env.ae+' / build '+env.build+'\nOS '+env.os+'\n'+(env.engine?'ExtendScript '+env.engine+'\n':''):t('AE: no confirmed connection\n','AE: нет подтверждённого соединения\n'))+(state?'Comp ID '+state.compId+' / FPS '+Number((1/compFd()).toFixed(3))+' / CTI '+state.time+'\n'+t('Layers: ','Слоёв: ')+state.layers.length+' ('+selCount+' '+t('selected','выделено')+')\n':'')+t('Scope: ','Область: ')+prefs.scope+' / '+t('mode: ','режим: ')+prefs.mode+' / '+t('step: ','шаг: ')+prefs.frames+' / '+t('media: ','исходник: ')+prefs.mediaPolicy+'\n'+t('Defaults: ','Умолчания: ')+(customDefaults?t('custom','пользовательские'):t('factory','заводские'))+(prefs.depth?' / '+t('depth: ','глубина: ')+prefs.depth:'')+(prefs.labelFilter!=='off'?' / '+t('labels: ','метки: ')+prefs.labelFilter+' ['+prefs.labelIds.join(',')+']':'')+(state&&state.markerReference?' / '+t('markers: ','маркеры: ')+state.markerReference.name:'')+'\n'+(d?t('Loader: ','Загрузчик: ')+d.stage+t(' / core: ',' / ядро: ')+(d.hostVersion||t('unconfirmed','не подтверждено'))+'\n':'')+(saveError?t('Storage warning: ','Предупреждение хранилища: ')+D(saveError)+'\n':'')+(recovering()?t('Sync pending. Showing the last confirmed state.\n','Ожидаем AE. Показаны последние подтверждённые данные.\n'):'')+'\n'+D(lastReport)+'\n\n'+t('Recent events:\n','Последние события:\n')+D(history.join('\n'));}
   function preferenceError(message){saveError=message;status(message,true);const node=$('settings-status');if(node)node.textContent=D(message);}
   function settingsStatus(){
     return D(saveError)||(settingsSaving?t('Saving…','Сохраняем…'):t('Changes save automatically','Изменения сохраняются автоматически'));
@@ -110,10 +120,21 @@
     return copied;
   }
   function change(key,value){try{const next=M.validate(Object.assign({},prefs,{[key]:value})),a=prefs[key],b=next[key],same=Array.isArray(a)&&Array.isArray(b)?a.length===b.length&&a.every((v,i)=>v===b[i]):a===b;if(same){render();return true;}prefs=next;if(appearanceKeys.has(key))applyAppearance();persist();if(key==='quickSteps'||key==='language')renderPresets();render();if(key==='autoRefresh'||key==='poll')schedulePoll();return true;}catch(e){status(e.message,true);return false;}}
-  function applyAppearance(){const style=document.documentElement.style;for(const [key,css,unit]of[['fontSize','font-size','px'],['rowHeight','row','px'],['spacing','gap','px'],['radius','radius','px']])style.setProperty('--'+css,prefs[key]+unit);style.setProperty('--font',prefs.font==='mono'?'"SFMono-Regular",Consolas,monospace':prefs.font==='sans'?'Arial,"Helvetica Neue",sans-serif':'system-ui,-apple-system,"Segoe UI",sans-serif');let light=prefs.theme==='light';if(prefs.theme==='host'&&window.__adobe_cep__){try{const c=JSON.parse(window.__adobe_cep__.getHostEnvironment()).appSkinInfo.panelBackgroundColor.color;light=c.red+c.green+c.blue>420;}catch(e){}}const accent=M.accentFor(prefs.accent,light);style.setProperty('--accent',accent);style.setProperty('--selected','rgba('+[1,3,5].map(n=>parseInt(accent.slice(n,n+2),16)).join(',')+',.13)');document.body.classList.toggle('light',light);document.body.classList.toggle('motion',prefs.motion);document.body.classList.toggle('high-contrast',prefs.contrast==='high');document.documentElement.setAttribute('lang',prefs.language);}
-  function ready(){return !!state&&!busy&&!connectionFailed&&!bridge.uncertain;}
+  function applyAppearance(){const style=document.documentElement.style;for(const [key,css,unit]of[['fontSize','font-size','px'],['rowHeight','row','px'],['spacing','gap','px'],['radius','radius','px']])style.setProperty('--'+css,prefs[key]+unit);style.setProperty('--font',prefs.font==='mono'?'"SFMono-Regular",Consolas,monospace':prefs.font==='sans'?'Arial,"Helvetica Neue",sans-serif':'system-ui,-apple-system,"Segoe UI",sans-serif');let light=prefs.theme==='light';if(prefs.theme==='host'&&cepHost){try{const c=JSON.parse(cepHost.getHostEnvironment()).appSkinInfo.panelBackgroundColor.color;light=c.red+c.green+c.blue>420;}catch(e){}}const accent=M.accentFor(prefs.accent,light);style.setProperty('--accent',accent);style.setProperty('--selected','rgba('+[1,3,5].map(n=>parseInt(accent.slice(n,n+2),16)).join(',')+',.13)');document.body.classList.toggle('light',light);document.body.classList.toggle('motion',prefs.motion);document.body.classList.toggle('high-contrast',prefs.contrast==='high');document.documentElement.setAttribute('lang',prefs.language);}
+  function ready(){return !!state&&!busy&&!recovering();}
   function validateState(s){if(!s||s.version!==M.VERSION||typeof s.token!=='string'||!s.environment||!Array.isArray(s.layers)||s.layers.length>2000||!Number.isFinite(s.duration)||s.duration<=0||!Number.isFinite(s.frameDuration)||s.frameDuration<=0||!Number.isFinite(s.time))throw Error(t('Invalid composition state from AE.','Некорректное состояние композиции от AE.'));const ids=new Set();s.layers.forEach(l=>{if(!Number.isInteger(l.id)||ids.has(l.id)||typeof l.name!=='string'||![l.start,l.inPoint,l.outPoint,l.stretch].every(Number.isFinite))throw Error(t('Invalid layer data.','Некорректные данные слоя.'));ids.add(l.id);});}
-  function accept(s){validateState(s);state=s;}
+  function accept(s){
+    validateState(s);state=s;lastSync=Date.now();inactive=false;readFailures=0;
+  }
+  function acceptRead(reply){
+    if(reply&&reply.inactive){
+      inactive=true;readFailures=0;
+      const message=t('Activate a composition in AE.','Сделайте композицию активной в AE.');
+      U.text(dom.emptyText,message);status(message,false,true);
+      return false;
+    }
+    accept(reply.state);return true;
+  }
   function renderPresets(){dom.presets.innerHTML=prefs.quickSteps.map((n,i)=>'<button type="button" data-step="'+n+'" title="'+n+' '+frameWord(n)+' · '+t('Key ','Клавиша ')+(i+1)+'">'+n+'</button>').join('');presetButtons=[...dom.presets.querySelectorAll('[data-step]')];presetButtons.forEach(b=>b.onclick=()=>setFrames(Number(b.dataset.step)));}
   function validFrames(){const raw=String(dom.frames.value).trim(),n=Number(raw);return /^\d+$/.test(raw)&&Number.isInteger(n)&&n>=1&&n<=1000000;}
   function readFrames(){if(!validFrames())throw Error(t('Enter 1–1000000 whole frames.','Введите от 1 до 1000000 целых кадров.'));return Number(dom.frames.value);}
@@ -121,8 +142,9 @@
   function directionLabel(region,direction){return (region==='before'?t('Before cursor','До курсора'):t('After cursor','После курсора'))+' · '+(direction>0?'+':'−')+prefs.frames+' '+frameWord(prefs.frames);}
   function render(){
     const r=ready(),selected=countSelected(state),any=!!state&&(prefs.scope!=='selected'?state.layers.length>0:selected>0),valid=validFrames(),eligibility={ready:r,any,valid};
-    U.attribute(dom.app,'aria-busy',busy);
-    U.toggleClass(dom.statusIcon,'busy',busy);
+    const loading=busy||(!state&&!!bgRefresh);
+    U.attribute(dom.app,'aria-busy',loading);
+    U.toggleClass(dom.statusIcon,'busy',loading);
     if(renderedLanguage!==prefs.language){
       renderedLanguage=prefs.language;
       const isRu=prefs.language==='ru';
@@ -152,7 +174,7 @@
       setTitle(dom.frameReset,resetLabel);U.attribute(dom.frameReset,'aria-label',resetLabel);
     }
     if(dom.stepDuration){
-      const fd=compFd(),sec=prefs.frames*fd,fps=Math.round(1/fd);
+      const fd=compFd(),sec=prefs.frames*fd,fps=Number((1/fd).toFixed(3));
       const formatted=sec>=10?sec.toFixed(1):sec.toFixed(2);
       U.text(dom.stepDuration,formatted+' '+(prefs.language==='ru'?'с':'s'));
       setTitle(dom.stepDuration,prefs.frames+' '+frameWord(prefs.frames)+' = '+Number(sec.toFixed(3))+' s @ '+fps+' fps'+(state?'':t(' (24 fps reference)',' (ориентир 24 fps)')));
@@ -176,7 +198,7 @@
       const b=modeButtons[i],key=b.dataset.mode;
       setTitle(b,notes[key]);U.attribute(b,'aria-label',names[key]);U.attribute(b,'aria-pressed',prefs.mode===key);U.disabled(b,busy);
     }
-    const shiftEarlier=t('Move earlier','Сдвинуть раньше'),shiftLater=t('Move later','Сдвинуть позже'),shiftHint=t(' · Shift-click for a one-time step',' · Shift + щелчок для разового шага');
+    const shiftEarlier=t('Move earlier','Сдвинуть раньше'),shiftLater=t('Move later','Сдвинуть позже'),shiftHint=t(' · Shift-click for a one-time step · Alt-click for Smart Shift',' · Shift + щелчок — разовый шаг · Alt + щелчок — умный сдвиг');
     for(let i=0;i<shiftControls.length;i++){
       const {command:c,button:b,step}=shiftControls[i];
       U.disabled(b,!available(c,eligibility));
@@ -190,7 +212,7 @@
     }
     for(let i=0;i<groupControls.length;i++){
       const {group:g,button:b,actionsNode,actionMap}=groupControls[i],actions=groupActions(g,eligibility);
-      U.disabled(b,g.id==='time'?!r:actions.every(action=>action.disabled));
+      U.disabled(b,g.id==='time'?!(r||hasCEP()&&!busy):actions.every(action=>action.disabled));
       U.label(b,C.title(g,prefs.language));
       U.attribute(b,'aria-expanded',toolGroup===g);
       U.hidden(actionsNode,toolGroup!==g);
@@ -215,13 +237,21 @@
       const applyBtn=$('apply-preview');if(applyBtn)U.disabled(applyBtn,!r||isDemo||!activePreview||activePreview.blocked||activePreview.counts.changes===0);
     }
     U.disabled(dom.frameMinus,busy||prefs.frames<=1);U.disabled(dom.framePlus,busy||prefs.frames>=1000000);U.disabled(dom.frameSlider,busy);U.disabled(dom.frames,busy);
-    U.disabled(dom.halfSecond,!state||busy);U.disabled(dom.oneSecond,!state||busy);
-    const live=!connectionFailed&&(!!state||bridge&&bridge.connected);
-    U.text(dom.connection,isDemo?t('Demo','Демо'):connectionFailed?t('Offline','Сбой связи'):live?'AE':t('No AE','Нет AE'));
+    U.disabled(dom.halfSecond,busy);U.disabled(dom.oneSecond,busy);
+    const live=!!state&&!recovering();
+    U.text(dom.connection,isDemo?t('Demo','Демо'):inactive?t('Idle','Пауза'):recovering()?t('Retry','Связь…'):live?'AE':t('No AE','Нет AE'));
+    const counter=dom.selectionCount;
+    U.hidden(counter,!state);
+    U.text(counter,state?selected+'/'+state.layers.length:'');
+    setTitle(counter,t('Selected / total layers','Выделено / всего слоёв'));
+    U.attribute(counter,'data-stale',recovering());
+    const context=state?state.name+' · '+Number((1/compFd()).toFixed(3))+' fps · '+selected+'/'+state.layers.length:'';
+    setTitle(dom.connection,context);
+    U.attribute(dom.compName,'data-stale',recovering());
     const connClass='connection '+(isDemo?'demo':live?'live':'');
     if(dom.connection.className!==connClass)dom.connection.className=connClass;
     U.text(dom.compName,state?state.name:t('No composition','Нет композиции'));
-    setTitle(dom.compName,state?state.name+' · '+Number((1/state.frameDuration).toFixed(3))+' fps':'');
+    setTitle(dom.compName,context);
     const options=offsetContext();
     U.hidden(dom.offsetContext,!options.length);
     U.text(dom.offsetContext,options.join(' · '));
@@ -230,73 +260,82 @@
     syncStatusText();
   }
   function normalizeError(cause){return cause&&cause.message?cause:new Error(typeof cause==='string'&&cause!=='undefined'?cause:t('AE returned no error description.','AE не передал описание ошибки.'));}
+  // A metadata refresh cannot tell us whether an unacknowledged edit committed.
+  let editUnconfirmed=false;
+  const checkTimeline=()=>t('Edit unconfirmed. Check the timeline before repeating.','Результат не подтверждён. Перед повтором проверьте таймлайн.');
   function recordRequestError(op,cause,readCompleted){
     const e=normalizeError(cause);
-    connectionFailed=!!(bridge.needsReconnect||bridge.uncertain);
-    if(!readCompleted){readFailures++;state=null;}
-    U.text(dom.emptyText,D(e.message));
-    status(e.message,true);
+    const pending=!readCompleted||bridge.needsReconnect||bridge.uncertain;
+    if(pending)readFailures++;
+    const hint=t('Waiting for AE. Retrying automatically…','Ожидаем AE. Повторяем подключение…');
+    if(!state)U.text(dom.emptyText,pending?hint:D(e.message));
+    if(editUnconfirmed)status(checkTimeline(),true);
+    else if(pending&&op==='read')status(hint,false,true);
+    else status(e.message,true);
     log(op,(e.code?e.code+' / '+e.stage+' · ':'')+e.message);
+    if(op==='read'&&lastReport)return; // A heartbeat must not erase a write diagnostic.
     lastReport=D(e.message)+(e.code?'\nCode: '+e.code+'\nStage: '+e.stage+'\nRequest: '+op:'')+(e.host?'\n'+JSON.stringify(e.host,null,2):'');
   }
+  let bgRefresh=null;
   function backgroundRead(){
-    if(disposed||busy||connectionFailed)return Promise.resolve(null);
+    if(disposed||busy||document.hidden)return Promise.resolve(null);
     if(bgRefresh)return bgRefresh;
     clearTimeout(pollTimer);
-    const hadState=!!state,hadError=dom.statusIcon.classList.contains('error');
-    const reading=(async()=>{
+    const needsStatus=!state||recovering();
+    bgRefresh=(async()=>{
       try{
         const fresh=await bridge.call({op:'read'});
-        if(disposed)return null;
-        accept(fresh.state);
-        connectionFailed=false;readFailures=0;
-        if(!hadState||hadError)status(isDemo?t('Demo · AE disconnected','Демо · AE не подключён'):t('Synced with AE','Синхронизировано с AE'));
+        if(disposed||!acceptRead(fresh))return null;
+        if(needsStatus&&!busy){
+          if(editUnconfirmed)status(checkTimeline(),true);
+          else status(t('Synced with AE','Синхронизировано с AE'));
+        }
         return fresh;
       }catch(cause){
-        if(disposed)return null;
-        recordRequestError('read',cause,false);
+        if(!disposed)recordRequestError('read',cause,false);
         return null;
-      }finally{
-        if(bgRefresh===reading)bgRefresh=null;
-        if(!disposed&&!busy){render();schedulePoll();}
       }
-    })();
-    bgRefresh=reading;
-    return reading;
+    })().finally(()=>{
+      bgRefresh=null;
+      if(!disposed&&!busy){render();schedulePoll();}
+    });
+    return bgRefresh;
   }
   async function request(data,quiet=false,expectedComp=null,expectedToken=null){
     if(disposed||busy)return null;
-    if(data.op!=='read'&&!ready()){status(t('Click Refresh to connect to AE.','Нажмите «Обновить» для подключения к AE.'),true);return null;}
     if(data.op!=='read'&&!data.skipKeyConflicts)closeInlinePlan(false);
-    const previewRevision=dialogRevision;if(data.op!=='read')closeTools();busy=true;clearTimeout(pollTimer);render();if(!quiet)status(data.op==='read'?t('Reading AE…','Читаем AE…'):t('Checking AE…','Проверяем AE…'));
+    const previewRevision=dialogRevision;
+    if(data.op!=='read')closeTools();
+    busy=true;clearTimeout(pollTimer);render();
+    if(!quiet)status(data.op==='read'?t('Reading AE…','Читаем AE…'):t('Checking AE…','Проверяем AE…'));
+    const edit=!data.preview&&['offset','applyPreview','gap','trim','split','labelSelectedKeys','setZone','select','seek'].includes(data.op);
     let readCompleted=false;
     try{
-      const inflight=bgRefresh;
-      if(inflight){
-        await inflight;
-        if(disposed)return null;
-        if(data.op!=='read'&&(!state||connectionFailed||bridge.uncertain)){
-          if(!statusRaw)status(t('Click Refresh to connect to AE.','Нажмите «Обновить» для подключения к AE.'),true);
-          return null;
-        }
-        if(expectedComp!==null&&state&&state.compId!==expectedComp)throw Error(t('Composition changed. Reopen this action in the intended composition.','Композиция сменилась. Откройте действие заново в нужной композиции.'));
-      }
-      const live=!isDemo&&data.op==='offset'&&expectedToken===null&&expectedComp===null;
-      const direct=live||!isDemo&&expectedToken!==null;
-      let result;
-      if(direct){
-        readCompleted=true; // Retain last confirmed state when AE rejects a command.
-        const context=live?{live:true}:{token:expectedToken};
-        result=await bridge.call(Object.assign({},data,context));
-      }else{
-        const fresh=await bridge.call({op:'read'});if(disposed)return null;accept(fresh.state);
-        readCompleted=true;connectionFailed=false;readFailures=0;
-        if(expectedComp!==null&&state.compId!==expectedComp)throw Error(t('Composition changed. Reopen this action in the intended composition.','Композиция сменилась. Откройте действие заново в нужной композиции.'));
-        if(data.op==='offset'&&state.markerReference)data.preview=true;
-        result=data.op==='read'?fresh:await bridge.call(Object.assign({},data,{token:state.token}));
-      }
+      // One foreground action may join an in-flight metadata read. Never queue behind another edit.
+      const joinedBg=!!bgRefresh;
+      let fresh=bgRefresh?await bgRefresh:null;
       if(disposed)return null;
-      if(result.state){accept(result.state);connectionFailed=false;readFailures=0;}
+      const live=!isDemo&&data.op==='offset'&&expectedToken===null&&expectedComp===null;
+      const captured=!isDemo&&expectedToken!==null;
+      const stale=!state||recovering()||Date.now()-lastSync>Math.min(1500,prefs.poll)||
+        !state.layers.length||(data.scope==='selected'||data.scope==='auto')&&!countSelected(state);
+      if((!fresh&&(!live&&!captured||stale))||(joinedBg&&data.scope==='selected'&&fresh&&!countSelected(state))){
+        fresh=await bridge.call({op:'read'});
+        if(disposed||!acceptRead(fresh))return null;
+      }
+      readCompleted=true;
+      if(expectedComp!==null&&state.compId!==expectedComp)throw Error(t('Composition changed. Reopen this action in the intended composition.','Композиция сменилась. Откройте действие заново в нужной композиции.'));
+      if(captured&&expectedToken!==state.token)throw Error(t('The plan expired. Preview again.','План устарел. Повторите проверку.'));
+      if(data.scope==='selected'&&fresh&&!countSelected(state)){
+        status(t('Select a layer in AE.','Выделите слой в AE.'),false,true);return null;
+      }
+      // A live offset resolves AE selection and CTI atomically in the host, even after a fresh read.
+      const context=live?{live:true}:{token:captured?expectedToken:state.token};
+      const result=data.op==='read'?fresh:await bridge.call(Object.assign({},data,context));
+      if(disposed)return null;
+      if(result.inactive){acceptRead(result);return null;}
+      if(edit)editUnconfirmed=false;
+      if(result.state)accept(result.state);
       if(result.report)lastReport=result.report;
       if(result.failure){
         const failure=result.failure, context=failure.failure||{};
@@ -304,34 +343,33 @@
         const detail=[message,context.phase,context.target].filter(Boolean).join(' · ');
         lastReport=result.report||JSON.stringify(failure,null,2);log(data.op,detail);status(detail,true);
       }
+      else if(data.op==='read'&&editUnconfirmed)status(checkTimeline(),true);
       else if(!quiet){status(result.message||(isDemo?t('Demo · AE disconnected','Демо · AE не подключён'):t('Synced with AE','Синхронизировано с AE')),false,result.warning);log(data.op,result.message||t('confirmed','подтверждено'));}
       if((data.preview||result.preview)&&previewRevision===dialogRevision){
         const retry=data.op==='offset'&&!data.skipKeyConflicts
-          ? {request:Object.assign({},data,{preview:true,skipKeyConflicts:true}),compId:state.compId,token:state.token}
+          ? {request:Object.assign({},data,{preview:true,skipKeyConflicts:true,cursorToken:state.cursorToken}),compId:state.compId,token:state.token}
           : null;
         showPreview(result,retry);
       }
       return result;
-    }catch(cause){if(disposed)return null;recordRequestError(data.op,cause,readCompleted);return null;}
+    }catch(cause){
+      if(disposed)return null;
+      if(edit&&readCompleted&&cause&&/^RPC_/.test(cause.code))editUnconfirmed=true;
+      recordRequestError(data.op,cause,readCompleted);return null;
+    }
     finally{busy=false;if(!disposed){render();schedulePoll();}}
   }
-  let activeRefresh=null,bgRefresh=null;
   function refresh(quiet=false){
-    if(quiet){
-      if(connectionFailed||busy)return activeRefresh||Promise.resolve(null);
-      if(bgRefresh)return bgRefresh;
-      const reading=backgroundRead();
-      activeRefresh=reading;
-      reading.finally(()=>{if(activeRefresh===reading)activeRefresh=null;});
-      return reading;
-    }
-    if(busy)return activeRefresh||Promise.resolve(null);
-    const reading=request({op:'read'},false);
-    activeRefresh=reading;
-    reading.finally(()=>{if(activeRefresh===reading)activeRefresh=null;});
-    return reading;
+    if(bgRefresh)return bgRefresh;
+    return quiet?backgroundRead():request({op:'read'});
   }
-  function available(c,s){s=s||{ready:ready(),any:!!state&&(prefs.scope!=='selected'?state.layers.length>0:countSelected(state)>0),valid:validFrames()};return s.ready&&s.any&&(!c.context.includes('frames')||s.valid);}
+  function available(c,s){
+    // Empty or old metadata is a reason to read, never to discard the first click.
+    const valid=s?s.valid:validFrames();
+    if(c.context.includes('frames')&&!valid)return false;
+    if(hasCEP())return !disposed&&!busy;
+    return s?s.ready&&s.any:ready()&&!!state.layers.length&&(prefs.scope!=='selected'||!!countSelected(state));
+  }
   function commandLabel(c){return c.surface==='shift'?directionLabel(c.args.region,c.args.direction):C.title(c,prefs.language);}
   function runCommand(id,preview,overrides={}){
     const c=C.get(id);
@@ -341,8 +379,9 @@
     const context=Object.assign({},prefs,overrides);
     const payload=C.build(id,context,{},preview===undefined&&previewArmed&&c.preview==='optional'?true:preview);
     if(c.op==='offset'){
+      if(overrides.smart)payload.smart=true;
       for(const key of ['depth','labelFilter','labelIds','skipLocked','skipDisabled','skipUnsupported','skipProtected'])payload[key]=context[key];
-      if(context.depth!==0||state.markerReference||context.mode==='edges')payload.preview=true;
+      if(context.depth!==0)payload.preview=true;
       if(context.labelFilter!=='off'&&!context.labelIds.length){showOffsetOptions();return null;}
     }
     return request(payload);
@@ -375,26 +414,14 @@
     field.focus();field.select();
   }
   function listenKBar(){
-    const cep=window.__adobe_cep__,eventName='com.frameflow.ae.panel.kbar';
+    const cep=cepHost,eventName='com.frameflow.ae.panel.kbar';
     if(!cep||typeof cep.addEventListener!=='function')return;
-    let waiting=false;
     const receive=safe(async event=>{
       if(disposed||isDemo||!event||!event.data)return;
       const match=typeof event.data==='string'&&/^Offset(Next|Before)(Plus|Moins)(Comp)?(\?)?$/.exec(event.data.trim());
       if(!match){status(t('Unknown FrameFlow KBar argument.','Неизвестный аргумент KBar для FrameFlow.'),true);return;}
-      if(waiting)return;
-      if((busy||bgRefresh)&&activeRefresh&&state){
-        // Opening an already-loaded CEP panel can trigger a focus refresh.
-        // Only wait for a read. Never queue a command behind an edit.
-        const compId=state.compId;
-        waiting=true;
-        try{
-          const fresh=await activeRefresh;
-          if(!fresh||disposed||!state||state.compId!==compId)return;
-        }finally{waiting=false;}
-      }
-      if(!dom.overlay.hidden||!dom.offsetPlan.hidden||!ready()){
-        status(t('Close the dialog and wait for FrameFlow to sync, then press the KBar button.','Закройте диалог и дождитесь связи с AE, затем нажмите кнопку KBar.'),true);
+      if(busy||!dom.overlay.hidden||!dom.offsetPlan.hidden){
+        status(t('Close the dialog or wait for the current edit.','Закройте диалог или дождитесь окончания операции.'),true);
         return;
       }
       const command=C.get((match[1]==='Next'?'after':'before')+(match[2]==='Plus'?'-plus':'-minus'));
@@ -429,17 +456,26 @@
       });
       dom.commandTools.append(actions);
     });
-    shiftCommands.forEach(c=>{$(c.id).setAttribute('data-command',c.id);$(c.id).onclick=safe(e=>e&&e.shiftKey?promptShift(c,prefs.depth||0):runCommand(c.id));});
+    shiftCommands.forEach(c=>{$(c.id).setAttribute('data-command',c.id);$(c.id).onclick=safe(e=>e&&e.shiftKey?promptShift(c,prefs.depth||0):runCommand(c.id,undefined,{smart:!!(e&&e.altKey)}));});
   }
-  function groupActions(group,eligibility){
+  function groupActions(group,eligibility,includeAdvanced=false){
     const actions=groupedCommands.get(group.id).map(c=>({id:c.choice||c.id,label:commandLabel(c),disabled:!available(c,eligibility),onClick:()=>runCommand(c.id)}));
     if(group.id==='time'){
-      actions.push({id:'markerReference',label:t('Marker reference','Опорные маркеры'),disabled:!eligibility.ready||isDemo,onClick:showMarkerReference});
-      actions.push(...timeToolItems());
+      actions.push(...timeToolItems(includeAdvanced));
     }
     return actions;
   }
-  function schedulePoll(){clearTimeout(pollTimer);if(disposed||busy||bgRefresh||document.hidden||connectionFailed||isDemo||!prefs.autoRefresh||!window.__adobe_cep__||!dom.offsetPlan.hidden)return;const delay=Math.min(30000,prefs.poll*Math.pow(2,Math.min(readFailures,5)));pollTimer=setTimeout(()=>{if(!busy&&!bgRefresh&&!document.hidden&&dom.overlay.hidden&&!document.querySelector('input:focus'))refresh(true);else schedulePoll();},document.hasFocus()?delay:Math.max(3000,delay));}
+  function schedulePoll(){
+    clearTimeout(pollTimer);
+    if(disposed||busy||bgRefresh||document.hidden||!hasCEP()||!dom.offsetPlan.hidden)return;
+    if(!prefs.autoRefresh&&!recovering())return;
+    const delay=inactive?750:recovering()?[350,700,1400,2400][Math.min(3,Math.max(0,readFailures-1))]:
+      (document.hasFocus()?prefs.poll:Math.max(1200,prefs.poll));
+    pollTimer=setTimeout(()=>{
+      if(!document.hidden&&!busy&&!bgRefresh&&dom.overlay.hidden&&dom.offsetPlan.hidden)refresh(true);
+      else schedulePoll();
+    },delay);
+  }
   function safe(fn){return (...args)=>{try{return Promise.resolve(fn(...args)).catch(e=>status(e.message,true));}catch(e){status(e.message,true);}};}
   function closeTools(restoreFocus=false){
     if(!toolGroup)return;
@@ -468,7 +504,7 @@
   function openDialog(title,html){closePopover(false);dom.dialog.classList.remove('settings-screen','palette-screen');dom.settingsNav.hidden=true;closeInlinePlan(false);dialogRevision++;closeTools();activePreview=null;if(dom.overlay.hidden)dialogFocus=document.activeElement;dom.dialogTitle.textContent=title;dom.dialogBody.innerHTML=html;const footer=dom.dialogFooter,actions=dom.dialogBody.querySelector('.plan-actions,.operation-actions');footer.innerHTML='';footer.hidden=!actions;if(actions)footer.append(actions);const bodyFocusable=dom.dialogBody.querySelector('button,input,select,textarea,summary,a[href]');if(!bodyFocusable){U.attribute(dom.dialogBody,'tabindex','0');U.attribute(dom.dialogBody,'role','region');U.attribute(dom.dialogBody,'aria-labelledby','dialog-title');}else{U.attribute(dom.dialogBody,'tabindex','-1');if(typeof dom.dialogBody.removeAttribute==='function'){dom.dialogBody.removeAttribute('role');dom.dialogBody.removeAttribute('aria-labelledby');}}U.attribute(dom.app,'aria-hidden',true);if('inert' in dom.app)dom.app.inert=true;dom.overlay.hidden=false;dom.dialog.focus();dom.dialogBody.scrollTop=0;dom.dialogBody.scrollLeft=0;}
   function closeDialog(){closePopover(false);dialogRevision++;if(!dom.overlay.hidden){dom.overlay.hidden=true;dom.dialogBody.innerHTML='';dom.dialogFooter.innerHTML='';dom.dialogFooter.hidden=true;dom.settingsNav.innerHTML='';dom.settingsNav.hidden=true;}U.attribute(dom.app,'aria-hidden',false);if('inert' in dom.app)dom.app.inert=false;activePreview=null;const target=dialogFocus;dialogFocus=null;if(target&&document.contains(target))target.focus();schedulePoll();}
   function download(name,text,type,feedbackEl){
-    const cepFs=window.cep&&window.cep.fs;
+    const cepFs=!demoOnly&&window.cep&&window.cep.fs;
     if(cepFs&&typeof cepFs.showSaveDialogEx==='function'&&typeof cepFs.writeFile==='function'){
       try{
         const isTxt=/\.txt$/i.test(name);
@@ -558,7 +594,8 @@
       if(target.compName&&p.nestedSources&&p.nestedSources.length)title=target.compName+' / '+title;
       let description=(Number.isInteger(target.axis)?'XYZ'[target.axis]+' · ':'')+kind[target.kind]+' · '+shift;
       if(target.kind==='edge'){
-        description=[['inPoint','In'],['outPoint','Out']].filter(([k])=>Math.abs(target.before[k]-target.after[k])>fd*.000001).map(([k,label])=>label+' '+localTime(target.before[k])+' → '+localTime(target.after[k])).join(' · ')+(keyRange?' · '+t('Keys','Ключи')+' '+shift:'');
+        description=[['inPoint','In'],['outPoint','Out']].filter(([k])=>Math.abs(target.before[k]-target.after[k])>fd*.000001).map(([k,label])=>label+' '+localTime(target.before[k])+' → '+localTime(target.after[k])).join(' · ')+(target.keys?' · '+t('Keys','Ключи')+' '+shift:'')+(target.clamped?t(' · source limit',' · предел исходника'):'');
+        if(target.axes&&target.axes.length)description+=' · '+[...new Set(target.axes)].map(axis=>'XYZ'[axis]).join(' / ');
       }else if(target.kind==='layer')description+=' · In '+localTime(target.before.inPoint)+' → '+localTime(target.after.inPoint);
       return '<div class="plan-target"><div class="plan-target-title"><strong>'+(target.position?target.position+'. ':'')+esc(title)+'</strong><span>'+(target.index?'#'+target.index+' · ':'')+target.keys+' '+t('keys','кл.')+'</span></div><p>'+esc(description)+'</p></div>';
     }).join('');
@@ -577,7 +614,7 @@
       const pane=dom.offsetPlan;
       if(pane.hidden)inlineFocus=document.activeElement;
       const summary=p.counts.changes+' '+word(p.counts.changes,'change','changes','изменение','изменения','изменений')+' · '+p.counts.keys+' '+word(p.counts.keys,'key','keys','кл.','кл.','кл.')+
-        (p.counts.skipped?' · '+p.counts.skipped+' '+t('skipped','пропусков'):'');
+        (p.counts.mediaClamped?' · '+p.counts.mediaClamped+' '+t('limited','огран.'):'')+(p.counts.skipped?' · '+p.counts.skipped+' '+t('skipped','пропусков'):'');
       pane.innerHTML='<header class="inline-plan-heading"><strong>'+esc(operation)+'</strong><span>'+esc(summary)+'</span>'+
         '<button id="close-offset-plan" class="icon-button" aria-label="'+t('Close plan','Закрыть план')+'">'+icons('close')+'</button></header>'+
         (p.blocked?'<p class="inline-plan-notice error">'+esc(p.errors[0]||t('Writing blocked','Запись заблокирована'))+'</p>':
@@ -641,15 +678,28 @@
     }
     $('arrange-preview').onclick=safe(()=>{const n=syncArrange();if(n===null)return;const frames=align?1:n;if(action==='sequence')sequenceGap=frames;return request(C.build(commandId,prefs,{order:arrangeOrder,anchor:align?'cursor':arrangeAnchor,frames},true));});
   }
-  function timeToolItems(){
+  function timeToolItems(advanced){
     const disabled=!ready()||isDemo;
-    return [
-      {id:'favorite-step',label:t('Save current step to Quick Steps','Добавить текущий шаг в быстрые'),disabled:busy||!validFrames()||prefs.quickSteps.includes(prefs.frames),onClick:saveCurrentStep},
-      {id:'inspect-precomps',label:t('Inspect precomps','Вложения'),disabled,onClick:()=>showPrecompHierarchy(state?state.compId:null,false)},
+    const items=[
       {id:'measure-time',label:t('Measure selection','Измерить выделение'),disabled,onClick:measureSelection},
+      {id:'work-step',label:t('Use work area length','Шаг по рабочей области'),disabled:busy||(!hasCEP()&&!state),onClick:useWorkArea},
+      {id:'favorite-step',label:t('Save step','Сохранить шаг'),disabled:busy||!validFrames()||prefs.quickSteps.includes(prefs.frames),onClick:saveCurrentStep}
+    ];
+    // These are discoverable in the command palette without filling the small Time tray.
+    if(advanced)items.push(
+      {id:'inspect-precomps',label:t('Inspect precomps','Вложения'),disabled,onClick:()=>showPrecompHierarchy(state?state.compId:null,false)},
+      {id:'markerReference',label:t('Marker reference','Опорные маркеры'),disabled,onClick:showMarkerReference},
       {id:'time-zone',label:t('Range from cursor','Интервал от курсора'),disabled,onClick:showTimeZone},
       {id:'offset-counter',label:t('Offset counter','Счётчик сдвига'),disabled,onClick:showOffsetCounter}
-    ];
+    );
+    return items;
+  }
+  async function useWorkArea(){
+    const reply=await request({op:'read'},true);
+    if(!reply||disposed)return;
+    const n=Math.round(reply.state.workDuration/compFd());
+    if(!Number.isInteger(n)||n<1||n>1000000){status(t('Work area is outside the step range.','Длина рабочей области вне диапазона шага.'),true);return;}
+    setFrames(n);status(t('Work area','Рабочая область')+' · '+n+' '+frameWord(n));
   }
   async function measureSelection(){
     if(disposed||busy||!ready()||isDemo)return;
@@ -695,7 +745,7 @@
     bindSliderReset(slider,()=>initial,resetZone,v=>{field.value=String(v);update();});
     if(resetBtn)resetBtn.onclick=resetZone;
     use.onclick=()=>{setFrames(Math.round(Math.abs(Number(field.value)-comp.time/fd)));closeDialog();};
-    apply.onclick=safe(async()=>{const revision=dialogRevision;const result=await request({op:'setZone',baseToken:comp.token,endFrame:Number(field.value)},false,comp.compId);if(result&&!result.failure&&revision===dialogRevision)closeDialog();});
+    apply.onclick=safe(async()=>{const revision=dialogRevision;const result=await request({op:'setZone',baseToken:comp.cursorToken,endFrame:Number(field.value)},false,comp.compId);if(result&&!result.failure&&revision===dialogRevision)closeDialog();});
     update();
   }
   function showInterval(action,commandId){
@@ -714,67 +764,46 @@
   }
   function showOffsetOptions(){
     const compId=state?state.compId:null;
-    const labelName=i=>i===0?t('0 · None','0 · Без метки'):String(i);
-    const labels=Array.from({length:17},(_,i)=>'<button type="button" data-label-id="'+i+'" aria-pressed="'+prefs.labelIds.includes(i)+'">'+labelName(i)+'</button>').join('');
-    const depthChips=[['0',t('0 · Current','0 · Текущая')],['1',t('1 · Direct','1 · Прямые')],['-1',t('−1 · All','−1 · Все')]].map(([v,text])=>'<button type="button" data-depth-chip="'+v+'" aria-pressed="'+(String(prefs.depth)===v)+'">'+esc(text)+'</button>').join('');
-    openDialog(t('Offset options','Параметры сдвига'),
-      '<h3>'+t('Precompositions','Прекомпозиции')+'</h3>'+
-      '<div class="settings-choice depth-chips" role="group" aria-label="'+t('Quick precomp depth','Быстрая глубина вложенности')+'">'+depthChips+'</div>'+
-      '<label class="setting-row"><span>'+t('Nested depth','Глубина вложенности')+'</span><input id="offset-depth" class="arrange-number" type="number" step="1" min="-1" max="1000" value="'+prefs.depth+'" aria-describedby="offset-options-status"></label>'+
-      '<button id="inspect-precomps" class="secondary-button">'+t('Inspect hierarchy…','Посмотреть вложения…')+'</button><p class="note">'+t('0 edits the current composition. 1 includes its direct sources. −1 includes all levels. Nested changes open a plan.','0 — текущая композиция. 1 — также её прямые прекомпозиции. −1 — все уровни. Вложенные изменения открываются в плане.')+'</p>'+
-      '<div class="label-header"><h3 id="offset-labels-heading">'+t('Keyframe labels','Метки ключей')+'</h3><button id="clear-labels" type="button" class="quiet-button" '+(prefs.labelIds.length?'':'disabled')+'>'+t('Clear labels','Сбросить метки')+'</button></div>'+choice('labelFilter',[['off',t('Off','Выкл.')],['protect',t('Protect selected labels','Защитить метки')],['only',t('Move only these labels','Только эти метки')]],'offset-labels-heading')+
-      '<div class="label-grid" role="group" aria-label="'+t('AE label numbers','Номера меток AE')+'">'+labels+'</div><p id="filter-hint" class="note"></p>'+
-      '<button id="use-selected-labels" class="secondary-button">'+t('Read labels from selected keys','Взять метки выделенных ключей')+'</button>'+
-      '<div class="setting-row"><label for="key-label">'+t('Label for selected AE keys','Метка для выделенных ключей AE')+'</label><input id="key-label" class="arrange-number" type="number" step="1" min="0" max="16" value="'+(prefs.labelIds[0]||0)+'" aria-describedby="offset-options-status"></div>'+
-      '<button id="assign-key-label" class="secondary-button">'+t('Assign to selected keys','Назначить выделенным ключам')+'</button>'+
+    const levels=[[0,t('Current','Текущая')],[1,t('Direct','Прямые')],[-1,t('All levels','Все уровни')]];
+    if(prefs.depth>1)levels.push([prefs.depth,t('Level ','Уровень ')+prefs.depth]);
+    const depthChips=levels.map(([v,text])=>'<button type="button" data-depth-chip="'+v+'" aria-pressed="'+(prefs.depth===v)+'">'+esc(text)+'</button>').join('');
+    openDialog(t('Shift options','Параметры сдвига'),
+      '<h3>'+t('Compositions','Композиции')+'</h3>'+
+      '<div class="settings-choice depth-chips" role="group" aria-label="'+t('Include precomps','Включая прекомпозиции')+'">'+depthChips+'</div>'+
+      '<button id="inspect-precomps" class="quiet-button">'+t('Inspect hierarchy…','Посмотреть вложения…')+'</button>'+
+      '<p class="note">'+t('Editing nested sources always opens a preview.','Изменения во вложениях всегда открываются в плане.')+'</p>'+
       '<h3>'+t('Skip during offset','Пропускать при сдвиге')+'</h3><div class="settings-grid">'+
       toggle('skipLocked',t('Locked layers','Заблокированные слои'),false)+
       toggle('skipDisabled',t('Disabled layers and properties','Выключенные слои и свойства'),false)+
       toggle('skipUnsupported',t('Unsupported properties','Неподдерживаемые свойства'),false)+
       toggle('skipProtected',t('Layers whose trims would cut a protected region','Слои, где обрезка затронет защищённую зону'),false)+'</div>'+
-      '<p id="offset-options-status" class="settings-status" role="status"></p><button id="offset-markers" class="secondary-button">'+t('Marker reference…','Опорные маркеры…')+'</button>');
-    const body=$('dialog-body'),depth=$('offset-depth'),label=$('key-label'),assign=$('assign-key-label'),clearLabels=$('clear-labels');
+      '<details class="advanced-filters"'+(prefs.labelFilter!=='off'||state&&state.markerReference?' open':'')+'><summary>'+t('Label filters and marker reference','Фильтры меток и опорные маркеры')+'</summary>'+
+      '<p id="offset-labels-heading" class="note">'+t('Select keys in AE to sample their labels.','Выделите ключи в AE, чтобы взять их метки.')+'</p>'+
+      '<div class="settings-actions-row"><button id="use-selected-labels" class="secondary-button">'+t('Read selected labels','Взять метки')+'</button>'+
+      '<button id="clear-labels" type="button" class="quiet-button">'+t('Clear','Сбросить')+'</button></div>'+
+      '<p id="filter-hint" class="note"></p>'+choice('labelFilter',[['off',t('Off','Выкл.')],['protect',t('Protect','Защитить')],['only',t('Only these','Только эти')]],'offset-labels-heading')+
+      '<button id="offset-markers" class="quiet-button">'+t('Marker reference…','Опорные маркеры…')+'</button></details>'+
+      '<p id="offset-options-status" class="settings-status" role="status"></p>');
+    const body=$('dialog-body'),clearLabels=$('clear-labels');
     function sync(){
-      const needsLabels=prefs.labelFilter!=='off'&&!prefs.labelIds.length;
-      $('filter-hint').textContent=needsLabels?t('Choose at least one AE label number to use this filter.','Для этого фильтра выберите хотя бы один номер метки AE.'):t('Numbers match the label slots in AE. 0 includes unlabeled keys.','Номера соответствуют меткам AE. 0 включает ключи без метки.');
-      body.querySelectorAll('[data-label-id]').forEach(b=>b.setAttribute('aria-pressed',String(prefs.labelIds.includes(Number(b.dataset.labelId)))));
-      body.querySelectorAll('[data-pref]').forEach(b=>{const active=b.dataset.value===prefs.labelFilter;b.setAttribute('aria-pressed',String(active));b.classList.toggle('active',active);});
-      body.querySelectorAll('[data-depth-chip]').forEach(b=>{const active=Number(b.dataset.depthChip)===prefs.depth;b.setAttribute('aria-pressed',String(active));b.classList.toggle('active',active);});
-      if(clearLabels)clearLabels.disabled=!prefs.labelIds.length;
-      assign.disabled=!ready()||isDemo||!/^\d+$/.test(label.value)||Number(label.value)>16;
+      const hasLabels=!!prefs.labelIds.length;
+      $('filter-hint').textContent=hasLabels?t('AE labels · ','Метки AE · ')+prefs.labelIds.join(', '):t('No labels sampled','Метки не выбраны');
+      body.querySelectorAll('[data-pref]').forEach(b=>{
+        const active=b.dataset.value===prefs.labelFilter;
+        b.disabled=!hasLabels&&b.dataset.value!=='off';
+        b.setAttribute('aria-pressed',String(active));b.classList.toggle('active',active);
+      });
+      body.querySelectorAll('[data-depth-chip]').forEach(b=>{
+        const active=Number(b.dataset.depthChip)===prefs.depth;
+        b.setAttribute('aria-pressed',String(active));b.classList.toggle('active',active);
+      });
+      clearLabels.disabled=!hasLabels&&prefs.labelFilter==='off';
       for(const id of ['offset-markers','inspect-precomps','use-selected-labels'])$(id).disabled=!ready()||isDemo;
     }
-    body.querySelectorAll('[data-depth-chip]').forEach(b=>b.onclick=()=>{const v=Number(b.dataset.depthChip);depth.value=String(v);depth.setAttribute('aria-invalid','false');$('offset-options-status').textContent='';change('depth',v);sync();});
-    if(clearLabels)clearLabels.onclick=()=>{change('labelIds',[]);sync();};
+    body.querySelectorAll('[data-depth-chip]').forEach(b=>b.onclick=()=>{change('depth',Number(b.dataset.depthChip));sync();});
+    clearLabels.onclick=()=>{change('labelFilter','off');change('labelIds',[]);sync();};
     body.querySelectorAll('[data-pref]').forEach(b=>b.onclick=()=>{change('labelFilter',b.dataset.value);sync();});
-    body.querySelectorAll('[data-label-id]').forEach(b=>b.onclick=()=>{
-      const id=Number(b.dataset.labelId);
-      change('labelIds',prefs.labelIds.includes(id)?prefs.labelIds.filter(v=>v!==id):prefs.labelIds.concat(id));
-      sync();
-    });
     body.querySelectorAll('[data-toggle]').forEach(el=>el.onchange=()=>change(el.dataset.toggle,el.checked));
-    depth.oninput=()=>{
-      const ok=/^-?\d+$/.test(depth.value)&&Number(depth.value)>=-1&&Number(depth.value)<=1000;
-      depth.setAttribute('aria-invalid',String(!ok));
-      $('offset-options-status').textContent=ok?'':t('Enter a whole depth from −1 to 1000.','Введите целую глубину от −1 до 1000.');
-      if(ok){change('depth',Number(depth.value));sync();}
-    };
-    depth.onkeydown=e=>{
-      if(e.key==='Escape'&&depth.getAttribute('aria-invalid')==='true'){e.preventDefault();if(e.stopPropagation)e.stopPropagation();depth.value=String(prefs.depth);depth.setAttribute('aria-invalid','false');$('offset-options-status').textContent='';sync();}
-    };
-    label.oninput=()=>{sync();label.setAttribute('aria-invalid',String(!/^\d+$/.test(label.value)||Number(label.value)>16));};
-    label.onkeydown=e=>{
-      if(e.key==='Escape'&&label.getAttribute('aria-invalid')==='true'){e.preventDefault();if(e.stopPropagation)e.stopPropagation();label.value=String(prefs.labelIds[0]??0);label.setAttribute('aria-invalid','false');sync();}
-    };
-    assign.onclick=safe(async()=>{
-      if(assign.disabled||!ready())return;
-      assign.disabled=true;
-      const revision=dialogRevision;
-      await request({op:'labelSelectedKeys',label:Number(label.value)},false,compId);
-      if(revision!==dialogRevision)return;
-      $('offset-options-status').textContent=D(statusRaw);
-      sync();
-    });
     $('inspect-precomps').onclick=safe(()=>showPrecompHierarchy(compId,true));
     $('use-selected-labels').onclick=safe(async()=>{
       const revision=dialogRevision;
@@ -974,11 +1003,11 @@
       section(t('Offset behavior','Поведение сдвига'),
         toggle('rememberContext',t('Remember scope and mode','Запоминать область и режим'))+
         toggle('compMarkers',t('Move composition markers','Переносить маркеры композиции'))+
-        label(t('When source handles run out','Если закончились кадры исходника'),choice('mediaPolicy',[['skip',t('Keep this layer','Оставить слой')],['stop',t('Cancel all','Отменить всё')]],'lbl-media-policy'),'lbl-media-policy')+
-        '<button id="open-offset-options" class="secondary-button">'+t('Filters, labels & precomps','Фильтры, метки и прекомпы')+'</button>')+
+        label(t('When source handles run out','Если закончились кадры исходника'),choice('mediaPolicy',[['skip',t('Use available frames','Взять доступные кадры')],['stop',t('Cancel all','Отменить всё')]],'lbl-media-policy'),'lbl-media-policy')+
+        '<button id="open-offset-options" class="secondary-button">'+t('Shift filters and precomps…','Фильтры и прекомпозиции…')+'</button>')+
       section(t('After Effects sync','Связь с After Effects'),
-        toggle('autoRefresh',t('Refresh automatically','Обновлять автоматически'))+
-        range('poll',t('Refresh interval','Интервал обновления'),'ms')+
+        toggle('autoRefresh',t('Check while idle','Проверять в фоне'))+
+        range('poll',t('Idle check interval','Интервал проверки'),'ms')+
         '<button id="reset-workflow" class="quiet-button">'+t('Reset workflow','Сбросить настройки работы')+'</button>');
     const steps=section(t('Quick Steps','Быстрые шаги'),
       '<label for="quick-step-values">'+t('Up to 8 frame values, separated by commas','До 8 значений в кадрах через запятую')+'</label>'+
@@ -1410,14 +1439,24 @@
     if(prev)prev.hidden=true;
     await copyToClipboard(text,field,feedback,t('Settings copied','Настройки скопированы'),button);
   }
-  function showHelp(){openDialog(t('How FrameFlow Works','Как работает FrameFlow'),'<p class="help-text"><strong>'+t('1. Place the cursor in AE.','1. Поставьте курсор в таймлайне AE.')+'</strong><br>'+t('Choose a frame step using presets, slider or − / +. Shift changes it by 10; wheel or Up/Down arrows work over the focused number. Double-click any slider to reset to default. Enter or blur applies math or time (0.5s, 250ms, 1m, 00:00:01:00).','Выберите шаг кнопкой, ползунком или − / +. Shift меняет шаг на 10 кадров; колесо и стрелки Вверх/Вниз работают над полем шага. Двойной щелчок по ползунку сбрасывает значение. Enter или выход применяют выражения и время (0.5s, 250ms, 1m, 00:00:01:00).')+'</p><p class="help-text"><strong>'+t('2. Scope defaults to Auto.','2. По умолчанию — Авто.')+'</strong><br>'+t('Auto uses selected AE layers, or all layers when none are selected. Selected never expands an empty selection.','Авто использует выделенные в AE слои; без выделения — всю композицию. «Выделенные» без выделения не расширяет область.')+'</p><p class="help-text"><strong>'+t('3. Choose Before or After cursor, then an arrow.','3. Выберите До или После курсора и стрелку.')+'</strong><br>'+t('Left moves earlier; right moves later. Before excludes a key at the cursor; After includes it. Each action reads the current AE cursor and selection.','Влево — раньше, вправо — позже. «До» не включает ключ на курсоре; «После» включает. Перед действием курсор и выделение перечитываются из AE.')+'</p><p class="help-text">'+Object.keys(modeNames()).map(k=>'<strong>'+esc(modeNames()[k])+':</strong> '+esc(modeNotes()[k])).join('<br>')+'</p><p class="help-text"><strong>'+t('Close Gap','Убрать паузу')+'</strong> — '+t('removes the empty gap under the cursor, independent of step and mode. Turn on Preview, then press an arrow or Close Gap. Apply Plan executes only the checked targets.','удаляет пустой промежуток под курсором независимо от шага и режима. Включите «План», затем нажмите стрелку или «Убрать паузу». «Применить план» выполняет только проверенные изменения.')+'</p><p class="help-text"><strong>'+t('Time → Insert / Remove','Время → Вставить / Удалить')+'</strong> — '+t('shifts later layers by the frame step. Keep leaves crossing layers intact; Retime Animation changes eligible animation only. Footage crossings need a manual AE split. No layers or keys are deleted; composition duration stays unchanged. Always preview the interval before applying.','сдвигает последующие слои на выбранный шаг. «Оставить» сохраняет пересекающие слои целиком. «Изменить анимацию» меняет только доступную анимацию. Видео и аудио на пересечении требуют ручного разделения в AE. Слои и ключи не удаляются; длительность композиции не меняется. Перед применением всегда показывается план.')+'</p><p class="help-text"><strong>Arrange</strong> — '+t('Align In, Center or Out to the cursor, Stagger layer starts or Sequence end to end with a gap. Set Top → Bottom, Bottom → Top or Start Time order and the cursor/first-layer anchor. Whole layers and all native keys move together. Preview is required; composition markers and duration stay unchanged.','Выравнивание начала, центра или конца к курсору, лесенка начал или последовательность с зазором. Выберите порядок сверху, снизу или по началу и точку отсчёта — курсор либо первый слой. Целые слои и все нативные ключи перемещаются вместе. Требуется план; маркеры и длительность композиции не меняются.')+'</p><p class="help-text">'+t('Shortcuts (work in EN & RU layouts): Ctrl/Cmd+K or / Command Palette · 1–8 Quick Steps · [ / ] Step ±1 (Shift ±10) · M Mode · S Scope · P Preview · G Close Gap · T Time · A Arrange · R Refresh · , Settings · ? Help.','Клавиши (работают в EN и RU раскладке): Ctrl/Cmd+K или / Палитра команд · 1–8 Быстрые шаги · [ / ] Шаг ±1 (Shift ±10) · M Режим · S Область · P План · G Убрать паузу · T Время · A Раскладка · R Обновить · , Настройки · ? Справка.')+'</p><p class="help-text">'+t('Insufficient footage or precomp handles keep that entire layer in place by default. Settings can cancel the entire operation instead. Locked targets and key collisions block writing. Undo / Redo in AE. Report opens and copies the diagnostics.','Если кадров видео или прекомпа не хватает, слой по умолчанию остаётся на месте. В настройках можно выбрать «Отменить всё». Блокировки и коллизии ключей запрещают запись. Undo / Redo выполняйте в AE. «Отчёт» открывает и копирует диагностику.')+'</p><p class="note">FrameFlow '+M.VERSION+' · Made by Nasaat</p>');}
+  function showHelp(){
+    const help=[
+      [t('Scope','Область'),t('Auto uses selected layers, or all layers if nothing is selected. Selected never expands to all layers.','Авто работает с выделением, а без него — со всеми слоями. Выбор требует выделения.')],
+      [modeNames().offset,modeNotes().offset+' '+t('A key on the cursor belongs to After. Use Keys to leave edges alone.','Ключ под курсором относится к «После». Режим «Ключи» сохраняет края.')],
+      [t('Smart Shift','Умный сдвиг'),t('Alt/Option-click an arrow to move selected keys. With no keys selected, it uses Layers + Keys for that click. Shift-click sets a one-time step in Preview.','Alt/Option + щелчок по стрелке сдвигает выделенные ключи. Без выделенных ключей срабатывает «Слои + ключи». Shift + щелчок задаёт разовый шаг в плане.')],
+      [t('Source limits','Предел исходника'),t('Edges and keys use the same available frames. If none are available, the layer stays put. Choose Cancel all in Workflow to stop instead.','Край и ключи сдвигаются на одинаковое доступное число кадров. Без запаса слой остаётся на месте. Чтобы остановить всю операцию, выберите «Отменить всё».')],
+      [t('Time and Arrange','Время и раскладка'),t('Insert or remove time, measure a selection, use work area length as the step, align, stagger or sequence layers. Preview checks edits before Apply. Undo in AE.','Вставляйте или удаляйте время, измеряйте выделение, берите шаг из рабочей области, выравнивайте слои, стройте лесенку или последовательность. Отмена — в AE.')],
+      [t('Shortcuts','Клавиши'),t('Ctrl/Cmd+K or / opens the Command Palette, including marker, range and counter tools. 1–8 quick steps, [ ] adjust, M mode, S scope, P Preview, G Close Gap, T Time, A Arrange, R refresh, comma for Settings. Double-click a slider to reset.','Ctrl/Cmd+K или / — палитра команд с маркерами, интервалом и счётчиком. 1–8 — быстрый шаг, [ ] — изменить шаг, M — режим, S — область, P — план, G — убрать паузу, T — время, A — раскладка, R — обновить, запятая — настройки. Двойной щелчок сбрасывает ползунок.')]
+    ];
+    openDialog(t('How FrameFlow Works','Как работает FrameFlow'),help.map(([name,body])=>'<p class="help-text"><strong>'+name+'</strong> '+body+'</p>').join('')+'<p class="note">FrameFlow '+M.VERSION+' · Made by Nasaat</p>');
+  }
   function matchKey(e,code,...keys){
-    if(e.code)return e.code===code;
+    if(e.code&&e.code!=='Unidentified')return e.code===code;
     const k=String(e.key||'').toLowerCase();
     return keys.some(v=>v.toLowerCase()===k);
   }
   function digitSlot(e){
-    if(e.code){
+    if(e.code&&e.code!=='Unidentified'){
       const m=/^(?:Digit|Numpad)([1-8])$/.exec(e.code);
       return m&&!e.shiftKey?Number(m[1]):0;
     }
@@ -1446,6 +1485,15 @@
         disabled:!available(c,eligibility),
         run:previewOverride=>{closeDialog();return runCommand(c.id,previewOverride?true:undefined);}
       });
+      items.push({
+        id:'smart:'+c.id,searchOnly:true,
+        titleEn:'Smart Shift · '+sideEn+' · '+sign+prefs.frames+' fr',
+        titleRu:'Умный сдвиг · '+sideRu+' · '+sign+prefs.frames+' к.',
+        categoryEn:'Shift',categoryRu:'Сдвиг',shortcut:'Alt',
+        keywords:c.args.direction>0?'plus later плюс позже':'minus earlier минус раньше',
+        previewable:true,disabled:!available(c,eligibility),
+        run:previewOverride=>{closeDialog();return runCommand(c.id,previewOverride?true:undefined,{smart:true});}
+      });
     });
     toolbarCommands.forEach(c=>{
       items.push({
@@ -1471,6 +1519,7 @@
     });
     const toolKeywords={
       markerReference:'marker reference guides опорные маркеры слой привязка',
+      'work-step':'work area length step рабочая область шаг',
       'favorite-step':'save favorite quick step добавить быстрый шаг',
       'inspect-precomps':'inspect precomps nested hierarchy depth вложения прекомпы глубина иерархия',
       'measure-time':'measure selection span gap overlap измерить выделение размах зазор перекрытие',
@@ -1478,7 +1527,7 @@
       'offset-counter':'offset counter session reset счётчик счетчик сдвига'
     };
     commandGroups.forEach(g=>{
-      const actions=groupActions(g,eligibility);
+      const actions=groupActions(g,eligibility,true);
       actions.forEach(action=>{
         const cmd=groupedCommands.get(g.id).find(c=>(c.choice||c.id)===action.id);
         const titleEn=cmd?cmd.title[0]:action.label;
@@ -1494,8 +1543,8 @@
         });
       });
     });
-    if(state){
-      const halfFr=Math.max(1,Math.round(.5/state.frameDuration)),oneFr=Math.max(1,Math.round(1/state.frameDuration));
+    {
+      const halfFr=Math.max(1,Math.round(.5/compFd())),oneFr=Math.max(1,Math.round(1/compFd()));
       items.push({
         id:'step:half',
         titleEn:'Step: ½ s ('+halfFr+' fr)',titleRu:'Шаг: ½ с ('+halfFr+' к.)',
@@ -1532,9 +1581,9 @@
       titleRu:'Сменить режим · '+modeNames()[prefs.mode],
       categoryEn:'Context',categoryRu:'Контекст',
       shortcut:'M',
-      keywords:'mode layers keys edges selected режим слои ключи края',
+      keywords:'mode layers keys selected режим слои ключи',
       disabled:busy,
-      run:()=>{const modes=['offset','edges','layers','keys','selectedKeys'];change('mode',modes[(modes.indexOf(prefs.mode)+1)%modes.length]);closeDialog();}
+      run:()=>{change('mode',modes[(modes.indexOf(prefs.mode)+1)%modes.length]);closeDialog();}
     });
     items.push({
       id:'action:scope',
@@ -1602,6 +1651,7 @@
     const q=String(query||'').trim().toLowerCase();
     const usage=paletteUsage.get(item.id);
     const freqScore=usage?(usage.count*20+usage.last*.01):0;
+    if(item.searchOnly&&!/(?:smart|умн)/.test(q))return null;
     if(!q)return 100+freqScore+(item.disabled?-200:0);
     const tokens=q.split(/\s+/).filter(Boolean);
     let score=freqScore+(item.disabled?-150:0);
@@ -1716,6 +1766,7 @@
     return false;
   }
   function keydown(e){
+    if(e.isComposing||e.keyCode===229)return;
     const mod=(e.ctrlKey||e.metaKey)&&!e.altKey;
     if(mod&&!e.shiftKey&&matchKey(e,'KeyK','k')){e.preventDefault();toggleCommandPalette();return;}
     if(navigateGroup(e))return;
@@ -1735,7 +1786,7 @@
     if(e.key==='Escape'&&toolGroup){e.preventDefault();closeTools(true);return;}
     if(e.key==='Escape'&&!dom.offsetPlan.hidden){e.preventDefault();closeInlinePlan();schedulePoll();return;}
     if(e.ctrlKey||e.metaKey||e.altKey||isEditableTarget(e.target))return;
-    if((e.code==='Slash'&&e.shiftKey)||e.key==='?'||e.key==='F1'){e.preventDefault();showHelp();return;}
+    if((e.shiftKey&&matchKey(e,'Slash','?'))||(!e.code&&e.key==='?')||e.key==='F1'){e.preventDefault();showHelp();return;}
     if(!e.shiftKey&&matchKey(e,'Slash','/')){e.preventDefault();showCommandPalette();return;}
     if(!e.shiftKey&&matchKey(e,'KeyR','r')){e.preventDefault();refresh();}
     else if(!e.shiftKey&&matchKey(e,'Comma',',')){e.preventDefault();showSettings();}
@@ -1747,12 +1798,12 @@
       const slot=digitSlot(e);
       if(!busy&&slot&&prefs.quickSteps[slot-1]!==undefined){e.preventDefault();setFrames(prefs.quickSteps[slot-1]);}
       else if(!busy&&(matchKey(e,'BracketLeft','[','{')||matchKey(e,'BracketRight',']','}'))){e.preventDefault();const delta=(matchKey(e,'BracketLeft','[','{')?-1:1)*(e.shiftKey?10:1);setFrames(prefs.frames+delta);}
-      else if(!busy&&!e.shiftKey&&matchKey(e,'KeyM','m')){e.preventDefault();const modes=['offset','edges','layers','keys','selectedKeys'];change('mode',modes[(modes.indexOf(prefs.mode)+1)%modes.length]);}
+      else if(!busy&&!e.shiftKey&&matchKey(e,'KeyM','m')){e.preventDefault();change('mode',modes[(modes.indexOf(prefs.mode)+1)%modes.length]);}
       else if(!busy&&!e.shiftKey&&matchKey(e,'KeyS','s')){e.preventDefault();const scopes=['auto','selected','all'];change('scope',scopes[(scopes.indexOf(prefs.scope)+1)%scopes.length]);}
     }
   }
   function cacheDom(){
-    const ids={app:'app',statusIcon:'status-icon',status:'status',frames:'frames',frameSlider:'frame-slider',frameReset:'frame-reset',stepDuration:'step-duration',scope:'scope',mode:'mode',previewPlan:'preview-plan',refresh:'refresh',frameMinus:'frame-minus',framePlus:'frame-plus',halfSecond:'half-second',oneSecond:'one-second',connection:'connection',compName:'comp-name',offsetContext:'offset-context',emptyText:'empty-text',overlay:'overlay',dialog:'dialog',dialogTitle:'dialog-title',dialogBody:'dialog-body',dialogFooter:'dialog-footer',settingsNav:'settings-nav',offsetPlan:'offset-plan',commandTools:'command-tools',presets:'presets',demo:'demo',importFile:'import-file'};
+    const ids={app:'app',statusIcon:'status-icon',status:'status',frames:'frames',frameSlider:'frame-slider',frameReset:'frame-reset',stepDuration:'step-duration',scope:'scope',mode:'mode',previewPlan:'preview-plan',refresh:'refresh',frameMinus:'frame-minus',framePlus:'frame-plus',halfSecond:'half-second',oneSecond:'one-second',connection:'connection',compName:'comp-name',selectionCount:'selection-count',offsetContext:'offset-context',emptyText:'empty-text',overlay:'overlay',dialog:'dialog',dialogTitle:'dialog-title',dialogBody:'dialog-body',dialogFooter:'dialog-footer',settingsNav:'settings-nav',offsetPlan:'offset-plan',commandTools:'command-tools',presets:'presets',demo:'demo',importFile:'import-file'};
     for(const [k,id] of Object.entries(ids))dom[k]=$(id);
     i18nTextNodes=[...document.querySelectorAll('[data-en]')];
     i18nLabelNodes=[...document.querySelectorAll('[data-label-en]')];
@@ -1772,15 +1823,19 @@
     try{preferenceStore=M.storage(localStorage);const loaded=preferenceStore.load();prefs=M.startup(loaded.value);if(loaded.error)saveError=loaded.error;}catch(e){prefs=M.validate(M.defaults);saveError=t('Storage unavailable. Settings apply to this session.','Хранилище недоступно. Настройки действуют в этой сессии.');preferenceStore={save(){throw Error(saveError);}};}
     try{defaultsStore=M.defaultsStorage(localStorage);const loadedDef=defaultsStore.load();if(loadedDef.value)customDefaults=loadedDef.value;}catch(ignored){defaultsStore=null;}
     cacheDom();setupCommandSurfaces();cacheCommandControls();dom.frames.value=prefs.frames;applyAppearance();renderPresets();
-    if(window.__adobe_cep__&&typeof window.__adobe_cep__.evalScript==='function'){bridge=FFBridge.createCEP(window.__adobe_cep__,{language:()=>prefs.language});refresh();}else{bridge=FFBridge.create(()=>{throw Error(t('Open FrameFlow via Window → Extensions in After Effects.','Откройте FrameFlow через Window → Extensions в After Effects.'));});dom.demo.hidden=false;status(t('Open the panel in After Effects','Откройте панель в After Effects'));render();}
+    if(hasCEP()){
+      bridge=FFBridge.createCEP(cepHost,{language:()=>prefs.language});
+      // Let a first click join the initial read, even while the kernel is loading.
+      status(t('Reading AE…','Читаем AE…'));refresh(true);
+    }else{bridge=FFBridge.create(()=>{throw Error(t('Open FrameFlow via Window → Extensions in After Effects.','Откройте FrameFlow через Window → Extensions в After Effects.'));});dom.demo.hidden=false;status(t('Open the panel in After Effects','Откройте панель в After Effects'));render();}
     const unlistenKBar=listenKBar();
     let unlistenTheme=null;
-    if(window.__adobe_cep__&&typeof window.__adobe_cep__.addEventListener==='function'){
+    if(cepHost&&typeof cepHost.addEventListener==='function'){
       const onThemeChanged=()=>{if(!disposed&&prefs.theme==='host'){applyAppearance();const pop=$('accent-popover');if(pop&&pop.onfftheme)pop.onfftheme();}};
-      window.__adobe_cep__.addEventListener('com.adobe.csxs.events.ThemeColorChanged',onThemeChanged);
-      unlistenTheme=()=>{if(typeof window.__adobe_cep__.removeEventListener==='function')window.__adobe_cep__.removeEventListener('com.adobe.csxs.events.ThemeColorChanged',onThemeChanged);};
+      cepHost.addEventListener('com.adobe.csxs.events.ThemeColorChanged',onThemeChanged);
+      unlistenTheme=()=>{if(typeof cepHost.removeEventListener==='function')cepHost.removeEventListener('com.adobe.csxs.events.ThemeColorChanged',onThemeChanged);};
     }
-    dom.demo.onclick=()=>{bridge.dispose();bridge=FFDemo.create();isDemo=true;connectionFailed=false;readFailures=0;dom.demo.hidden=true;refresh();};if(!window.__adobe_cep__&&new URLSearchParams(location.search).get('demo')==='1')dom.demo.click();
+    dom.demo.onclick=()=>{bridge.dispose();bridge=FFDemo.create();isDemo=true;inactive=false;readFailures=0;dom.demo.hidden=true;refresh();};if(demoOnly||(!cepHost&&new URLSearchParams(location.search).get('demo')==='1'))dom.demo.click();
     dom.offsetContext.onclick=showOffsetOptions;
     dom.refresh.onclick=()=>refresh();$('open-settings').onclick=()=>showSettings();$('open-help').onclick=showHelp;$('open-report').onclick=()=>showReport(true);
     scopeButtons.forEach(b=>b.onclick=()=>change('scope',b.dataset.scope));
@@ -1806,7 +1861,7 @@
     dom.framePlus.onclick=e=>setFrames(prefs.frames+(e.shiftKey?10:1));
     bindSliderReset(dom.frameSlider,()=>effectiveDefault('frames'),def=>{setFrames(def);status(t('Reset step to default: ','Сброшен шаг по умолчанию: ')+def+' '+frameWord(def));},v=>setFrames(v));
     if(dom.frameReset)dom.frameReset.onclick=()=>{const def=effectiveDefault('frames');setFrames(def);status(t('Reset step to default: ','Сброшен шаг по умолчанию: ')+def+' '+frameWord(def));};
-    frameInput.addEventListener('wheel',e=>{if(document.activeElement!==frameInput||busy)return;e.preventDefault();setFrames(prefs.frames+(e.deltaY<0?1:-1)*(e.shiftKey?10:1));},{passive:false});dom.halfSecond.onclick=()=>setFrames(Math.max(1,Math.round(.5/state.frameDuration)));dom.oneSecond.onclick=()=>setFrames(Math.max(1,Math.round(1/state.frameDuration)));
+    frameInput.addEventListener('wheel',e=>{if(document.activeElement!==frameInput||busy)return;e.preventDefault();setFrames(prefs.frames+(e.deltaY<0?1:-1)*(e.shiftKey?10:1));},{passive:false});dom.halfSecond.onclick=()=>setFrames(Math.max(1,Math.round(.5/compFd())));dom.oneSecond.onclick=()=>setFrames(Math.max(1,Math.round(1/compFd())));
     dom.previewPlan.onclick=()=>{
       previewArmed=!previewArmed;closeInlinePlan(false);render();schedulePoll();
     };
@@ -1821,10 +1876,14 @@
       }
     };
     const onFocus=()=>{
-      if(disposed||!window.__adobe_cep__||isDemo||!prefs.autoRefresh||connectionFailed)return;
+      if(disposed||document.hidden||!hasCEP())return;
       const now=Date.now();
-      if(now-lastFocusRefresh<FOCUS_COOLDOWN_MS)return;
+      if(!recovering()&&now-lastFocusRefresh<FOCUS_COOLDOWN_MS)return;
       if(!busy&&!bgRefresh&&dom.overlay.hidden&&dom.offsetPlan.hidden){lastFocusRefresh=now;refresh(true);}
+    };
+    const onVisible=()=>{
+      if(document.hidden){clearTimeout(pollTimer);return;}
+      lastFocusRefresh=0;onFocus();schedulePoll();
     };
     const onUnload=()=>{
       if(disposed)return;
@@ -1833,12 +1892,12 @@
       revokeTimers.clear();
       if(typeof unlistenKBar==='function')unlistenKBar();
       if(typeof unlistenTheme==='function')unlistenTheme();
-      if(typeof document.removeEventListener==='function'){document.removeEventListener('keydown',onKeydown);document.removeEventListener('pointerdown',onPointerDown);document.removeEventListener('wheel',onWheel);document.removeEventListener('visibilitychange',schedulePoll);}
+      if(typeof document.removeEventListener==='function'){document.removeEventListener('keydown',onKeydown);document.removeEventListener('pointerdown',onPointerDown);document.removeEventListener('wheel',onWheel);document.removeEventListener('visibilitychange',onVisible);document.removeEventListener('pointerenter',onFocus);}
       if(typeof window.removeEventListener==='function'){window.removeEventListener('focus',onFocus);window.removeEventListener('beforeunload',onUnload);window.removeEventListener('pagehide',onUnload);}
       try{preferenceStore.save(prefs);}catch(e){}
       bridge.dispose();
     };
-    document.addEventListener('keydown',onKeydown);document.addEventListener('pointerdown',onPointerDown);document.addEventListener('wheel',onWheel,{passive:true});window.addEventListener('focus',onFocus);document.addEventListener('visibilitychange',schedulePoll);
+    document.addEventListener('keydown',onKeydown);document.addEventListener('pointerdown',onPointerDown);document.addEventListener('wheel',onWheel,{passive:true});window.addEventListener('focus',onFocus);document.addEventListener('visibilitychange',onVisible);document.addEventListener('pointerenter',onFocus);
     window.addEventListener('beforeunload',onUnload);window.addEventListener('pagehide',onUnload);render();schedulePoll();if(saveError)status(saveError,true);
   }
   setup();
