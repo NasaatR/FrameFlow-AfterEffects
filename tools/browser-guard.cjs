@@ -38,6 +38,14 @@ async function check(name,run){await run();assert.deepEqual(pageErrors,[]);check
         });
         await panel.goto('file://'+path.join(root,'extension/index.html'));
         await panel.waitForSelector('#offset-context.has-guard');
+        await find('offset-context').hover();
+        const guardHover=await find('offset-context').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}));
+        assert.deepEqual(guardHover,{bg:'rgb(255, 207, 119)',fg:'rgb(55, 32, 0)'});
+        await panel.mouse.down();
+        const guardActive=await find('offset-context').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}));
+        await panel.mouse.move(0,0);
+        await panel.mouse.up();
+        assert.deepEqual(guardActive,{bg:'rgb(255, 207, 119)',fg:'rgb(55, 32, 0)'});
         await find('after-plus').click();
         await panel.waitForSelector('.guard-pills');
         assert.match(await panel.locator('.guard-pills').innerText(),/Audio 1/);

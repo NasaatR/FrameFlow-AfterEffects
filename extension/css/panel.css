@@ -2757,5 +2757,7 @@ body:not(.motion) input[type=range]::-webkit-slider-thumb {
 .guard-pills,.label-swatches { display:flex; flex-wrap:wrap; gap:4px }
 .guard-pills span,.label-swatches span { font-size:var(--tiny); font-weight:600; border-radius:10px; padding:2px 7px; margin:2px 0 }
 .guard-pills span,.offset-context.has-guard { background:var(--guard-bg); color:var(--guard-fg) }
+.offset-context.has-guard:not(:disabled):hover { background:var(--guard-bg); color:var(--guard-fg); border-color:var(--text); filter:brightness(1.06) }
+.offset-context.has-guard:not(:disabled):active { background:var(--guard-bg); color:var(--guard-fg); border-color:var(--text); filter:brightness(.94) }
 .settings-card .hint { line-height:1.42; margin-block:3px 7px }
 #import-clipboard { width:100% }

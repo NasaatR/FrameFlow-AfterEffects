@@ -1579,3 +1579,27 @@ test('Concurrent local defaults survive factory reset and the current frame step
     assert.equal(JSON.parse(h.storage.get('frameflow.customDefaults.v1')).frames,42);
   }finally{h.dispose();}
 });
+test('Inactive AE view clears stale guard badge and marker reference context',async()=>{
+  const f=hostScene(),source=f.comp.layer(2),property=source.property;
+  f.comp.layer(1).hasAudio=true;
+  source.property=id=>id==='ADBE Marker'?{numKeys:1,keyTime:()=>5}:property(id);
+  const h=harness(f,{fresh:true});
+  try{
+    await h.settle();
+    viaPalette(h,'Marker reference');await h.settle();
+    h.$('set-marker-reference').click();await h.settle();
+    assert.equal(h.$('offset-context').hidden,false);
+    assert.equal(h.$('offset-context').classList.contains('has-guard'),true);
+    assert.match(h.$('offset-context').textContent,/Guard · 1/);
+    assert.match(h.$('offset-context').textContent,/Markers · /);
+    const origActive=f.ctx.app.project.activeItem;
+    f.ctx.app.project.activeItem=null;
+    h.$('refresh').click();
+    await h.settle();
+    assert.equal(h.$('connection').textContent,'Idle');
+    assert.equal(h.$('offset-context').hidden,true);
+    assert.equal(h.$('offset-context').classList.contains('has-guard'),false);
+    assert.doesNotMatch(h.$('offset-context').textContent,/Guard|Markers/);
+    f.ctx.app.project.activeItem=origActive;
+  }finally{h.dispose();}
+});

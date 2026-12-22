@@ -915,17 +915,19 @@
   function offsetContext(){
     const active=[];
     if(prefs.cascade)active.push(t('Cascade','Каскад'));
-    if(state){
+    if(state&&!inactive){
       const selected=state.layers.filter(l=>l.selected);
       const scope=prefs.scope==='all'||(prefs.scope==='auto'&&!selected.length)?state.layers:selected;
       const guarded=scope.filter(l=>l.locked||l.audio||l.shy);
       if(guarded.length)active.unshift(t('Guard · ','Защита · ')+guarded.length);
       dom.offsetContext.classList.toggle('has-guard',!!guarded.length);
+    }else{
+      dom.offsetContext.classList.remove('has-guard');
     }
     if(prefs.depth!==0)active.push(prefs.depth===-1?t('All precomp levels','Все уровни прекомпозиций'):t('Precomp depth ','Глубина прекомпозиций ')+prefs.depth);
     if(prefs.labelFilter!=='off')active.push((prefs.labelFilter==='only'?t('Only labels ','Только метки '):t('Protect labels ','Защита меток '))+(prefs.labelIds.join(', ')||'—'));
     if(prefs.skipLocked||prefs.skipDisabled||prefs.skipUnsupported||prefs.skipProtected)active.push(t('Skip rules on','Правила пропуска'));
-    if(state&&state.markerReference)active.push(t('Markers · ','Маркеры · ')+state.markerReference.name);
+    if(state&&!inactive&&state.markerReference)active.push(t('Markers · ','Маркеры · ')+state.markerReference.name);
     return active;
   }
   function safetyOptions(){
